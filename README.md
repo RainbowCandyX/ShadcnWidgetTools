@@ -109,8 +109,8 @@
 | ShadAvatar | 头像 | 图片失败时显示文字或图标 |
 | ShadAvatarGroup | 头像组 | 头像重叠排列，末尾可显示计数 |
 | ShadBadge | 徽章 | Default / Secondary / Destructive / Outline |
-| ShadTable | 表格 | 自动高度，图片列 |
-| ShadDataTable | 数据表格 | 筛选、排序、列显示、行选择、分页 |
+| ShadTable | 表格 | 自动高度，图片列，选中单元格复制 |
+| ShadDataTable | 数据表格 | 筛选、排序、列显示、行选择、分页，选中单元格复制 |
 | ShadDescriptions | 描述列表 | 键值对按列网格排列，跨列，带边框与纵向排列，内容可为任意组件 |
 | ShadPropertyGrid | 属性面板 | 分组折叠，按类型自动选择编辑器，可自定义 |
 | ShadTreeView | 树形视图 | 勾选联动，Lucide 图标 |
@@ -129,6 +129,7 @@
 | ShadTimeline | 时间轴 | 轴在起始侧 / 结束侧 / 居中交替，图标节点，进行中节点，倒序 |
 | ShadMarker | 标记 | 对话中的状态与提示，行内、带边框与分隔线三种变体，扫光，可作为链接或按钮 |
 | ShadMap | 地图 | 栅格 PNG 与矢量瓦片地图（独立库 `ShadcnWidgetToolsMap`），平面与地球仪两种视图，标记、弹出框、路线、弧线、聚合与浮动面板，随主题切换 |
+| ShadGraphView | 关系图 | 节点连线图，力导向、径向与圆形自动布局，平移缩放，拖动固定节点，选中与路径高亮，增量更新 |
 | ShadQrCode | 二维码 | 纠错等级可选 |
 | ShadWatermark | 水印 | 文字或图片，交错平铺，角度与间距可调 |
 | ShadMarquee | 跑马灯 | 文字循环滚动，速度与方向可调，悬停暂停，两端渐隐 |
@@ -241,7 +242,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.5.0
+    GIT_TAG v1.6.0
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

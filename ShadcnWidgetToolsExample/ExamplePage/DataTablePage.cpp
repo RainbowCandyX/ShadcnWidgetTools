@@ -140,9 +140,10 @@ DataTablePage::DataTablePage(QWidget* parent)
         paymentModel->appendRow({statusItem, emailItem, amountItem});
     }
 
-    ShadCard* tableCard = addSection([] { return tr("付款记录"); }, [] { return tr("支持筛选、排序、列显示、行选择、分页与调整列宽"); });
+    ShadCard* tableCard = addSection([] { return tr("付款记录"); }, [] { return tr("支持筛选、排序、列显示、行选择、分页、调整列宽与选中单元格复制"); });
     ShadDataTable* dataTable = new ShadDataTable(this);
     dataTable->setSourceModel(paymentModel);
+    dataTable->setTextSelectable(true);
     dataTable->setFilterColumn(EmailColumn);
     dataTable->setFilterPlaceholderText(QStringLiteral("Filter emails..."));
     dataTable->setSortRole(kSortRole);

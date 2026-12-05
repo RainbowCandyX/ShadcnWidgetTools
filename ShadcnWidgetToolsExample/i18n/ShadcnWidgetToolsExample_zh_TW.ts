@@ -3294,8 +3294,8 @@ echo &quot;建置完成&quot;
         <translation>付款記錄</translation>
     </message>
     <message>
-        <source>支持筛选、排序、列显示、行选择、分页与调整列宽</source>
-        <translation>支援篩選、排序、欄位顯示、列選取、分頁與調整欄寬</translation>
+        <source>支持筛选、排序、列显示、行选择、分页、调整列宽与选中单元格复制</source>
+        <translation>支援篩選、排序、欄位顯示、列選取、分頁、調整欄寬與選取儲存格複製</translation>
     </message>
     <message>
         <source>操作</source>
@@ -5180,6 +5180,113 @@ echo &quot;建置完成&quot;
     <message>
         <source>提交成功。</source>
         <translation>送出成功。</translation>
+    </message>
+</context>
+<context>
+    <name>GraphViewPage</name>
+    <message>
+        <source>关系图</source>
+        <translation>關係圖</translation>
+    </message>
+    <message>
+        <source>ShadGraphView：节点连线图，支持自动布局、平移缩放、选中与路径高亮，适合展示网络拓扑、依赖关系与流程。</source>
+        <translation>ShadGraphView：節點連線圖，支援自動佈局、平移縮放、選取與路徑醒目提示，適合展示網路拓撲、相依關係與流程。</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>基本用法</translation>
+    </message>
+    <message>
+        <source>addNode 与 addEdge 添加节点和连线，setLayoutMode 切换力导向、径向与圆形布局；拖动空白处平移，滚轮缩放，拖动节点会固定它的位置，悬停时高亮相连的节点与连线</source>
+        <translation>addNode 與 addEdge 新增節點和連線，setLayoutMode 切換力導向、放射狀與圓形佈局；拖曳空白處平移，滾輪縮放，拖曳節點會固定它的位置，懸停時醒目提示相連的節點與連線</translation>
+    </message>
+    <message>
+        <source>本机</source>
+        <translation>本機</translation>
+    </message>
+    <message>
+        <source>只与 gateway 相连</source>
+        <translation>只與 gateway 相連</translation>
+    </message>
+    <message>
+        <source>力导向</source>
+        <translation>力導向</translation>
+    </message>
+    <message>
+        <source>径向</source>
+        <translation>放射狀</translation>
+    </message>
+    <message>
+        <source>圆形</source>
+        <translation>圓形</translation>
+    </message>
+    <message>
+        <source>显示连线文字</source>
+        <translation>顯示連線文字</translation>
+    </message>
+    <message>
+        <source>点击节点、连线或空白处</source>
+        <translation>點擊節點、連線或空白處</translation>
+    </message>
+    <message>
+        <source>点击了节点 %1</source>
+        <translation>點擊了節點 %1</translation>
+    </message>
+    <message>
+        <source>双击了节点 %1</source>
+        <translation>雙擊了節點 %1</translation>
+    </message>
+    <message>
+        <source>点击了 %1 与 %2 之间的连线</source>
+        <translation>點擊了 %1 與 %2 之間的連線</translation>
+    </message>
+    <message>
+        <source>点击了空白处</source>
+        <translation>點擊了空白處</translation>
+    </message>
+    <message>
+        <source>样式</source>
+        <translation>樣式</translation>
+    </message>
+    <message>
+        <source>节点可以设置图标、颜色、徽章与虚线描边，连线可以设置颜色、线型、线宽与箭头；Manual 布局下节点的位置完全由 setPosition 决定</source>
+        <translation>節點可以設定圖示、顏色、徽章與虛線外框，連線可以設定顏色、線型、線寬與箭頭；Manual 佈局下節點的位置完全由 setPosition 決定</translation>
+    </message>
+    <message>
+        <source>路径高亮</source>
+        <translation>路徑醒目提示</translation>
+    </message>
+    <message>
+        <source>setHighlightedPath 高亮一条路径，其余元素变淡；setPathAnimated(true) 让路径上的连线显示为沿路径方向流动的虚线。点击任意节点，高亮从 gateway 到它的最短路径</source>
+        <translation>setHighlightedPath 醒目提示一條路徑，其餘元素變淡；setPathAnimated(true) 讓路徑上的連線顯示為沿路徑方向流動的虛線。點擊任意節點，醒目提示從 gateway 到它的最短路徑</translation>
+    </message>
+    <message>
+        <source>流动动画</source>
+        <translation>流動動畫</translation>
+    </message>
+    <message>
+        <source>清除高亮</source>
+        <translation>清除醒目提示</translation>
+    </message>
+    <message>
+        <source>增量更新</source>
+        <translation>增量更新</translation>
+    </message>
+    <message>
+        <source>beginUpdate 与 endUpdate 之间的修改合并成一次布局：已有节点保持位置，新节点出现在邻居附近，适合定时刷新的数据；relayout 重新计算全部未固定节点的位置</source>
+        <translation>beginUpdate 與 endUpdate 之間的修改合併成一次佈局：已有節點保持位置，新節點出現在鄰居附近，適合定時更新的資料；relayout 重新計算全部未固定節點的位置</translation>
+    </message>
+    <message>
+        <source>添加节点</source>
+        <translation>新增節點</translation>
+    </message>
+    <message>
+        <source>移除节点</source>
+        <translation>移除節點</translation>
+    </message>
+    <message>
+        <source>重新布局</source>
+        <translation>重新佈局</translation>
     </message>
 </context>
 <context>
@@ -11537,6 +11644,18 @@ def fibonacci(count):
     <message>
         <source>拖动表头边缘调整列宽，双击恢复；带表尾合计</source>
         <translation>拖曳表頭邊緣調整欄寬，按兩下還原；帶有表尾合計</translation>
+    </message>
+    <message>
+        <source>选中与复制</source>
+        <translation>選取與複製</translation>
+    </message>
+    <message>
+        <source>setTextSelectable(true) 后可以拖动选中单元格，按 Ctrl+C 或用右键菜单复制；同一行的单元格用制表符分隔，可以直接粘贴到表格软件中</source>
+        <translation>setTextSelectable(true) 後可以拖曳選取儲存格，按 Ctrl+C 或用右鍵選單複製；同一列的儲存格以定位字元分隔，可以直接貼到試算表軟體中</translation>
+    </message>
+    <message>
+        <source>复制选中内容</source>
+        <translation>複製選取的內容</translation>
     </message>
     <message>
         <source>行操作</source>

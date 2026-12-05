@@ -22,7 +22,11 @@
 #include "ShadCategoryChart.h"
 #include "ShadDataTable.h"
 #include "ShadDef.h"
+#include "ShadGraphEdge.h"
+#include "ShadGraphNode.h"
+#include "ShadGraphView.h"
 #include "ShadHeatmap.h"
+#include "ShadIconType.h"
 #include "ShadLineChart.h"
 #include "ShadLuaBinder.h"
 #include "ShadLuaBindings.h"
@@ -578,6 +582,7 @@ namespace
         table.method("setColumnSortable", &ShadTable::setColumnSortable);
         table.method("setFooterText", +[](ShadTable* self, int column, QString text) { self->setFooterText(column, text); });
         table.method("clearFooter", &ShadTable::clearFooter);
+        table.method("selectedText", &ShadTable::selectedText);
 
         ShadLuaClass<ShadTreeView>("TreeView").constructor(&ShadLuaBind::newWithParent<ShadTreeView>);
 
@@ -613,6 +618,10 @@ namespace
         dataTable.method("setColumnVisible", &ShadDataTable::setColumnVisible);
         dataTable.method("isColumnVisible", &ShadDataTable::isColumnVisible);
         dataTable.method("setColumnFixedWidth", &ShadDataTable::setColumnFixedWidth);
+        dataTable.method("setTextSelectable", &ShadDataTable::setTextSelectable);
+        dataTable.method("isTextSelectable", &ShadDataTable::isTextSelectable);
+        dataTable.method("selectedText", &ShadDataTable::selectedText);
+        dataTable.method("copySelection", &ShadDataTable::copySelection);
         dataTable.method("setSelectionEnabled", &ShadDataTable::setSelectionEnabled);
         dataTable.method("isSelectionEnabled", &ShadDataTable::isSelectionEnabled);
         dataTable.method("clearSelection", &ShadDataTable::clearSelection);
@@ -625,6 +634,50 @@ namespace
         dataTable.method("getTable", &ShadDataTable::getTable);
         dataTable.method("getPagination", &ShadDataTable::getPagination);
     }
+
+    template <class T>
+    int pushObjects(lua_State* L, const QList<T*>& objects)
+    {
+        lua_createtable(L, int(objects.size()), 0);
+        for (qsizetype position = 0; position < objects.size(); ++position)
+        {
+            ShadLuaObject::push(L, objects.at(position));
+            lua_rawseti(L, -2, int(position) + 1);
+        }
+        return 1;
+    }
+
+    void registerGraph()
+    {
+        ShadLuaClass<ShadGraphView> graphView("GraphView");
+        graphView.constructor(&ShadLuaBind::newWithParent<ShadGraphView>);
+        graphView.rawMethod("addNode", [](lua_State* L, ShadGraphView* self) -> int
+        {
+            QString id;
+            if (!ShadLuaStack::getString(L, 2, id))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            ShadLuaObject::push(L, self->addNode(id, optionalString(L, 3)));
+            return 1;
+        });
+        graphView.method("addEdge", &ShadGraphView::addEdge);
+        graphView.method("removeNode", &ShadGraphView::removeNode);
+        graphView.method("removeEdge", &ShadGraphView::removeEdge);
+        graphView.method("clear", &ShadGraphView::clear);
+        graphView.method("node", &ShadGraphView::node);
+        graphView.method("edge", &ShadGraphView::edge);
+        graphView.rawMethod("nodes", [](lua_State* L, ShadGraphView* self) -> int { return pushObjects(L, self->nodes()); });
+        graphView.rawMethod("edges", [](lua_State* L, ShadGraphView* self) -> int { return pushObjects(L, self->edges()); });
+        graphView.method("beginUpdate", &ShadGraphView::beginUpdate);
+        graphView.method("endUpdate", &ShadGraphView::endUpdate);
+        graphView.method("setHighlightedPath", &ShadGraphView::setHighlightedPath);
+        graphView.method("getHighlightedPath", &ShadGraphView::getHighlightedPath);
+
+        ShadLuaClass<ShadGraphNode> graphNode;
+        graphNode.method("setIcon", &ShadGraphNode::setIcon);
+        graphNode.method("getIcon", &ShadGraphNode::getIcon);
+    }
 } // namespace
 
 namespace ShadLuaBindings
@@ -635,5 +688,6 @@ namespace ShadLuaBindings
         registerOtherCharts();
         registerModel();
         registerViews();
+        registerGraph();
     }
 } // namespace ShadLuaBindings

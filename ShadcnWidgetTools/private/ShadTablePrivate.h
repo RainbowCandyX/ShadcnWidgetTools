@@ -93,6 +93,7 @@ class ShadTablePrivate
         QString _caption;
         QString _emptyText;
         bool _isAutoHeight{true};
+        bool _isTextSelectable{false};
         bool _isLayoutPending{false};
         int _selectionColumn{-1};
         int _actionColumn{-1};

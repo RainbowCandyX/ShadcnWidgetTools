@@ -1,6 +1,8 @@
 #ifndef SHADTABLE_H
 #define SHADTABLE_H
 
+#include <QItemSelectionModel>
+#include <QModelIndex>
 #include <QRect>
 #include <QSize>
 #include <QString>
@@ -11,7 +13,9 @@
 #include "ShadProperty.h"
 
 class QAbstractItemModel;
+class QContextMenuEvent;
 class QEvent;
+class QKeyEvent;
 class QMouseEvent;
 class QPaintEvent;
 class QResizeEvent;
@@ -32,6 +36,7 @@ class SHADCN_EXPORT ShadTable : public QTableView
     Q_PROPERTY(QString caption READ getCaption WRITE setCaption)
     Q_PROPERTY(QString emptyText READ getEmptyText WRITE setEmptyText)
     Q_PROPERTY(int defaultRowHeight READ getDefaultRowHeight WRITE setDefaultRowHeight)
+    Q_PROPERTY(bool textSelectable READ isTextSelectable WRITE setTextSelectable)
 
     public:
         // 单元格第二行说明文字的数据角色（QString）：有内容时文字下方显示一行 muted-foreground 色的说明，例如头像列中姓名下方的邮箱
@@ -92,8 +97,17 @@ class SHADCN_EXPORT ShadTable : public QTableView
         // 全部恢复自动宽度
         void resetColumnWidths();
 
+        // 拖动选中单元格范围，Ctrl+C 或右键菜单复制，默认关闭
+        void setTextSelectable(bool selectable);
+        bool isTextSelectable() const;
+        // 同一行的单元格用制表符分隔，行之间换行；不含行选择列与行操作列
+        QString selectedText() const;
+
         QSize sizeHint() const override;
         QSize minimumSizeHint() const override;
+
+    public Q_SLOTS:
+        void copySelection();
 
     Q_SIGNALS:
         void sortRequested(int column);
@@ -103,6 +117,9 @@ class SHADCN_EXPORT ShadTable : public QTableView
         void columnResized(int column, int width);
 
     protected:
+        QItemSelectionModel::SelectionFlags selectionCommand(const QModelIndex& index, const QEvent* event = nullptr) const override;
+        void keyPressEvent(QKeyEvent* event) override;
+        void contextMenuEvent(QContextMenuEvent* event) override;
         bool viewportEvent(QEvent* event) override;
         void mouseMoveEvent(QMouseEvent* event) override;
         void mouseReleaseEvent(QMouseEvent* event) override;

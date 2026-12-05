@@ -3294,8 +3294,8 @@ echo &quot;Build complete&quot;
         <translation>Payments</translation>
     </message>
     <message>
-        <source>支持筛选、排序、列显示、行选择、分页与调整列宽</source>
-        <translation>Filtering, sorting, column visibility, row selection, pagination and column resizing</translation>
+        <source>支持筛选、排序、列显示、行选择、分页、调整列宽与选中单元格复制</source>
+        <translation>Filtering, sorting, column visibility, row selection, pagination, column resizing, and selecting cells to copy</translation>
     </message>
     <message>
         <source>操作</source>
@@ -5180,6 +5180,113 @@ Chen Yi-chun 0912-345-678</translation>
     <message>
         <source>提交成功。</source>
         <translation>Submitted successfully.</translation>
+    </message>
+</context>
+<context>
+    <name>GraphViewPage</name>
+    <message>
+        <source>关系图</source>
+        <translation>Graph View</translation>
+    </message>
+    <message>
+        <source>ShadGraphView：节点连线图，支持自动布局、平移缩放、选中与路径高亮，适合展示网络拓扑、依赖关系与流程。</source>
+        <translation>ShadGraphView: a node-link graph with automatic layout, pan and zoom, selection and path highlighting, suited to network topologies, dependencies and flows.</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>Basic Usage</translation>
+    </message>
+    <message>
+        <source>addNode 与 addEdge 添加节点和连线，setLayoutMode 切换力导向、径向与圆形布局；拖动空白处平移，滚轮缩放，拖动节点会固定它的位置，悬停时高亮相连的节点与连线</source>
+        <translation>addNode and addEdge add nodes and edges, and setLayoutMode switches between force-directed, radial and circular layouts; drag the background to pan, scroll to zoom, drag a node to pin it in place, and hover to highlight the connected nodes and edges</translation>
+    </message>
+    <message>
+        <source>本机</source>
+        <translation>Local</translation>
+    </message>
+    <message>
+        <source>只与 gateway 相连</source>
+        <translation>Connected to gateway only</translation>
+    </message>
+    <message>
+        <source>力导向</source>
+        <translation>Force-directed</translation>
+    </message>
+    <message>
+        <source>径向</source>
+        <translation>Radial</translation>
+    </message>
+    <message>
+        <source>圆形</source>
+        <translation>Circular</translation>
+    </message>
+    <message>
+        <source>显示连线文字</source>
+        <translation>Show edge labels</translation>
+    </message>
+    <message>
+        <source>点击节点、连线或空白处</source>
+        <translation>Click a node, an edge or the background</translation>
+    </message>
+    <message>
+        <source>点击了节点 %1</source>
+        <translation>Clicked node %1</translation>
+    </message>
+    <message>
+        <source>双击了节点 %1</source>
+        <translation>Double-clicked node %1</translation>
+    </message>
+    <message>
+        <source>点击了 %1 与 %2 之间的连线</source>
+        <translation>Clicked the edge between %1 and %2</translation>
+    </message>
+    <message>
+        <source>点击了空白处</source>
+        <translation>Clicked the background</translation>
+    </message>
+    <message>
+        <source>样式</source>
+        <translation>Styles</translation>
+    </message>
+    <message>
+        <source>节点可以设置图标、颜色、徽章与虚线描边，连线可以设置颜色、线型、线宽与箭头；Manual 布局下节点的位置完全由 setPosition 决定</source>
+        <translation>Nodes take an icon, a color, a badge and a dashed outline, and edges take a color, a line style, a width and an arrow; in the Manual layout node positions come entirely from setPosition</translation>
+    </message>
+    <message>
+        <source>路径高亮</source>
+        <translation>Path Highlight</translation>
+    </message>
+    <message>
+        <source>setHighlightedPath 高亮一条路径，其余元素变淡；setPathAnimated(true) 让路径上的连线显示为沿路径方向流动的虚线。点击任意节点，高亮从 gateway 到它的最短路径</source>
+        <translation>setHighlightedPath highlights a path and dims everything else; setPathAnimated(true) draws the edges on the path as dashes flowing along it. Click any node to highlight the shortest path from gateway to it</translation>
+    </message>
+    <message>
+        <source>流动动画</source>
+        <translation>Flow animation</translation>
+    </message>
+    <message>
+        <source>清除高亮</source>
+        <translation>Clear highlight</translation>
+    </message>
+    <message>
+        <source>增量更新</source>
+        <translation>Incremental Updates</translation>
+    </message>
+    <message>
+        <source>beginUpdate 与 endUpdate 之间的修改合并成一次布局：已有节点保持位置，新节点出现在邻居附近，适合定时刷新的数据；relayout 重新计算全部未固定节点的位置</source>
+        <translation>Changes between beginUpdate and endUpdate are laid out in one pass: existing nodes keep their positions and new nodes appear next to their neighbors, which suits data refreshed on a timer; relayout recomputes the position of every unpinned node</translation>
+    </message>
+    <message>
+        <source>添加节点</source>
+        <translation>Add node</translation>
+    </message>
+    <message>
+        <source>移除节点</source>
+        <translation>Remove node</translation>
+    </message>
+    <message>
+        <source>重新布局</source>
+        <translation>Relayout</translation>
     </message>
 </context>
 <context>
@@ -11537,6 +11644,18 @@ Done.
     <message>
         <source>拖动表头边缘调整列宽，双击恢复；带表尾合计</source>
         <translation>Drag header edges to resize columns, double-click to reset; includes a footer total</translation>
+    </message>
+    <message>
+        <source>选中与复制</source>
+        <translation>Select and Copy</translation>
+    </message>
+    <message>
+        <source>setTextSelectable(true) 后可以拖动选中单元格，按 Ctrl+C 或用右键菜单复制；同一行的单元格用制表符分隔，可以直接粘贴到表格软件中</source>
+        <translation>With setTextSelectable(true), drag to select cells and copy them with Ctrl+C or the context menu; cells in a row are separated by tabs, so the text pastes straight into a spreadsheet</translation>
+    </message>
+    <message>
+        <source>复制选中内容</source>
+        <translation>Copy selection</translation>
     </message>
     <message>
         <source>行操作</source>

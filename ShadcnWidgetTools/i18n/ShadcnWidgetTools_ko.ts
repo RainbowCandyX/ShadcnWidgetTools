@@ -349,6 +349,25 @@
     </message>
 </context>
 <context>
+    <name>ShadGraphView</name>
+    <message>
+        <source>适应窗口</source>
+        <translation>창에 맞추기</translation>
+    </message>
+    <message>
+        <source>重新布局</source>
+        <translation>다시 배치</translation>
+    </message>
+    <message>
+        <source>缩小</source>
+        <translation>축소</translation>
+    </message>
+    <message>
+        <source>放大</source>
+        <translation>확대</translation>
+    </message>
+</context>
+<context>
     <name>ShadHeatmap</name>
     <message>
         <source>第 %1 行</source>

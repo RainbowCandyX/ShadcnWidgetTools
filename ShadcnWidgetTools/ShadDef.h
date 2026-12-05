@@ -548,6 +548,30 @@ namespace ShadResultType
     Q_ENUM_NS(Status)
 } // namespace ShadResultType
 
+namespace ShadGraphType
+{
+    Q_NAMESPACE_EXPORT (SHADCN_EXPORT)
+
+    enum Layout
+    {
+        ForceDirected = 0,
+        Radial,
+        Circular,
+        Manual,
+    };
+
+    Q_ENUM_NS(Layout)
+
+    enum EdgeStyle
+    {
+        Solid = 0,
+        Dashed,
+        Dotted,
+    };
+
+    Q_ENUM_NS(EdgeStyle)
+} // namespace ShadGraphType
+
 namespace ShadTabsType
 {
     Q_NAMESPACE_EXPORT (SHADCN_EXPORT)

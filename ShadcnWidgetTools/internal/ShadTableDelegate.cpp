@@ -12,6 +12,7 @@
 #include <QRectF>
 #include <QSizeF>
 #include <QString>
+#include <QStyle>
 #include <QStyleOptionViewItem>
 #include <QVariant>
 #include <QtGlobal>
@@ -32,6 +33,7 @@ namespace
     // 占位块中 ImageOff 图标的尺寸范围
     constexpr int kPlaceholderMinIconSize = 12;
     constexpr int kPlaceholderMaxIconSize = 24;
+    constexpr qreal kSelectedAlpha = 0.15;
 
     // 普通单元格的 16px 图标：支持 QPixmap、QImage 与 QIcon
     QIcon decorationIcon(const QModelIndex& index)
@@ -154,6 +156,10 @@ void ShadTableDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opt
     else if (index.row() == _hoveredRow)
     {
         painter->fillRect(rect, withAlpha(muted, 0.5));
+    }
+    if (option.state.testFlag(QStyle::State_Selected) && index.column() != _selectionColumn && index.column() != _actionColumn)
+    {
+        painter->fillRect(rect, withAlpha(shadTheme->getColor(ShadThemeType::Primary), kSelectedAlpha));
     }
     // border-b，表体最后一行 border-0
     const QAbstractItemModel* model = index.model();

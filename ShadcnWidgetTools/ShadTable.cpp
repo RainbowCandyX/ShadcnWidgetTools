@@ -1,9 +1,16 @@
 #include "ShadTable.h"
 
 #include <QAbstractItemModel>
+#include <QClipboard>
+#include <QContextMenuEvent>
 #include <QEvent>
 #include <QFrame>
+#include <QGuiApplication>
 #include <QHeaderView>
+#include <QItemSelectionModel>
+#include <QKeyEvent>
+#include <QKeySequence>
+#include <QLatin1Char>
 #include <QModelIndex>
 #include <QMouseEvent>
 #include <QPaintEvent>
@@ -13,11 +20,15 @@
 #include <QSizePolicy>
 #include <QtGlobal>
 
+#include <algorithm>
+#include <utility>
+
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
 #include "ShadTableDelegate.h"
 #include "ShadTableHeader.h"
 #include "ShadTablePrivate.h"
+#include "ShadTextContextMenu.h"
 #include "ShadTheme.h"
 
 namespace
@@ -50,6 +61,7 @@ ShadTable::ShadTable(QWidget* parent)
     // 只用于展示：不使用视图自身的选择与编辑，行选择由行选择列的 CheckStateRole 表示
     setSelectionMode(QAbstractItemView::NoSelection);
     setEditTriggers(QAbstractItemView::NoEditTriggers);
+    setTabKeyNavigation(false);
     setFocusPolicy(Qt::NoFocus);
     setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
@@ -325,6 +337,67 @@ void ShadTable::resetColumnWidths()
     d->scheduleLayout();
 }
 
+void ShadTable::setTextSelectable(bool selectable)
+{
+    Q_D(ShadTable);
+    if (d->_isTextSelectable == selectable)
+    {
+        return;
+    }
+    d->_isTextSelectable = selectable;
+    if (!selectable)
+    {
+        clearSelection();
+    }
+    setSelectionMode(selectable ? QAbstractItemView::ContiguousSelection : QAbstractItemView::NoSelection);
+    setFocusPolicy(selectable ? Qt::ClickFocus : Qt::NoFocus);
+    viewport()->update();
+}
+
+bool ShadTable::isTextSelectable() const
+{
+    Q_D(const ShadTable);
+    return d->_isTextSelectable;
+}
+
+QString ShadTable::selectedText() const
+{
+    Q_D(const ShadTable);
+    const QItemSelectionModel* selection = selectionModel();
+    if (selection == nullptr || !selection->hasSelection())
+    {
+        return QString();
+    }
+    QModelIndexList indexes = selection->selectedIndexes();
+    std::sort(indexes.begin(), indexes.end(), [](const QModelIndex& first, const QModelIndex& second) { return first.row() != second.row() ? first.row() < second.row() : first.column() < second.column(); });
+    QString text;
+    int lastRow = -1;
+    for (const QModelIndex& index : std::as_const(indexes))
+    {
+        if (index.column() == d->_selectionColumn || index.column() == d->_actionColumn || isColumnHidden(index.column()) || isRowHidden(index.row()))
+        {
+            continue;
+        }
+        if (lastRow >= 0)
+        {
+            text += index.row() == lastRow ? QLatin1Char('\t') : QLatin1Char('\n');
+        }
+        text += index.data(Qt::DisplayRole).toString();
+        lastRow = index.row();
+    }
+    return text;
+}
+
+void ShadTable::copySelection()
+{
+    const QString text = selectedText();
+    QClipboard* clipboard = QGuiApplication::clipboard();
+    if (!text.isEmpty() && clipboard != nullptr)
+    {
+        clipboard->setText(text);
+    }
+}
+
 QSize ShadTable::sizeHint() const
 {
     Q_D(const ShadTable);
@@ -352,6 +425,47 @@ QSize ShadTable::minimumSizeHint() const
         return QSize(kMinimumWidth, headerHeight + d->rowHeight());
     }
     return QSize(kMinimumWidth, sizeHint().height());
+}
+
+QItemSelectionModel::SelectionFlags ShadTable::selectionCommand(const QModelIndex& index, const QEvent* event) const
+{
+    Q_D(const ShadTable);
+    if (index.isValid() && (index.column() == d->_selectionColumn || index.column() == d->_actionColumn))
+    {
+        return QItemSelectionModel::NoUpdate;
+    }
+    return QTableView::selectionCommand(index, event);
+}
+
+void ShadTable::keyPressEvent(QKeyEvent* event)
+{
+    Q_D(ShadTable);
+    const bool hasSelection = selectionModel() != nullptr && selectionModel()->hasSelection();
+    if (d->_isTextSelectable && event->matches(QKeySequence::Copy))
+    {
+        copySelection();
+        event->accept();
+        return;
+    }
+    if (d->_isTextSelectable && hasSelection && event->key() == Qt::Key_Escape)
+    {
+        clearSelection();
+        event->accept();
+        return;
+    }
+    QTableView::keyPressEvent(event);
+}
+
+void ShadTable::contextMenuEvent(QContextMenuEvent* event)
+{
+    Q_D(ShadTable);
+    if (!d->_isTextSelectable)
+    {
+        QTableView::contextMenuEvent(event);
+        return;
+    }
+    ShadTextContextMenu::show(this, event->globalPos(), !selectedText().isEmpty(), d->rowCount() > 0, [this]() { copySelection(); }, [this]() { selectAll(); });
+    event->accept();
 }
 
 bool ShadTable::viewportEvent(QEvent* event)

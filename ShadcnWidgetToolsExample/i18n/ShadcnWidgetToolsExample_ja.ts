@@ -3294,8 +3294,8 @@ echo &quot;ビルド完了&quot;
         <translation>支払い履歴</translation>
     </message>
     <message>
-        <source>支持筛选、排序、列显示、行选择、分页与调整列宽</source>
-        <translation>フィルター、並べ替え、列の表示切り替え、行選択、ページ分割、列幅の調整に対応しています</translation>
+        <source>支持筛选、排序、列显示、行选择、分页、调整列宽与选中单元格复制</source>
+        <translation>フィルター、並べ替え、列の表示切り替え、行選択、ページ分割、列幅の調整、セルを選択してのコピーに対応しています</translation>
     </message>
     <message>
         <source>操作</source>
@@ -5180,6 +5180,113 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>提交成功。</source>
         <translation>送信しました。</translation>
+    </message>
+</context>
+<context>
+    <name>GraphViewPage</name>
+    <message>
+        <source>关系图</source>
+        <translation>グラフビュー</translation>
+    </message>
+    <message>
+        <source>ShadGraphView：节点连线图，支持自动布局、平移缩放、选中与路径高亮，适合展示网络拓扑、依赖关系与流程。</source>
+        <translation>ShadGraphView：ノードとエッジのグラフです。自動レイアウト、パンとズーム、選択と経路のハイライトに対応し、ネットワークトポロジー、依存関係、フローの表示に適しています。</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>基本的な使い方</translation>
+    </message>
+    <message>
+        <source>addNode 与 addEdge 添加节点和连线，setLayoutMode 切换力导向、径向与圆形布局；拖动空白处平移，滚轮缩放，拖动节点会固定它的位置，悬停时高亮相连的节点与连线</source>
+        <translation>addNode と addEdge でノードとエッジを追加し、setLayoutMode で力学モデル、放射状、円形のレイアウトを切り替えます。空白をドラッグしてパン、ホイールでズーム、ノードをドラッグするとその位置に固定され、ホバーすると接続されたノードとエッジがハイライトされます</translation>
+    </message>
+    <message>
+        <source>本机</source>
+        <translation>このデバイス</translation>
+    </message>
+    <message>
+        <source>只与 gateway 相连</source>
+        <translation>gateway とのみ接続</translation>
+    </message>
+    <message>
+        <source>力导向</source>
+        <translation>力学モデル</translation>
+    </message>
+    <message>
+        <source>径向</source>
+        <translation>放射状</translation>
+    </message>
+    <message>
+        <source>圆形</source>
+        <translation>円形</translation>
+    </message>
+    <message>
+        <source>显示连线文字</source>
+        <translation>エッジのラベルを表示</translation>
+    </message>
+    <message>
+        <source>点击节点、连线或空白处</source>
+        <translation>ノード、エッジ、または空白をクリックしてください</translation>
+    </message>
+    <message>
+        <source>点击了节点 %1</source>
+        <translation>ノード %1 をクリックしました</translation>
+    </message>
+    <message>
+        <source>双击了节点 %1</source>
+        <translation>ノード %1 をダブルクリックしました</translation>
+    </message>
+    <message>
+        <source>点击了 %1 与 %2 之间的连线</source>
+        <translation>%1 と %2 の間のエッジをクリックしました</translation>
+    </message>
+    <message>
+        <source>点击了空白处</source>
+        <translation>空白をクリックしました</translation>
+    </message>
+    <message>
+        <source>样式</source>
+        <translation>スタイル</translation>
+    </message>
+    <message>
+        <source>节点可以设置图标、颜色、徽章与虚线描边，连线可以设置颜色、线型、线宽与箭头；Manual 布局下节点的位置完全由 setPosition 决定</source>
+        <translation>ノードにはアイコン、色、バッジ、破線の枠を、エッジには色、線種、線幅、矢印を設定できます。Manual レイアウトではノードの位置は setPosition だけで決まります</translation>
+    </message>
+    <message>
+        <source>路径高亮</source>
+        <translation>経路のハイライト</translation>
+    </message>
+    <message>
+        <source>setHighlightedPath 高亮一条路径，其余元素变淡；setPathAnimated(true) 让路径上的连线显示为沿路径方向流动的虚线。点击任意节点，高亮从 gateway 到它的最短路径</source>
+        <translation>setHighlightedPath は 1 本の経路をハイライトし、それ以外を薄く表示します。setPathAnimated(true) を指定すると、経路上のエッジが経路の向きに流れる破線になります。任意のノードをクリックすると、gateway からそのノードまでの最短経路がハイライトされます</translation>
+    </message>
+    <message>
+        <source>流动动画</source>
+        <translation>フローアニメーション</translation>
+    </message>
+    <message>
+        <source>清除高亮</source>
+        <translation>ハイライトを解除</translation>
+    </message>
+    <message>
+        <source>增量更新</source>
+        <translation>差分更新</translation>
+    </message>
+    <message>
+        <source>beginUpdate 与 endUpdate 之间的修改合并成一次布局：已有节点保持位置，新节点出现在邻居附近，适合定时刷新的数据；relayout 重新计算全部未固定节点的位置</source>
+        <translation>beginUpdate と endUpdate の間の変更は 1 回のレイアウトにまとめられます。既存のノードは位置を保ち、新しいノードは隣接ノードの近くに現れるため、定期的に更新されるデータに適しています。relayout は固定されていないすべてのノードの位置を計算し直します</translation>
+    </message>
+    <message>
+        <source>添加节点</source>
+        <translation>ノードを追加</translation>
+    </message>
+    <message>
+        <source>移除节点</source>
+        <translation>ノードを削除</translation>
+    </message>
+    <message>
+        <source>重新布局</source>
+        <translation>再レイアウト</translation>
     </message>
 </context>
 <context>
@@ -11537,6 +11644,18 @@ def fibonacci(count):
     <message>
         <source>拖动表头边缘调整列宽，双击恢复；带表尾合计</source>
         <translation>ヘッダーの端をドラッグして列幅を調整し、ダブルクリックで元に戻します。フッターに合計を表示します</translation>
+    </message>
+    <message>
+        <source>选中与复制</source>
+        <translation>選択とコピー</translation>
+    </message>
+    <message>
+        <source>setTextSelectable(true) 后可以拖动选中单元格，按 Ctrl+C 或用右键菜单复制；同一行的单元格用制表符分隔，可以直接粘贴到表格软件中</source>
+        <translation>setTextSelectable(true) を指定すると、ドラッグでセルを選択し、Ctrl+C またはコンテキストメニューでコピーできます。同じ行のセルはタブで区切られるため、表計算ソフトにそのまま貼り付けられます</translation>
+    </message>
+    <message>
+        <source>复制选中内容</source>
+        <translation>選択内容をコピー</translation>
     </message>
     <message>
         <source>行操作</source>

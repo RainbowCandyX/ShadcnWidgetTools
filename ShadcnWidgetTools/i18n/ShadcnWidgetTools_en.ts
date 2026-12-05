@@ -349,6 +349,25 @@
     </message>
 </context>
 <context>
+    <name>ShadGraphView</name>
+    <message>
+        <source>适应窗口</source>
+        <translation>Fit to view</translation>
+    </message>
+    <message>
+        <source>重新布局</source>
+        <translation>Relayout</translation>
+    </message>
+    <message>
+        <source>缩小</source>
+        <translation>Zoom out</translation>
+    </message>
+    <message>
+        <source>放大</source>
+        <translation>Zoom in</translation>
+    </message>
+</context>
+<context>
     <name>ShadHeatmap</name>
     <message>
         <source>第 %1 行</source>

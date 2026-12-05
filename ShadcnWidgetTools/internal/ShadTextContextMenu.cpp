@@ -117,6 +117,20 @@ namespace
 
 namespace ShadTextContextMenu
 {
+    void show(QWidget* owner, const QPoint& globalPos, bool canCopy, bool canSelectAll, const std::function<void()>& copy, const std::function<void()>& selectAll)
+    {
+        if (owner == nullptr)
+        {
+            return;
+        }
+        TextActions actions;
+        actions.canCopy = canCopy;
+        actions.canSelectAll = canSelectAll;
+        actions.copy = copy;
+        actions.selectAll = selectAll;
+        popup(owner, actions, globalPos);
+    }
+
     void show(QLineEdit* edit, const QPoint& globalPos)
     {
         if (edit == nullptr)

@@ -86,6 +86,7 @@ if (SHADCN_BUILD_LUA)
         "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/dialog.lua"
         "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/display.lua"
         "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/form.lua"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/graph.lua"
         "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/http.lua"
         "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/inputs.lua"
         "${CMAKE_CURRENT_SOURCE_DIR}/Resource/Lua/layout.lua"

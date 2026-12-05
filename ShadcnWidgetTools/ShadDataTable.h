@@ -62,6 +62,12 @@ class SHADCN_EXPORT ShadDataTable : public QWidget
         int getColumnUserWidth(int column) const;
         void resetColumnWidths();
 
+        // 选中单元格并复制：与 ShadTable 相同，默认关闭，只作用于当前页
+        void setTextSelectable(bool selectable);
+        bool isTextSelectable() const;
+        QString selectedText() const;
+        void copySelection();
+
         // 行选择：最左侧显示复选框列，表头复选框选择当前页全部行；下方显示已选择行数
         void setSelectionEnabled(bool enabled);
         bool isSelectionEnabled() const;

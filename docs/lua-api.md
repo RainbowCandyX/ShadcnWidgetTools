@@ -767,6 +767,53 @@ currentRow()  -> number
 currentText() -> string
 ```
 
+### GraphView
+
+`shad.GraphView.new([parent])`，节点连线图。`layoutMode`、`centerNode`、`selectedNode`、`highlightedPath`、`pathAnimated`、`zoom`、`edgeLabelsVisible`、`controlsVisible` 是属性，`layoutMode` 取 `shad.GraphType` 的 `ForceDirected`（默认）/ `Radial` / `Circular` / `Manual`；`relayout()`、`fitToView()`、`zoomIn()`、`zoomOut()` 是槽。
+
+信号：`nodeClicked(id)`、`nodeDoubleClicked(id)`、`edgeClicked(sourceId, targetId)`、`backgroundClicked()`、`selectedNodeChanged(id)`。
+
+```lua
+local graph = shad.GraphView.new()
+local gateway = graph:addNode("gateway", "gateway")
+gateway.badgeText = "本机"
+local server = graph:addNode("server", "server")
+server.color = shad.ThemeType.Secondary
+local link = graph:addEdge("gateway", "server")
+link.label = "7 ms"
+link.color = shad.ThemeType.Chart2
+graph.centerNode = "gateway"
+graph:on("nodeClicked", function(id) graph:setHighlightedPath({"gateway", id}) end)
+return graph
+```
+
+```
+addNode(id, [label]) -> GraphNode            id 已存在时返回已有节点
+addEdge(sourceId, targetId) -> GraphEdge     每对节点只有一条连线，端点不存在时自动创建；两端相同时返回 nil
+removeNode(id)                               同时移除与它相连的连线
+removeEdge(sourceId, targetId)
+clear()
+node(id) -> GraphNode                        没有时返回 nil
+edge(sourceId, targetId) -> GraphEdge        两个方向都能找到
+nodes() -> 数组
+edges() -> 数组
+beginUpdate()                                与 endUpdate() 之间的修改合并成一次布局，已有节点保持位置
+endUpdate()
+setHighlightedPath(ids)                      ids 为节点 id 的数组，空数组取消高亮
+getHighlightedPath() -> 数组
+```
+
+`addNode` 与 `addEdge` 返回的对象由视图持有，没有构造函数。自动布局在组件显示之后进行。
+
+```
+GraphNode       由 GraphView:addNode 创建                        id（只读）、label、description、color、badgeText、borderStyle、toolTip、data、position、pinned 是属性
+  setIcon(icon)            getIcon() -> icon
+
+GraphEdge       由 GraphView:addEdge 创建                        sourceId、targetId（只读）、label、color、style、width、directed、weight、toolTip 是属性
+```
+
+`color` 取 `shad.ThemeType`，`borderStyle` 与 `style` 取 `shad.GraphType` 的 `Solid` / `Dashed` / `Dotted`。写入 `position` 会同时固定节点。
+
 ## 图表
 
 折线图、面积图与柱状图共用下面的方法。`color` 为 `shad.ThemeType` 的值或颜色字符串。
@@ -845,11 +892,12 @@ Table、TreeView、ListView 共用
   currentText() -> string
   currentPath() -> 数组               从根节点到当前项的文字
 
-Table           shad.Table.new([parent])
+Table           shad.Table.new([parent])                         textSelectable 是属性，打开后可以拖动选中单元格并复制；copySelection() 是槽
   setColumnFixedWidth(column, width)
   setColumnSortable(column, sortable)
   setFooterText(column, text)
   clearFooter()
+  selectedText() -> string                       同一行用制表符分隔，行之间换行
 
 DataTable       shad.DataTable.new([parent])
   setSourceModel(model)
@@ -862,6 +910,9 @@ DataTable       shad.DataTable.new([parent])
   setColumnFixedWidth(column, width)
   setSelectionEnabled(enabled)         isSelectionEnabled() -> boolean
   clearSelection()
+  setTextSelectable(selectable)        isTextSelectable() -> boolean      拖动选中单元格并复制，只作用于当前页
+  selectedText() -> string
+  copySelection()
   setPageSize(pageSize)                getPageSize()  -> number
   setPageIndex(pageIndex)              getPageIndex() -> number
   getPageCount() -> number

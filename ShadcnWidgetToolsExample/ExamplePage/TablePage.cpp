@@ -1,5 +1,6 @@
 #include "TablePage.h"
 
+#include <QAbstractButton>
 #include <QAction>
 #include <QColor>
 #include <QFont>
@@ -20,6 +21,7 @@
 #include <memory>
 
 #include "ExampleI18n.h"
+#include "ShadButton.h"
 #include "ShadCard.h"
 #include "ShadDef.h"
 #include "ShadDropdownMenu.h"
@@ -106,6 +108,19 @@ TablePage::TablePage(QWidget* parent)
     invoiceTable->setFooterText(3, QStringLiteral("$2,250.00"), Qt::AlignRight | Qt::AlignVCenter);
     invoiceTable->setCaption(QStringLiteral("A list of your recent invoices."));
     basicCard->contentLayout()->addWidget(invoiceTable);
+
+    ShadCard* selectCard = addSection([] { return tr("选中与复制"); }, [] { return tr("setTextSelectable(true) 后可以拖动选中单元格，按 Ctrl+C 或用右键菜单复制；同一行的单元格用制表符分隔，可以直接粘贴到表格软件中"); });
+    ShadTable* selectTable = new ShadTable(this);
+    selectTable->setModel(invoiceModel);
+    selectTable->setColumnFixedWidth(0, 100);
+    selectTable->setTextSelectable(true);
+    ShadButton* copyButton = new ShadButton(this);
+    copyButton->setVariant(ShadButtonType::Outline);
+    copyButton->setButtonSize(ShadButtonType::Small);
+    ExampleI18n::bind(copyButton, [copyButton]() { copyButton->setText(tr("复制选中内容")); });
+    connect(copyButton, &QAbstractButton::clicked, selectTable, &ShadTable::copySelection);
+    addRow(selectCard, {copyButton});
+    selectCard->contentLayout()->addWidget(selectTable);
 
     ShadCard* actionCard = addSection([] { return tr("行操作"); }, [] { return tr("setActionColumn：指定行操作列，点击可弹出菜单"); });
     QStandardItemModel* productModel = new QStandardItemModel(0, 3, this);

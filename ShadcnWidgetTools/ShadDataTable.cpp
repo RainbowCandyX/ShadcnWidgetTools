@@ -325,6 +325,30 @@ bool ShadDataTable::isColumnsResizable() const
     return d->_table->isColumnsResizable();
 }
 
+void ShadDataTable::setTextSelectable(bool selectable)
+{
+    Q_D(ShadDataTable);
+    d->_table->setTextSelectable(selectable);
+}
+
+bool ShadDataTable::isTextSelectable() const
+{
+    Q_D(const ShadDataTable);
+    return d->_table->isTextSelectable();
+}
+
+QString ShadDataTable::selectedText() const
+{
+    Q_D(const ShadDataTable);
+    return d->_table->selectedText();
+}
+
+void ShadDataTable::copySelection()
+{
+    Q_D(ShadDataTable);
+    d->_table->copySelection();
+}
+
 void ShadDataTable::setColumnUserWidth(int column, int width)
 {
     Q_D(ShadDataTable);

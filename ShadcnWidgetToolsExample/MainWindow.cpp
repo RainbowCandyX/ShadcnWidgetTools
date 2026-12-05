@@ -63,6 +63,7 @@
 #include "ExampleBasePage.h"
 #include "ExampleI18n.h"
 #include "ExampleLayout.h"
+#include "GraphViewPage.h"
 #include "HomePage.h"
 #include "HoverCardPage.h"
 #include "ImageCropperPage.h"
@@ -382,6 +383,7 @@ MainWindow::MainWindow(QWidget* parent)
     addCategoryPage(dataCategory, new DescriptionsPage(_pageStack));
     addCategoryPage(dataCategory, new PropertyGridPage(_pageStack));
     addCategoryPage(dataCategory, new TreeViewPage(_pageStack));
+    addCategoryPage(dataCategory, new GraphViewPage(_pageStack));
     addCategoryPage(dataCategory, new ChartAreaPage(_pageStack));
     addCategoryPage(dataCategory, new ChartLinePage(_pageStack));
     addCategoryPage(dataCategory, new ChartBarPage(_pageStack));

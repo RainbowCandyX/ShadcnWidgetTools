@@ -3294,8 +3294,8 @@ echo &quot;빌드 완료&quot;
         <translation>결제 내역</translation>
     </message>
     <message>
-        <source>支持筛选、排序、列显示、行选择、分页与调整列宽</source>
-        <translation>필터링, 정렬, 열 표시, 행 선택, 페이지 나누기, 열 너비 조절을 지원합니다</translation>
+        <source>支持筛选、排序、列显示、行选择、分页、调整列宽与选中单元格复制</source>
+        <translation>필터링, 정렬, 열 표시, 행 선택, 페이지 나누기, 열 너비 조절, 셀을 선택해 복사하기를 지원합니다</translation>
     </message>
     <message>
         <source>操作</source>
@@ -5180,6 +5180,113 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>提交成功。</source>
         <translation>제출되었습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>GraphViewPage</name>
+    <message>
+        <source>关系图</source>
+        <translation>그래프 뷰</translation>
+    </message>
+    <message>
+        <source>ShadGraphView：节点连线图，支持自动布局、平移缩放、选中与路径高亮，适合展示网络拓扑、依赖关系与流程。</source>
+        <translation>ShadGraphView: 노드와 연결선으로 이루어진 그래프입니다. 자동 배치, 이동과 확대/축소, 선택과 경로 강조를 지원하며 네트워크 토폴로지, 의존 관계, 흐름을 표시하는 데 적합합니다.</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>기본 사용법</translation>
+    </message>
+    <message>
+        <source>addNode 与 addEdge 添加节点和连线，setLayoutMode 切换力导向、径向与圆形布局；拖动空白处平移，滚轮缩放，拖动节点会固定它的位置，悬停时高亮相连的节点与连线</source>
+        <translation>addNode와 addEdge로 노드와 연결선을 추가하고 setLayoutMode로 힘 기반, 방사형, 원형 배치를 전환합니다. 빈 곳을 드래그하면 이동하고 휠로 확대/축소하며, 노드를 드래그하면 그 위치에 고정되고 마우스를 올리면 연결된 노드와 연결선이 강조됩니다</translation>
+    </message>
+    <message>
+        <source>本机</source>
+        <translation>이 기기</translation>
+    </message>
+    <message>
+        <source>只与 gateway 相连</source>
+        <translation>gateway에만 연결됨</translation>
+    </message>
+    <message>
+        <source>力导向</source>
+        <translation>힘 기반</translation>
+    </message>
+    <message>
+        <source>径向</source>
+        <translation>방사형</translation>
+    </message>
+    <message>
+        <source>圆形</source>
+        <translation>원형</translation>
+    </message>
+    <message>
+        <source>显示连线文字</source>
+        <translation>연결선 레이블 표시</translation>
+    </message>
+    <message>
+        <source>点击节点、连线或空白处</source>
+        <translation>노드, 연결선 또는 빈 곳을 클릭하세요</translation>
+    </message>
+    <message>
+        <source>点击了节点 %1</source>
+        <translation>노드 %1을(를) 클릭했습니다</translation>
+    </message>
+    <message>
+        <source>双击了节点 %1</source>
+        <translation>노드 %1을(를) 더블 클릭했습니다</translation>
+    </message>
+    <message>
+        <source>点击了 %1 与 %2 之间的连线</source>
+        <translation>%1과(와) %2 사이의 연결선을 클릭했습니다</translation>
+    </message>
+    <message>
+        <source>点击了空白处</source>
+        <translation>빈 곳을 클릭했습니다</translation>
+    </message>
+    <message>
+        <source>样式</source>
+        <translation>스타일</translation>
+    </message>
+    <message>
+        <source>节点可以设置图标、颜色、徽章与虚线描边，连线可以设置颜色、线型、线宽与箭头；Manual 布局下节点的位置完全由 setPosition 决定</source>
+        <translation>노드에는 아이콘, 색상, 배지, 점선 테두리를, 연결선에는 색상, 선 종류, 선 굵기, 화살표를 설정할 수 있습니다. Manual 배치에서는 노드의 위치가 setPosition으로만 정해집니다</translation>
+    </message>
+    <message>
+        <source>路径高亮</source>
+        <translation>경로 강조</translation>
+    </message>
+    <message>
+        <source>setHighlightedPath 高亮一条路径，其余元素变淡；setPathAnimated(true) 让路径上的连线显示为沿路径方向流动的虚线。点击任意节点，高亮从 gateway 到它的最短路径</source>
+        <translation>setHighlightedPath는 경로 하나를 강조하고 나머지를 흐리게 표시합니다. setPathAnimated(true)를 지정하면 경로 위의 연결선이 경로 방향으로 흐르는 점선으로 표시됩니다. 아무 노드나 클릭하면 gateway에서 그 노드까지의 최단 경로가 강조됩니다</translation>
+    </message>
+    <message>
+        <source>流动动画</source>
+        <translation>흐름 애니메이션</translation>
+    </message>
+    <message>
+        <source>清除高亮</source>
+        <translation>강조 해제</translation>
+    </message>
+    <message>
+        <source>增量更新</source>
+        <translation>증분 업데이트</translation>
+    </message>
+    <message>
+        <source>beginUpdate 与 endUpdate 之间的修改合并成一次布局：已有节点保持位置，新节点出现在邻居附近，适合定时刷新的数据；relayout 重新计算全部未固定节点的位置</source>
+        <translation>beginUpdate와 endUpdate 사이의 변경은 한 번의 배치로 합쳐집니다. 기존 노드는 위치를 유지하고 새 노드는 이웃 노드 근처에 나타나므로 주기적으로 갱신되는 데이터에 적합합니다. relayout은 고정되지 않은 모든 노드의 위치를 다시 계산합니다</translation>
+    </message>
+    <message>
+        <source>添加节点</source>
+        <translation>노드 추가</translation>
+    </message>
+    <message>
+        <source>移除节点</source>
+        <translation>노드 제거</translation>
+    </message>
+    <message>
+        <source>重新布局</source>
+        <translation>다시 배치</translation>
     </message>
 </context>
 <context>
@@ -11537,6 +11644,18 @@ def fibonacci(count):
     <message>
         <source>拖动表头边缘调整列宽，双击恢复；带表尾合计</source>
         <translation>헤더 가장자리를 드래그하여 열 너비를 조정하고, 더블 클릭하면 원래대로 돌아갑니다. 하단 합계가 포함됩니다</translation>
+    </message>
+    <message>
+        <source>选中与复制</source>
+        <translation>선택 및 복사</translation>
+    </message>
+    <message>
+        <source>setTextSelectable(true) 后可以拖动选中单元格，按 Ctrl+C 或用右键菜单复制；同一行的单元格用制表符分隔，可以直接粘贴到表格软件中</source>
+        <translation>setTextSelectable(true)를 지정하면 드래그로 셀을 선택하고 Ctrl+C 또는 컨텍스트 메뉴로 복사할 수 있습니다. 같은 행의 셀은 탭으로 구분되므로 스프레드시트에 바로 붙여 넣을 수 있습니다</translation>
+    </message>
+    <message>
+        <source>复制选中内容</source>
+        <translation>선택 내용 복사</translation>
     </message>
     <message>
         <source>行操作</source>
