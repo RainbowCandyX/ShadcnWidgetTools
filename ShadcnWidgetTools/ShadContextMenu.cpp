@@ -65,7 +65,7 @@ bool ShadContextMenu::eventFilter(QObject* watched, QEvent* event)
         return ShadDropdownMenu::eventFilter(watched, event);
     }
     QContextMenuEvent* menuEvent = static_cast<QContextMenuEvent*>(event);
-    const QPoint pos = watched == target ? menuEvent->pos() : target->mapFrom(static_cast<QWidget*>(watched), menuEvent->pos());
+    const QPoint pos = watched == target ? menuEvent->pos() : static_cast<QWidget*>(watched)->mapTo(target, menuEvent->pos());
     Q_EMIT aboutToPopup(target, pos);
     popupAt(menuEvent->globalPos());
     event->accept();
