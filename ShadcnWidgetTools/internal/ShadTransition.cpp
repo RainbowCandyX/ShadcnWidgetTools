@@ -70,6 +70,11 @@ qreal ShadTransition::value() const
     return _value;
 }
 
+void ShadTransition::setDuration(int durationMs)
+{
+    _durationMs = qMax(0, durationMs);
+}
+
 void ShadTransition::setScaledByDistance(bool scaled)
 {
     _isScaledByDistance = scaled;

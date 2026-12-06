@@ -18,6 +18,7 @@
 class QVariantAnimation;
 class QWidget;
 class ShadButton;
+class ShadFrameAnimation;
 class ShadNotification;
 
 class ShadNotificationPrivate
@@ -42,10 +43,9 @@ class ShadNotificationPrivate
         static constexpr int kButtonSize = 32;
         static constexpr int kCountdownHeight = 3;
         static constexpr int kSlideDistance = 25;
-        static constexpr int kEnterDuration = 350;
-        static constexpr int kFadeEnterDuration = 250;
         static constexpr int kMoveDuration = 220;
         static constexpr int kExitDuration = 250;
+        static inline int _enterDuration{200};
 
         struct ContentLayout
         {
@@ -101,9 +101,11 @@ class ShadNotificationPrivate
         QFont _titleFont;
         QFont _textFont;
         ShadButton* _closeButton{nullptr};
-        QVariantAnimation* _moveAnimation{nullptr};
-        QVariantAnimation* _opacityAnimation{nullptr};
+        ShadFrameAnimation* _moveAnimation{nullptr};
+        ShadFrameAnimation* _opacityAnimation{nullptr};
         QVariantAnimation* _countdownAnimation{nullptr};
+        QPoint _moveFrom;
+        QPoint _moveTarget;
         qreal _opacity{1.0};
         qreal _countdownProgress{1.0};
         bool _isPlaced{false};

@@ -14,6 +14,7 @@ class QResizeEvent;
 class QTimer;
 class QVariantAnimation;
 class ShadButton;
+class ShadFrameAnimation;
 class ShadTransition;
 
 // 单条 toast 卡片，由 ShadToaster 创建并负责摆放；卡片阴影由 ShadToaster 统一绘制
@@ -33,6 +34,7 @@ class ShadToastItem : public QWidget
 
         // 移动到目标几何位置；animate 为 false 时立即到位
         void moveTo(const QRect& target, bool animate);
+        void setMoveDuration(int msecs);
         // 是否已经被摆放过（新建的 toast 需要先放到入场起点）
         bool isPlaced() const;
         // 收起堆叠时后面的 toast 隐藏内容（对应 data-behind:opacity-0）
@@ -91,7 +93,9 @@ class ShadToastItem : public QWidget
         ShadButton* _actionButton{nullptr};
         ShadButton* _closeButton{nullptr};
         QTimer* _dismissTimer{nullptr};
-        QVariantAnimation* _geometryAnimation{nullptr};
+        ShadFrameAnimation* _geometryAnimation{nullptr};
+        QRect _geometryFrom;
+        QRect _geometryTarget;
         QVariantAnimation* _spinAnimation{nullptr};
         QVariantAnimation* _countdownAnimation{nullptr};
         ShadTransition* _contentTransition{nullptr};

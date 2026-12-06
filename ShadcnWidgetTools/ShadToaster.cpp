@@ -103,6 +103,24 @@ int ShadToaster::getDuration() const
     return d->_duration;
 }
 
+void ShadToaster::setAnimationDuration(int msecs)
+{
+    Q_D(ShadToaster);
+    d->_animationDuration = qMax(0, msecs);
+    QList<ShadToastItem*> items = d->_exitingItems;
+    items.append(d->_items);
+    for (ShadToastItem* item : items)
+    {
+        item->setMoveDuration(d->_animationDuration);
+    }
+}
+
+int ShadToaster::getAnimationDuration() const
+{
+    Q_D(const ShadToaster);
+    return d->_animationDuration;
+}
+
 int ShadToaster::add(const QString& title, const QString& description, ShadToastType::Type type)
 {
     ShadToastOptions options;
@@ -116,6 +134,7 @@ int ShadToaster::add(const ShadToastOptions& options)
 {
     Q_D(ShadToaster);
     ShadToastItem* item = new ShadToastItem(d->_nextId++, this);
+    item->setMoveDuration(d->_animationDuration);
     item->hide();
     connect(item, &ShadToastItem::dismissRequested, this, [this](int id) { dismiss(id); });
     connect(item, &ShadToastItem::actionTriggered, this, &ShadToaster::actionTriggered);

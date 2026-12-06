@@ -30,7 +30,7 @@ class ShadThemePrivate
         bool _isPageTransitionEnabled{true};
         int _pageTransitionDuration{300};
         ShadThemeType::PageTransitionStyle _pageTransitionStyle{ShadThemeType::Slide};
-        static constexpr int kWindowEffectCount = ShadWindowType::MicaAlt + 1;
+        static constexpr int kWindowEffectCount = ShadWindowType::LiquidGlass + 1;
         static constexpr qreal kMutedTextOpacityThreshold = 0.5;
 
         ShadWindowType::Effect _windowEffect{ShadWindowType::NoEffect};
@@ -38,7 +38,7 @@ class ShadThemePrivate
         QImage _windowEffectImage;
         int _windowEffectBlurRadius{0};
         bool _isWindowEffectDesktopOnly{true};
-        qreal _windowEffectSurfaceOpacity{0.7};
+        qreal _windowEffectSurfaceOpacity{0.3};
 
         ColorTable& colorTable(ShadThemeType::ThemeMode themeMode);
         const ColorTable& colorTable(ShadThemeType::ThemeMode themeMode) const;

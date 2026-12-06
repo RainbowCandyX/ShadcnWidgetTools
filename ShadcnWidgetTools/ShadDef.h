@@ -752,6 +752,7 @@ namespace ShadWindowType
         Acrylic,
         Mica,
         MicaAlt,
+        LiquidGlass,
     };
 
     Q_ENUM_NS(Effect)

@@ -16,6 +16,9 @@ class QWidget;
 namespace ShadWindowEffect
 {
     bool isSupported(ShadWindowType::Effect effect);
+#ifdef Q_OS_MACOS
+    bool isLiquidGlassAvailable();
+#endif
     // area 为空时为整个窗口，只有 macOS 使用
     void apply(QWidget* window, ShadWindowType::Effect effect, int cornerRadius, const QRect& area = QRect());
     qreal defaultOpacity(ShadWindowType::Effect effect);

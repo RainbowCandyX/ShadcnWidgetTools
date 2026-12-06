@@ -25,6 +25,8 @@ class SHADCN_EXPORT ShadNotification : public QWidget
         static void warning(const QString& title, const QString& text, int duration = 3000, ShadNotificationType::Position position = ShadNotificationType::TopRight, QWidget* parent = nullptr);
         static void error(const QString& title, const QString& text, int duration = 3000, ShadNotificationType::Position position = ShadNotificationType::TopRight, QWidget* parent = nullptr);
         static void closeAll(QWidget* parent = nullptr);
+        static void setEnterDuration(int msecs);
+        static int getEnterDuration();
 
     protected:
         bool eventFilter(QObject* watched, QEvent* event) override;

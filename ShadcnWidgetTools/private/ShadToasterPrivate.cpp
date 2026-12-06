@@ -179,9 +179,9 @@ void ShadToasterPrivate::relayout(bool animate)
             item->moveTo(animate ? offscreenRect(target) : target, false);
             item->show();
         }
-        item->moveTo(target, animate);
         // 收起时隐藏超出可见层数的 toast，展开后恢复
         item->setVisible(_isExpanded || i < kVisibleStackCount);
+        item->moveTo(target, animate);
     }
     // 越靠前的 toast 层级越高，正在离场的保持在最上层
     for (int i = static_cast<int>(_items.size()) - 1; i >= 0; --i)

@@ -19,6 +19,7 @@
 
 #include "ShadButton.h"
 #include "ShadDef.h"
+#include "ShadFrameAnimation.h"
 #include "ShadIcon.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -34,8 +35,6 @@ namespace
     constexpr int kLineHeight = 20;
     // 操作按钮 size-sm 与关闭按钮 icon-sm 的可视高度
     constexpr int kButtonHeight = 32;
-    // 位移动画：500ms cubic-bezier(0.22, 1, 0.36, 1)
-    constexpr int kMoveDuration = 500;
     // 收起时后面 toast 的内容淡出：250ms
     constexpr int kContentFadeDuration = 250;
     // 底部倒计时条的高度
@@ -96,17 +95,22 @@ ShadToastItem::ShadToastItem(int id, QWidget* parent)
     _dismissTimer->setSingleShot(true);
     connect(_dismissTimer, &QTimer::timeout, this, [this]() { Q_EMIT dismissRequested(_id); });
 
-    _geometryAnimation = new QVariantAnimation(this);
-    _geometryAnimation->setDuration(kMoveDuration);
+    _geometryAnimation = new ShadFrameAnimation(this);
+    _geometryAnimation->setStartValue(0.0);
+    _geometryAnimation->setEndValue(1.0);
     QEasingCurve moveCurve(QEasingCurve::BezierSpline);
     moveCurve.addCubicBezierSegment(QPointF(0.22, 1.0), QPointF(0.36, 1.0), QPointF(1.0, 1.0));
     _geometryAnimation->setEasingCurve(moveCurve);
-    connect(_geometryAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value)
+    connect(_geometryAnimation, &ShadFrameAnimation::valueChanged, this, [this](qreal progress)
     {
-        setGeometry(value.toRect());
+        const int left = _geometryFrom.left() + qRound((_geometryTarget.left() - _geometryFrom.left()) * progress);
+        const int top = _geometryFrom.top() + qRound((_geometryTarget.top() - _geometryFrom.top()) * progress);
+        const int width = _geometryFrom.width() + qRound((_geometryTarget.width() - _geometryFrom.width()) * progress);
+        const int height = _geometryFrom.height() + qRound((_geometryTarget.height() - _geometryFrom.height()) * progress);
+        setGeometry(left, top, width, height);
         Q_EMIT geometryAnimating();
     });
-    connect(_geometryAnimation, &QVariantAnimation::finished, this, [this]()
+    connect(_geometryAnimation, &ShadFrameAnimation::finished, this, [this]()
     {
         if (_isExiting)
         {
@@ -139,7 +143,7 @@ ShadToastItem::ShadToastItem(int id, QWidget* parent)
 
     _contentTransition = new ShadTransition(this, kContentFadeDuration);
     _contentTransition->jumpTo(1.0);
-    _opacityTransition = new ShadTransition(this, kMoveDuration);
+    _opacityTransition = new ShadTransition(this);
     _opacityTransition->jumpTo(1.0);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
@@ -211,8 +215,8 @@ void ShadToastItem::moveTo(const QRect& target, bool animate)
         Q_EMIT geometryAnimating();
         return;
     }
-    const bool isRunning = _geometryAnimation->state() == QAbstractAnimation::Running;
-    if (isRunning && _geometryAnimation->endValue().toRect() == target)
+    const bool isRunning = _geometryAnimation->isRunning();
+    if (isRunning && _geometryTarget == target)
     {
         return;
     }
@@ -221,9 +225,15 @@ void ShadToastItem::moveTo(const QRect& target, bool animate)
         return;
     }
     _geometryAnimation->stop();
-    _geometryAnimation->setStartValue(geometry());
-    _geometryAnimation->setEndValue(target);
+    _geometryFrom = geometry();
+    _geometryTarget = target;
     _geometryAnimation->start();
+}
+
+void ShadToastItem::setMoveDuration(int msecs)
+{
+    _geometryAnimation->setDuration(msecs);
+    _opacityTransition->setDuration(msecs);
 }
 
 bool ShadToastItem::isPlaced() const
@@ -258,7 +268,7 @@ void ShadToastItem::startExit(const QRect& target)
     _opacityTransition->animateTo(0.0);
     moveTo(target, true);
     // 已在离场位置时动画不会启动，直接结束
-    if (_geometryAnimation->state() != QAbstractAnimation::Running)
+    if (!_geometryAnimation->isRunning())
     {
         Q_EMIT exitFinished(_id);
     }

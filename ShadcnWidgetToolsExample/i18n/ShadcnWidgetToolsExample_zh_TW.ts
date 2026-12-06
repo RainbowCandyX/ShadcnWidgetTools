@@ -10541,6 +10541,10 @@ def fibonacci(count):
         <translation>雲母 Alt</translation>
     </message>
     <message>
+        <source>液态玻璃</source>
+        <translation>液態玻璃</translation>
+    </message>
+    <message>
         <source>设置</source>
         <translation>設定</translation>
     </message>

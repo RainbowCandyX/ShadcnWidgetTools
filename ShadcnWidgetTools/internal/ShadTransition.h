@@ -23,6 +23,7 @@ class ShadTransition : public QObject
         void animateTo(qreal endValue);
         void jumpTo(qreal value);
         qreal value() const;
+        void setDuration(int durationMs);
         void setScaledByDistance(bool scaled);
         void setEasingCurve(const QEasingCurve& easingCurve);
         void setRapidChangeInterval(int intervalMs);

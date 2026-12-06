@@ -584,6 +584,16 @@ namespace
             ShadNotification::closeAll(ShadLuaObject::get<QWidget>(L, 1));
             return 0;
         });
+        ShadLuaRegistry::addFunction("Notification", "setEnterDuration", [](lua_State* L) -> int
+        {
+            ShadNotification::setEnterDuration(optionalInt(L, 1, ShadNotification::getEnterDuration()));
+            return 0;
+        });
+        ShadLuaRegistry::addFunction("Notification", "getEnterDuration", [](lua_State* L) -> int
+        {
+            lua_pushinteger(L, ShadNotification::getEnterDuration());
+            return 1;
+        });
     }
 } // namespace
 

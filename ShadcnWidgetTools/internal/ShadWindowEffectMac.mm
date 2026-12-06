@@ -115,12 +115,14 @@ void hideTintLayers(CALayer* backdrop)
 namespace
 {
 NSString* const kEffectViewIdentifier = @"ShadWindowEffectView";
+NSString* const kGlassViewIdentifier = @"ShadWindowGlassView";
+NSString* const kGlassViewClassName = @"NSGlassEffectView";
 
-NSView* findEffectView(NSView* container)
+NSView* findEffectView(NSView* container, NSString* identifier)
 {
     for (NSView* subview in container.subviews)
     {
-        if ([subview.identifier isEqualToString:kEffectViewIdentifier])
+        if ([subview.identifier isEqualToString:identifier])
         {
             return subview;
         }
@@ -148,6 +150,11 @@ NSImage* roundedMask(CGFloat radius)
 
 namespace ShadWindowEffect
 {
+bool isLiquidGlassAvailable()
+{
+    return NSClassFromString(kGlassViewClassName) != nil;
+}
+
 void apply(QWidget* window, ShadWindowType::Effect effect, int cornerRadius, const QRect& area)
 {
     NSView* view = (__bridge NSView*)reinterpret_cast<void*>(window->winId());
@@ -156,15 +163,41 @@ void apply(QWidget* window, ShadWindowType::Effect effect, int cornerRadius, con
     {
         return;
     }
-    NSView* currentView = findEffectView(container);
-    if (effect != ShadWindowType::Blur)
+    NSView* currentView = findEffectView(container, kEffectViewIdentifier);
+    NSView* glassView = findEffectView(container, kGlassViewIdentifier);
+    if (effect != ShadWindowType::Blur && effect != ShadWindowType::LiquidGlass)
     {
         [currentView removeFromSuperview];
+        [glassView removeFromSuperview];
         return;
     }
     const bool isWholeWindow = area.isNull();
     const NSRect frame = isWholeWindow ? view.frame : [view convertRect:NSMakeRect(area.x(), area.y(), area.width(), area.height()) toView:container];
     const NSAutoresizingMaskOptions autoresizingMask = isWholeWindow ? (NSViewWidthSizable | NSViewHeightSizable) : NSViewNotSizable;
+    if (effect == ShadWindowType::LiquidGlass)
+    {
+        [currentView removeFromSuperview];
+        const Class glassClass = NSClassFromString(kGlassViewClassName);
+        if (glassClass == nil)
+        {
+            return;
+        }
+        if (glassView == nil)
+        {
+            glassView = [(NSView*)[glassClass alloc] initWithFrame:frame];
+            glassView.identifier = kGlassViewIdentifier;
+            [container addSubview:glassView positioned:NSWindowBelow relativeTo:view];
+#if !__has_feature(objc_arc)
+            [glassView release];
+#endif
+        }
+        glassView.autoresizingMask = autoresizingMask;
+        glassView.frame = frame;
+        glassView.appearance = [NSAppearance appearanceNamed:shadTheme->isDark() ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+        [glassView setValue:@(cornerRadius) forKey:@"cornerRadius"];
+        return;
+    }
+    [glassView removeFromSuperview];
     const CGFloat backdropRadius = shadTheme->getWindowEffectBlurRadius() / kBackdropRadiusScale;
     if (shadTheme->isWindowEffectDesktopOnly())
     {

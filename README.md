@@ -9,7 +9,7 @@
 ## 特性
 
 - **主题**：shadcn 颜色 token，亮色 / 暗色与跟随系统，五种基色，圆角可调，切换后所有组件立即重绘。
-- **窗口特效**：壁纸模糊（所有平台）、背景模糊（Windows、macOS）、亚克力与云母（Windows 11）；底色与组件的不透明度、壁纸模糊程度可调，macOS 的背景模糊程度也可调，默认仅模糊桌面（实时捕获桌面层，需要录屏权限，可关闭）。
+- **窗口特效**：壁纸模糊（所有平台）、背景模糊（Windows、macOS）、亚克力与云母（Windows 11）、液态玻璃（macOS 26 及以上）；底色与组件的不透明度、壁纸模糊程度可调，macOS 的背景模糊程度也可调，默认仅模糊桌面（实时捕获桌面层，需要录屏权限，可关闭）。
 - **图标**：内置 Lucide 图标字体（2191 个），通过 `ShadIconType` 枚举使用。
 - **Emoji**：Windows 与 Linux 上内置 Twemoji 彩色 emoji 字体。
 - **交互**：hover 过渡动画，仅键盘导航时显示焦点环，完整的键盘操作。
@@ -242,7 +242,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.6.0
+    GIT_TAG v1.7.0
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

@@ -10541,6 +10541,10 @@ Done.
         <translation>Mica Alt</translation>
     </message>
     <message>
+        <source>液态玻璃</source>
+        <translation>Liquid Glass</translation>
+    </message>
+    <message>
         <source>设置</source>
         <translation>Settings</translation>
     </message>

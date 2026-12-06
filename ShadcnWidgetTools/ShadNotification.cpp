@@ -9,6 +9,7 @@
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPoint>
 #include <QRectF>
 #include <QResizeEvent>
 #include <QVariant>
@@ -17,6 +18,7 @@
 #include <QtGlobal>
 
 #include "ShadButton.h"
+#include "ShadFrameAnimation.h"
 #include "ShadIcon.h"
 #include "ShadIconType.h"
 #include "ShadNotificationPrivate.h"
@@ -48,10 +50,16 @@ ShadNotification::ShadNotification(ShadNotificationType::Type type, ShadNotifica
     d->_closeButton->setToolTip(tr("关闭"));
     connect(d->_closeButton, &ShadButton::clicked, this, [d]() { d->close(); });
 
-    d->_moveAnimation = new QVariantAnimation(this);
+    d->_moveAnimation = new ShadFrameAnimation(this);
+    d->_moveAnimation->setStartValue(0.0);
+    d->_moveAnimation->setEndValue(1.0);
     d->_moveAnimation->setEasingCurve(QEasingCurve::OutCubic);
-    connect(d->_moveAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) { move(value.toPoint()); });
-    connect(d->_moveAnimation, &QVariantAnimation::finished, this, [d]()
+    connect(d->_moveAnimation, &ShadFrameAnimation::valueChanged, this, [this, d](qreal progress)
+    {
+        const QPoint delta = d->_moveTarget - d->_moveFrom;
+        move(d->_moveFrom + QPoint(qRound(delta.x() * progress), qRound(delta.y() * progress)));
+    });
+    connect(d->_moveAnimation, &ShadFrameAnimation::finished, this, [d]()
     {
         if (!d->_isCountdownStarted && !d->_isClosing)
         {
@@ -59,15 +67,15 @@ ShadNotification::ShadNotification(ShadNotificationType::Type type, ShadNotifica
         }
     });
 
-    d->_opacityAnimation = new QVariantAnimation(this);
+    d->_opacityAnimation = new ShadFrameAnimation(this);
     d->_opacityAnimation->setEasingCurve(QEasingCurve::InOutSine);
-    connect(d->_opacityAnimation, &QVariantAnimation::valueChanged, this, [this, d](const QVariant& value)
+    connect(d->_opacityAnimation, &ShadFrameAnimation::valueChanged, this, [this, d](qreal value)
     {
-        d->_opacity = value.toReal();
+        d->_opacity = value;
         d->updateCloseButton();
         update();
     });
-    connect(d->_opacityAnimation, &QVariantAnimation::finished, this, [this, d]()
+    connect(d->_opacityAnimation, &ShadFrameAnimation::finished, this, [this, d]()
     {
         if (d->_isClosing)
         {
@@ -121,6 +129,16 @@ void ShadNotification::error(const QString& title, const QString& text, int dura
 void ShadNotification::closeAll(QWidget* parent)
 {
     ShadNotificationPrivate::closeAll(parent);
+}
+
+void ShadNotification::setEnterDuration(int msecs)
+{
+    ShadNotificationPrivate::_enterDuration = qMax(0, msecs);
+}
+
+int ShadNotification::getEnterDuration()
+{
+    return ShadNotificationPrivate::_enterDuration;
 }
 
 bool ShadNotification::eventFilter(QObject* watched, QEvent* event)

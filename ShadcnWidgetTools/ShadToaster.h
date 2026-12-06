@@ -39,6 +39,7 @@ class SHADCN_EXPORT ShadToaster : public QWidget
     Q_PROPERTY(ShadToastType::Position position READ getPosition WRITE setPosition)
     Q_PROPERTY(int limit READ getLimit WRITE setLimit)
     Q_PROPERTY(int duration READ getDuration WRITE setDuration)
+    Q_PROPERTY(int animationDuration READ getAnimationDuration WRITE setAnimationDuration)
 
     public:
         // host 为显示 toast 的宿主窗口（通常是主窗口），ShadToaster 会作为它的子组件并始终保持在最上层
@@ -60,6 +61,10 @@ class SHADCN_EXPORT ShadToaster : public QWidget
         // 默认自动关闭时长（毫秒），默认 5000，0 表示不自动关闭
         void setDuration(int duration);
         int getDuration() const;
+
+        // 毫秒，默认 500
+        void setAnimationDuration(int msecs);
+        int getAnimationDuration() const;
 
         // 返回 toast 的 id，用于 updateToast / dismiss
         int add(const QString& title, const QString& description = QString(), ShadToastType::Type type = ShadToastType::Default);

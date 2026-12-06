@@ -11,6 +11,7 @@
 #include <QtGlobal>
 
 #include "ShadButton.h"
+#include "ShadFrameAnimation.h"
 #include "ShadNotification.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -120,15 +121,18 @@ void ShadNotificationPrivate::start()
     if (isFade)
     {
         _opacity = 0.0;
-        _opacityAnimation->setDuration(kFadeEnterDuration);
-        _opacityAnimation->setStartValue(0.0);
-        _opacityAnimation->setEndValue(1.0);
-        _opacityAnimation->start();
     }
     updateCloseButton();
     q->show();
     q->raise();
-    moveTo(widgetPos(logicalCardRect()), isFade ? kFadeEnterDuration : kEnterDuration);
+    if (isFade)
+    {
+        _opacityAnimation->setDuration(_enterDuration);
+        _opacityAnimation->setStartValue(0.0);
+        _opacityAnimation->setEndValue(1.0);
+        _opacityAnimation->start();
+    }
+    moveTo(widgetPos(logicalCardRect()), _enterDuration);
 }
 
 void ShadNotificationPrivate::close()
@@ -205,9 +209,9 @@ void ShadNotificationPrivate::moveTo(const QPoint& target, int duration)
         }
         return;
     }
+    _moveFrom = q->pos();
+    _moveTarget = target;
     _moveAnimation->setDuration(duration);
-    _moveAnimation->setStartValue(q->pos());
-    _moveAnimation->setEndValue(target);
     _moveAnimation->start();
 }
 

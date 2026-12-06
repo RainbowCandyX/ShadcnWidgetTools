@@ -369,7 +369,7 @@ Tabs            shad.Tabs.new([parent])
 
 ### Notification
 
-没有构造函数，`position` 取 `shad.NotificationType`，`duration` 为毫秒。
+没有构造函数，`position` 取 `shad.NotificationType`，`duration` 为毫秒。`setEnterDuration` 设置弹出动画时长，默认 200 毫秒，对之后弹出的消息条生效。
 
 ```
 shad.Notification.info(title, text, [duration], [position], [parent])
@@ -377,6 +377,8 @@ shad.Notification.success(title, text, [duration], [position], [parent])
 shad.Notification.warning(title, text, [duration], [position], [parent])
 shad.Notification.error(title, text, [duration], [position], [parent])
 shad.Notification.closeAll([parent])
+shad.Notification.setEnterDuration(msecs)
+shad.Notification.getEnterDuration() -> integer
 ```
 
 ### Tooltip

@@ -222,6 +222,12 @@ namespace ShadWindowEffect
 #else
                 return false;
 #endif
+            case ShadWindowType::LiquidGlass:
+#ifdef Q_OS_MACOS
+                return isLiquidGlassAvailable();
+#else
+                return false;
+#endif
         }
         return false;
     }
@@ -243,6 +249,7 @@ namespace ShadWindowEffect
             case ShadWindowType::Acrylic:
             case ShadWindowType::Mica:
             case ShadWindowType::MicaAlt:
+            case ShadWindowType::LiquidGlass:
                 return 0.0;
         }
         return 1.0;

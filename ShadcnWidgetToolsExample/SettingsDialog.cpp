@@ -58,7 +58,8 @@ namespace
     const char* const kWindowEffectNames[] = {
         QT_TRANSLATE_NOOP("SettingsDialog", "无"), QT_TRANSLATE_NOOP("SettingsDialog", "壁纸模糊"),
         QT_TRANSLATE_NOOP("SettingsDialog", "背景模糊"), QT_TRANSLATE_NOOP("SettingsDialog", "亚克力"),
-        QT_TRANSLATE_NOOP("SettingsDialog", "云母"), QT_TRANSLATE_NOOP("SettingsDialog", "云母 Alt")
+        QT_TRANSLATE_NOOP("SettingsDialog", "云母"), QT_TRANSLATE_NOOP("SettingsDialog", "云母 Alt"),
+        QT_TRANSLATE_NOOP("SettingsDialog", "液态玻璃")
     };
     constexpr int kMaxTransitionDuration = 1000;
     constexpr int kTransitionDurationStep = 50;

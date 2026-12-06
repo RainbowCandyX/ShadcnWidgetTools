@@ -10541,6 +10541,10 @@ def fibonacci(count):
         <translation>마이카 Alt</translation>
     </message>
     <message>
+        <source>液态玻璃</source>
+        <translation>리퀴드 글래스</translation>
+    </message>
+    <message>
         <source>设置</source>
         <translation>설정</translation>
     </message>

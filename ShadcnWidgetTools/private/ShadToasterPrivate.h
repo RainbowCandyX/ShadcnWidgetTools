@@ -61,6 +61,7 @@ class ShadToasterPrivate
         // 0 表示不限制
         int _limit{0};
         int _duration{5000};
+        int _animationDuration{500};
         int _nextId{1};
         bool _isExpanded{false};
 };

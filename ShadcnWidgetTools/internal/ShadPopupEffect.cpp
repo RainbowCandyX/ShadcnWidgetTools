@@ -40,7 +40,7 @@ void ShadPopupEffect::paintBackdrop(QPainter* painter, const QWidget* popup, con
         return;
     }
 #ifdef Q_OS_MACOS
-    if (effect == ShadWindowType::Blur)
+    if (effect == ShadWindowType::Blur || effect == ShadWindowType::LiquidGlass)
     {
         fillRoundedRect(painter, card, radius, withAlpha(background, opacity));
         return;
@@ -66,7 +66,8 @@ void ShadPopupEffect::apply()
     {
         return;
     }
-    const ShadWindowType::Effect effect = shadTheme->getWindowEffect() == ShadWindowType::Blur ? ShadWindowType::Blur : ShadWindowType::NoEffect;
+    const ShadWindowType::Effect windowEffect = shadTheme->getWindowEffect();
+    const ShadWindowType::Effect effect = (windowEffect == ShadWindowType::Blur || windowEffect == ShadWindowType::LiquidGlass) ? windowEffect : ShadWindowType::NoEffect;
     ShadWindowEffect::apply(_popup, effect, shadTheme->getRadius(ShadThemeType::Medium), _cardRect());
 #endif
 }
