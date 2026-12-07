@@ -156,6 +156,13 @@
     </message>
 </context>
 <context>
+    <name>ShadChatBubble</name>
+    <message>
+        <source>发送失败</source>
+        <translation>Failed to send</translation>
+    </message>
+</context>
+<context>
     <name>ShadCodeBlock</name>
     <message>
         <source>已复制</source>
@@ -379,6 +386,21 @@
     </message>
 </context>
 <context>
+    <name>ShadHexView</name>
+    <message>
+        <source>复制十六进制</source>
+        <translation>Copy as Hex</translation>
+    </message>
+    <message>
+        <source>复制文本</source>
+        <translation>Copy as Text</translation>
+    </message>
+    <message>
+        <source>全选</source>
+        <translation>Select All</translation>
+    </message>
+</context>
+<context>
     <name>ShadImageCropper</name>
     <message>
         <source>未选择图片</source>
@@ -480,6 +502,29 @@
     <message>
         <source>确定</source>
         <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>ShadJsonView</name>
+    <message>
+        <source>%1 项</source>
+        <translation>%1 items</translation>
+    </message>
+    <message>
+        <source>复制值</source>
+        <translation>Copy Value</translation>
+    </message>
+    <message>
+        <source>复制路径</source>
+        <translation>Copy Path</translation>
+    </message>
+    <message>
+        <source>展开全部</source>
+        <translation>Expand All</translation>
+    </message>
+    <message>
+        <source>折叠全部</source>
+        <translation>Collapse All</translation>
     </message>
 </context>
 <context>
@@ -646,6 +691,85 @@
     <message>
         <source>第 %1 题，共 %2 题</source>
         <translation>Question %1 of %2</translation>
+    </message>
+</context>
+<context>
+    <name>ShadRichTextEditor</name>
+    <message>
+        <source>撤销</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
+        <source>粗体</source>
+        <translation>Bold</translation>
+    </message>
+    <message>
+        <source>斜体</source>
+        <translation>Italic</translation>
+    </message>
+    <message>
+        <source>下划线</source>
+        <translation>Underline</translation>
+    </message>
+    <message>
+        <source>删除线</source>
+        <translation>Strikethrough</translation>
+    </message>
+    <message>
+        <source>无序列表</source>
+        <translation>Bulleted List</translation>
+    </message>
+    <message>
+        <source>有序列表</source>
+        <translation>Numbered List</translation>
+    </message>
+    <message>
+        <source>引用</source>
+        <translation>Quote</translation>
+    </message>
+    <message>
+        <source>左对齐</source>
+        <translation>Align Left</translation>
+    </message>
+    <message>
+        <source>居中</source>
+        <translation>Align Center</translation>
+    </message>
+    <message>
+        <source>右对齐</source>
+        <translation>Align Right</translation>
+    </message>
+    <message>
+        <source>链接</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <source>清除格式</source>
+        <translation>Clear Formatting</translation>
+    </message>
+    <message>
+        <source>正文</source>
+        <translation>Body Text</translation>
+    </message>
+    <message>
+        <source>标题 %1</source>
+        <translation>Heading %1</translation>
+    </message>
+    <message>
+        <source>编辑链接</source>
+        <translation>Edit Link</translation>
+    </message>
+    <message>
+        <source>输入链接地址，留空则移除链接。</source>
+        <translation>Enter the link address. Leave it empty to remove the link.</translation>
+    </message>
+    <message>
+        <source>链接地址</source>
+        <translation>Link address</translation>
     </message>
 </context>
 <context>
@@ -824,6 +948,25 @@
     </message>
 </context>
 <context>
+    <name>ShadTerminal</name>
+    <message>
+        <source>复制</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>粘贴</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>全选</source>
+        <translation>Select All</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>Clear</translation>
+    </message>
+</context>
+<context>
     <name>ShadTextContextMenu</name>
     <message>
         <source>撤销</source>
@@ -915,6 +1058,25 @@
     <message>
         <source>更多</source>
         <translation>More</translation>
+    </message>
+</context>
+<context>
+    <name>ShadTourCard</name>
+    <message>
+        <source>上一步</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>完成</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <source>下一步</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>Close</translation>
     </message>
 </context>
 <context>

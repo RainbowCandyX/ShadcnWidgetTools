@@ -2410,6 +2410,135 @@
     </message>
 </context>
 <context>
+    <name>ChatViewPage</name>
+    <message>
+        <source>收到你的消息：**%1**
+
+这是一条模拟的流式回复，每隔几十毫秒追加一段文字：
+
+1. 先加入 Pending 状态的空气泡，显示加载指示
+2. 再用 `appendText` 逐段追加 Markdown 文字
+3. 全部追加完后把状态设为 Normal
+
+停在底部时列表自动跟随新内容，向上滚动后暂停跟随。</source>
+        <translation>メッセージを受け取りました：**%1**
+
+これはシミュレートしたストリーミング返信で、数十ミリ秒ごとにテキストを少しずつ追加します：
+
+1. まず Pending 状態の空の吹き出しを追加し、読み込みインジケーターを表示します
+2. 次に `appendText` で Markdown テキストを少しずつ追加します
+3. すべて追加し終えたら状態を Normal にします
+
+下端にいる間はリストが新しい内容に自動で追従し、上にスクロールすると追従を一時停止します。</translation>
+    </message>
+    <message>
+        <source>聊天</source>
+        <translation>チャット</translation>
+    </message>
+    <message>
+        <source>ShadChatBubble 与 ShadChatView：聊天消息气泡与可自动跟随的消息列表。</source>
+        <translation>ShadChatBubble と ShadChatView：チャットメッセージの吹き出しと、新しいメッセージに自動で追従するメッセージリストです。</translation>
+    </message>
+    <message>
+        <source>气泡</source>
+        <translation>吹き出し</translation>
+    </message>
+    <message>
+        <source>User 靠结束侧，Assistant 靠起始侧，System 为居中的弱化小字；可显示名称与时间、加载中、发送失败与 Markdown 内容</source>
+        <translation>User は終了側、Assistant は開始側に寄せて表示し、System は中央に控えめな小さい文字で表示します。名前と時刻、読み込み中、送信失敗、Markdown の内容を表示できます</translation>
+    </message>
+    <message>
+        <source>今天 10:24</source>
+        <translation>今日 10:24</translation>
+    </message>
+    <message>
+        <source>我</source>
+        <translation>自分</translation>
+    </message>
+    <message>
+        <source>你好，能帮我写一个 Qt 定时器的例子吗？</source>
+        <translation>こんにちは。Qt のタイマーの例を書いてもらえますか？</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>アシスタント</translation>
+    </message>
+    <message>
+        <source>当然可以，先说明思路，再给出完整代码。</source>
+        <translation>もちろんです。まず考え方を説明してから、完全なコードを示します。</translation>
+    </message>
+    <message>
+        <source>这条消息没有发送成功</source>
+        <translation>このメッセージは送信できませんでした</translation>
+    </message>
+    <message>
+        <source>支持 **Markdown**：
+
+- 列表与 `行内代码`
+- [链接](https://ui.shadcn.com)
+
+```cpp
+QTimer::singleShot(1000, [] { qDebug() &lt;&lt; &quot;done&quot;; });
+```</source>
+        <translation>**Markdown** に対応：
+
+- リストと `インラインコード`
+- [リンク](https://ui.shadcn.com)
+
+```cpp
+QTimer::singleShot(1000, [] { qDebug() &lt;&lt; &quot;done&quot;; });
+```</translation>
+    </message>
+    <message>
+        <source>消息列表</source>
+        <translation>メッセージリスト</translation>
+    </message>
+    <message>
+        <source>停在底部时自动跟随新内容，向上滚动后暂停跟随；发送后模拟一条流式 Markdown 回复</source>
+        <translation>下端にいる間は新しい内容に自動で追従し、上にスクロールすると追従を一時停止します。送信するとストリーミングの Markdown 返信をシミュレートします</translation>
+    </message>
+    <message>
+        <source>发送一条消息开始对话</source>
+        <translation>メッセージを送信して会話を始めましょう</translation>
+    </message>
+    <message>
+        <source>对话已开始</source>
+        <translation>会話が始まりました</translation>
+    </message>
+    <message>
+        <source>ShadChatView 适合用来做什么？</source>
+        <translation>ShadChatView は何に使うのに向いていますか？</translation>
+    </message>
+    <message>
+        <source>适合展示**聊天记录**和 **AI 对话**：
+
+- 消息之间自动留出间距
+- 停在底部时新内容自动跟随
+- 回复可以用 Markdown 流式输出</source>
+        <translation>**チャット履歴**や **AI との会話**の表示に向いています：
+
+- メッセージ同士の間隔は自動で空きます
+- 下端にいる間は新しい内容に自動で追従します
+- 返信は Markdown でストリーミング出力できます</translation>
+    </message>
+    <message>
+        <source>输入消息，按回车发送</source>
+        <translation>メッセージを入力し、Enter で送信</translation>
+    </message>
+    <message>
+        <source>发送</source>
+        <translation>送信</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <source>共 %1 条消息</source>
+        <translation>全 %1 件のメッセージ</translation>
+    </message>
+</context>
+<context>
     <name>CheckboxPage</name>
     <message>
         <source>复选框</source>
@@ -5290,6 +5419,69 @@ echo &quot;ビルド完了&quot;
     </message>
 </context>
 <context>
+    <name>HexViewPage</name>
+    <message>
+        <source>Hex 查看器</source>
+        <translation>Hex ビューア</translation>
+    </message>
+    <message>
+        <source>ShadHexView：以偏移、十六进制和 ASCII 三栏显示二进制数据，两栏选区联动，可复制为十六进制或文本。</source>
+        <translation>ShadHexView：オフセット、16 進数、ASCII の 3 列でバイナリデータを表示します。16 進数列と ASCII 列の選択範囲は連動し、16 進数またはテキストとしてコピーできます。</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>基本的な使い方</translation>
+    </message>
+    <message>
+        <source>setData 载入数据；拖动或按住 Shift 配合方向键选择，右键复制</source>
+        <translation>setData でデータを読み込みます。ドラッグするか、Shift を押しながら方向キーで選択し、右クリックでコピーします</translation>
+    </message>
+    <message>
+        <source>未选中</source>
+        <translation>未選択</translation>
+    </message>
+    <message>
+        <source>偏移 0x%1，已选 %2 字节</source>
+        <translation>オフセット 0x%1、%2 バイトを選択中</translation>
+    </message>
+    <message>
+        <source>选项与跳转</source>
+        <translation>オプションと移動</translation>
+    </message>
+    <message>
+        <source>setBytesPerRow 设置每行字节数，也可以拖动十六进制栏右侧的分隔线调节；setAsciiVisible 显示或隐藏 ASCII 栏，goTo 跳转到指定偏移</source>
+        <translation>setBytesPerRow で 1 行あたりのバイト数を設定します。16 進数列の右側の区切り線をドラッグしても調整できます。setAsciiVisible で ASCII 列の表示と非表示を切り替え、goTo で指定したオフセットに移動します</translation>
+    </message>
+    <message>
+        <source>ASCII 栏</source>
+        <translation>ASCII 列</translation>
+    </message>
+    <message>
+        <source>偏移，例如 0x100</source>
+        <translation>オフセット（例：0x100）</translation>
+    </message>
+    <message>
+        <source>跳转</source>
+        <translation>移動</translation>
+    </message>
+    <message>
+        <source>读取文件</source>
+        <translation>ファイルの読み込み</translation>
+    </message>
+    <message>
+        <source>setDevice 以 QIODevice 为数据源，只读取可见区域，这里打开的是示例程序自身</source>
+        <translation>setDevice は QIODevice をデータソースとし、表示されている領域だけを読み込みます。ここではサンプルプログラム自身を開いています</translation>
+    </message>
+    <message>
+        <source>无法打开文件</source>
+        <translation>ファイルを開けません</translation>
+    </message>
+    <message>
+        <source>%1，共 %2 字节</source>
+        <translation>%1、全 %2 バイト</translation>
+    </message>
+</context>
+<context>
     <name>HomePage</name>
     <message>
         <source>未知</source>
@@ -6563,6 +6755,69 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>悬停与焦点环同样适用。</source>
         <translation>ホバーとフォーカスリングも同様に適用されます。</translation>
+    </message>
+</context>
+<context>
+    <name>JsonViewPage</name>
+    <message>
+        <source>JSON 查看器</source>
+        <translation>JSON ビューア</translation>
+    </message>
+    <message>
+        <source>ShadJsonView：树形显示 JSON，可展开折叠、按类型着色，右键复制值或路径。</source>
+        <translation>ShadJsonView：JSON をツリー表示します。展開と折りたたみ、型ごとの色分けに対応し、右クリックで値やパスをコピーできます。</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>基本的な使い方</translation>
+    </message>
+    <message>
+        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数</source>
+        <translation>setJson で内容を読み込みます。矢印をクリックするか行をダブルクリックすると展開と折りたたみを切り替え、方向キーで現在の項目を移動します。折りたたむと子項目の数を表示します</translation>
+    </message>
+    <message>
+        <source>展开全部</source>
+        <translation>すべて展開</translation>
+    </message>
+    <message>
+        <source>折叠全部</source>
+        <translation>すべて折りたたむ</translation>
+    </message>
+    <message>
+        <source>展开到第 %1 层</source>
+        <translation>第 %1 階層まで展開</translation>
+    </message>
+    <message>
+        <source>未选中</source>
+        <translation>未選択</translation>
+    </message>
+    <message>
+        <source>当前路径：%1</source>
+        <translation>現在のパス：%1</translation>
+    </message>
+    <message>
+        <source>解析输入</source>
+        <translation>入力の解析</translation>
+    </message>
+    <message>
+        <source>setJson 解析失败时返回 false 并发出 parseFailed，原内容保持不变</source>
+        <translation>setJson は解析に失敗すると false を返して parseFailed を発行し、元の内容はそのまま保持されます</translation>
+    </message>
+    <message>
+        <source>暂无内容</source>
+        <translation>内容がありません</translation>
+    </message>
+    <message>
+        <source>解析</source>
+        <translation>解析</translation>
+    </message>
+    <message>
+        <source>解析失败（位置 %1）：%2</source>
+        <translation>解析に失敗しました（位置 %1）：%2</translation>
+    </message>
+    <message>
+        <source>解析成功</source>
+        <translation>解析に成功しました</translation>
     </message>
 </context>
 <context>
@@ -10095,6 +10350,131 @@ def fibonacci(count):
     </message>
 </context>
 <context>
+    <name>RichTextEditorPage</name>
+    <message>
+        <source>欢迎使用富文本编辑器</source>
+        <translation>リッチテキストエディターへようこそ</translation>
+    </message>
+    <message>
+        <source>选中文字后用工具栏设置格式，例如&lt;b&gt;粗体&lt;/b&gt;、&lt;i&gt;斜体&lt;/i&gt;、&lt;u&gt;下划线&lt;/u&gt;与&lt;s&gt;删除线&lt;/s&gt;。</source>
+        <translation>テキストを選択し、ツールバーで書式を設定します。例：&lt;b&gt;太字&lt;/b&gt;、&lt;i&gt;斜体&lt;/i&gt;、&lt;u&gt;下線&lt;/u&gt;、&lt;s&gt;取り消し線&lt;/s&gt;。</translation>
+    </message>
+    <message>
+        <source>段落样式支持正文与三级标题</source>
+        <translation>段落スタイルは本文と 3 段階の見出しに対応しています</translation>
+    </message>
+    <message>
+        <source>支持无序列表、有序列表、引用与对齐</source>
+        <translation>箇条書き、番号付きリスト、引用、配置に対応しています</translation>
+    </message>
+    <message>
+        <source>按住 Ctrl（macOS 为 Cmd）点击链接：&lt;a href=&quot;https://ui.shadcn.com&quot;&gt;shadcn/ui&lt;/a&gt;</source>
+        <translation>Ctrl（macOS では Cmd）を押しながらリンクをクリック：&lt;a href=&quot;https://ui.shadcn.com&quot;&gt;shadcn/ui&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>## Markdown 示例
+
+这段内容由 **setMarkdown** 载入，支持 *斜体*、~~删除线~~ 与 [链接](https://commonmark.org)。
+
+&gt; 引用段落显示为弱化文字
+
+1. 第一项
+2. 第二项
+
+- 无序列表项
+- 另一项
+</source>
+        <translation>## Markdown のサンプル
+
+この内容は **setMarkdown** で読み込まれており、*斜体*、~~取り消し線~~、[リンク](https://commonmark.org) に対応しています。
+
+&gt; 引用段落は控えめな文字で表示されます
+
+1. 1 つ目の項目
+2. 2 つ目の項目
+
+- 箇条書きの項目
+- 別の項目
+</translation>
+    </message>
+    <message>
+        <source>富文本编辑器</source>
+        <translation>リッチテキストエディター</translation>
+    </message>
+    <message>
+        <source>ShadRichTextEditor：带格式工具栏的富文本编辑器，支持标题、列表、引用、对齐与链接，可导入导出 HTML 与 Markdown。</source>
+        <translation>ShadRichTextEditor：書式ツールバー付きのリッチテキストエディターです。見出し、リスト、引用、配置、リンクに対応し、HTML と Markdown の読み込みと書き出しができます。</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>基本的な使い方</translation>
+    </message>
+    <message>
+        <source>工具栏提供撤销重做、段落样式、文字格式、列表、引用、对齐、链接与清除格式，开关按钮随光标处的格式同步</source>
+        <translation>ツールバーには元に戻す・やり直す、段落スタイル、文字の書式、リスト、引用、配置、リンク、書式のクリアがあり、切り替えボタンはカーソル位置の書式と同期します</translation>
+    </message>
+    <message>
+        <source>输入内容</source>
+        <translation>内容を入力</translation>
+    </message>
+    <message>
+        <source>尚未点击链接</source>
+        <translation>まだリンクはクリックされていません</translation>
+    </message>
+    <message>
+        <source>linkActivated：%1</source>
+        <translation>linkActivated：%1</translation>
+    </message>
+    <message>
+        <source>导入导出</source>
+        <translation>読み込みと書き出し</translation>
+    </message>
+    <message>
+        <source>toHtml 与 toMarkdown 导出当前内容，setMarkdown 载入 Markdown</source>
+        <translation>toHtml と toMarkdown で現在の内容を書き出し、setMarkdown で Markdown を読み込みます</translation>
+    </message>
+    <message>
+        <source>输入内容后导出，或载入 Markdown 示例</source>
+        <translation>内容を入力して書き出すか、Markdown のサンプルを読み込みます</translation>
+    </message>
+    <message>
+        <source>导出 HTML</source>
+        <translation>HTML を書き出し</translation>
+    </message>
+    <message>
+        <source>导出 Markdown</source>
+        <translation>Markdown を書き出し</translation>
+    </message>
+    <message>
+        <source>载入 Markdown 示例</source>
+        <translation>Markdown のサンプルを読み込む</translation>
+    </message>
+    <message>
+        <source>只读与隐藏工具栏</source>
+        <translation>読み取り専用とツールバーの非表示</translation>
+    </message>
+    <message>
+        <source>setReadOnly(true) 时工具栏禁用，内容只能选择与复制；setToolbarVisible(false) 隐藏工具栏</source>
+        <translation>setReadOnly(true) のときツールバーは無効になり、内容は選択とコピーだけができます。setToolbarVisible(false) でツールバーを非表示にします</translation>
+    </message>
+    <message>
+        <source>只读与工具栏</source>
+        <translation>読み取り専用とツールバー</translation>
+    </message>
+    <message>
+        <source>切换下方的开关，查看只读状态与隐藏工具栏后的外观。</source>
+        <translation>下のスイッチを切り替えて、読み取り専用の状態とツールバーを非表示にしたときの見た目を確認してください。</translation>
+    </message>
+    <message>
+        <source>只读</source>
+        <translation>読み取り専用</translation>
+    </message>
+    <message>
+        <source>显示工具栏</source>
+        <translation>ツールバーを表示</translation>
+    </message>
+</context>
+<context>
     <name>RtlPage</name>
     <message>
         <source>RTL 布局</source>
@@ -12001,6 +12381,137 @@ def fibonacci(count):
     </message>
 </context>
 <context>
+    <name>TerminalPage</name>
+    <message>
+        <source>16 色</source>
+        <translation>16 色</translation>
+    </message>
+    <message>
+        <source>256 色</source>
+        <translation>256 色</translation>
+    </message>
+    <message>
+        <source>真彩色渐变</source>
+        <translation>トゥルーカラーのグラデーション</translation>
+    </message>
+    <message>
+        <source>文字样式</source>
+        <translation>文字スタイル</translation>
+    </message>
+    <message>
+        <source>粗体</source>
+        <translation>太字</translation>
+    </message>
+    <message>
+        <source>暗淡</source>
+        <translation>薄字</translation>
+    </message>
+    <message>
+        <source>斜体</source>
+        <translation>斜体</translation>
+    </message>
+    <message>
+        <source>下划线</source>
+        <translation>下線</translation>
+    </message>
+    <message>
+        <source>反显</source>
+        <translation>反転</translation>
+    </message>
+    <message>
+        <source>删除线</source>
+        <translation>取り消し線</translation>
+    </message>
+    <message>
+        <source>组合样式</source>
+        <translation>組み合わせ</translation>
+    </message>
+    <message>
+        <source>在下方输入文字，回车换行，退格删除；输入经 dataInput 交给页面回显</source>
+        <translation>下に文字を入力します。Enter で改行、Backspace で削除し、入力は dataInput を通じてページに渡されてエコー表示されます</translation>
+    </message>
+    <message>
+        <source>终端</source>
+        <translation>ターミナル</translation>
+    </message>
+    <message>
+        <source>ShadTerminal：xterm 兼容的终端模拟器，支持 256 色与真彩色、回滚缓冲、选择复制和输入法，可以启动本地 shell，也可以接入自定义数据源。</source>
+        <translation>ShadTerminal：xterm 互換のターミナルエミュレーターです。256 色とトゥルーカラー、スクロールバックバッファ、選択とコピー、入力メソッドに対応し、ローカルの shell を起動することも、独自のデータソースに接続することもできます。</translation>
+    </message>
+    <message>
+        <source>本地 shell</source>
+        <translation>ローカル shell</translation>
+    </message>
+    <message>
+        <source>startShell 在伪终端中启动系统 shell，stopShell 结束进程；macOS 用 Cmd+C / Cmd+V 复制粘贴，其他平台用 Ctrl+Shift+C / Ctrl+Shift+V</source>
+        <translation>startShell は疑似端末でシステムの shell を起動し、stopShell でプロセスを終了します。コピーと貼り付けは macOS では Cmd+C / Cmd+V、その他のプラットフォームでは Ctrl+Shift+C / Ctrl+Shift+V です</translation>
+    </message>
+    <message>
+        <source>启动</source>
+        <translation>起動</translation>
+    </message>
+    <message>
+        <source>停止</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <source>启动 shell 失败</source>
+        <translation>shell を起動できませんでした</translation>
+    </message>
+    <message>
+        <source>进程已退出，退出码 %1</source>
+        <translation>プロセスが終了しました（終了コード %1）</translation>
+    </message>
+    <message>
+        <source>标题：%1</source>
+        <translation>タイトル：%1</translation>
+    </message>
+    <message>
+        <source>无</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>尺寸：%1 列 x %2 行</source>
+        <translation>サイズ：%1 列 x %2 行</translation>
+    </message>
+    <message>
+        <source>当前平台不支持启动本地 shell，可以参考下方示例接入自定义数据源</source>
+        <translation>現在のプラットフォームではローカルの shell を起動できません。下の例を参考に独自のデータソースを接続してください</translation>
+    </message>
+    <message>
+        <source>外部数据源</source>
+        <translation>外部データソース</translation>
+    </message>
+    <message>
+        <source>不启动 shell，用 write() 输出内容，通过 dataInput 接收键盘输入，可以接入串口、SSH 等自定义数据源</source>
+        <translation>shell を起動せず、write() で内容を出力し、dataInput でキーボード入力を受け取ります。シリアルポートや SSH などの独自のデータソースを接続できます</translation>
+    </message>
+    <message>
+        <source>收到一行：%1</source>
+        <translation>1 行受信：%1</translation>
+    </message>
+    <message>
+        <source>重新输出</source>
+        <translation>再出力</translation>
+    </message>
+    <message>
+        <source>方块</source>
+        <translation>ブロック</translation>
+    </message>
+    <message>
+        <source>竖线</source>
+        <translation>縦線</translation>
+    </message>
+    <message>
+        <source>光标闪烁</source>
+        <translation>カーソルの点滅</translation>
+    </message>
+</context>
+<context>
     <name>ThemePage</name>
     <message>
         <source>主题</source>
@@ -12840,6 +13351,113 @@ def fibonacci(count):
     <message>
         <source>该操作当前不可用</source>
         <translation>この操作は現在利用できません</translation>
+    </message>
+</context>
+<context>
+    <name>TourPage</name>
+    <message>
+        <source>分步引导</source>
+        <translation>ステップガイド</translation>
+    </message>
+    <message>
+        <source>ShadTour：用遮罩突出页面中的组件，配合卡片逐步介绍功能，可用键盘切换步骤。</source>
+        <translation>ShadTour：マスクでページ内のコンポーネントを強調し、カードで機能を順に紹介します。キーボードでステップを切り替えられます。</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>基本的な使い方</translation>
+    </message>
+    <message>
+        <source>addStep 依次添加步骤，每一步指向一个组件并指定卡片方位；Esc 关闭，左右方向键切换步骤，Enter 进入下一步</source>
+        <translation>addStep でステップを順に追加し、各ステップでコンポーネントを 1 つ指してカードの位置を指定します。Esc で閉じ、左右の方向キーでステップを切り替え、Enter で次のステップに進みます</translation>
+    </message>
+    <message>
+        <source>上传</source>
+        <translation>アップロード</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>更多</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <source>开始引导</source>
+        <translation>ガイドを開始</translation>
+    </message>
+    <message>
+        <source>上传文件</source>
+        <translation>ファイルをアップロード</translation>
+    </message>
+    <message>
+        <source>从这里选择本地文件上传，可以一次选择多个文件。</source>
+        <translation>ここからローカルファイルを選んでアップロードします。一度に複数のファイルを選択できます。</translation>
+    </message>
+    <message>
+        <source>保存修改</source>
+        <translation>変更を保存</translation>
+    </message>
+    <message>
+        <source>编辑完成后点击保存，修改会立即生效。</source>
+        <translation>編集が終わったら保存をクリックします。変更はすぐに反映されます。</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>その他の操作</translation>
+    </message>
+    <message>
+        <source>导出、分享、删除等不常用的操作都收在这里。</source>
+        <translation>エクスポート、共有、削除など、あまり使わない操作はここにまとめています。</translation>
+    </message>
+    <message>
+        <source>无目标与遮罩选项</source>
+        <translation>ターゲットなしとマスクのオプション</translation>
+    </message>
+    <message>
+        <source>target 为 nullptr 时卡片显示在窗口中央；maskVisible 控制是否绘制遮罩底色，maskClosable 控制点击遮罩是否关闭引导</source>
+        <translation>target が nullptr のとき、カードはウィンドウの中央に表示されます。maskVisible はマスクの背景色を描画するかどうか、maskClosable はマスクをクリックしたときにガイドを閉じるかどうかを制御します</translation>
+    </message>
+    <message>
+        <source>显示遮罩</source>
+        <translation>マスクを表示</translation>
+    </message>
+    <message>
+        <source>点击遮罩关闭</source>
+        <translation>マスクのクリックで閉じる</translation>
+    </message>
+    <message>
+        <source>欢迎使用</source>
+        <translation>ようこそ</translation>
+    </message>
+    <message>
+        <source>这一步没有指定目标，卡片显示在窗口中央，按右方向键或 Enter 继续。</source>
+        <translation>このステップにはターゲットが指定されていないため、カードはウィンドウの中央に表示されます。右方向キーか Enter で続行します。</translation>
+    </message>
+    <message>
+        <source>关闭后不再绘制半透明底色，但遮罩仍然拦截鼠标点击。</source>
+        <translation>オフにすると半透明の背景色は描画されなくなりますが、マスクは引き続きマウスクリックを遮ります。</translation>
+    </message>
+    <message>
+        <source>开启后点击卡片以外的区域会直接结束引导。</source>
+        <translation>オンにすると、カード以外の領域をクリックしたときにガイドがすぐに終了します。</translation>
+    </message>
+    <message>
+        <source>事件记录</source>
+        <translation>イベント履歴</translation>
+    </message>
+    <message>
+        <source>这里显示 currentStepChanged、finished 与 closed 最近几次的触发情况。</source>
+        <translation>ここには currentStepChanged、finished、closed が最近発行された状況が表示されます。</translation>
+    </message>
+    <message>
+        <source>最近事件：无</source>
+        <translation>最近のイベント：なし</translation>
+    </message>
+    <message>
+        <source>最近事件：%1</source>
+        <translation>最近のイベント：%1</translation>
     </message>
 </context>
 <context>

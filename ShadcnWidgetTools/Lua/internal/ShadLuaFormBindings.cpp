@@ -16,6 +16,7 @@
 #include <QStandardItemModel>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QVariantList>
@@ -53,6 +54,7 @@
 #include "ShadQuestionnaire.h"
 #include "ShadRadioButton.h"
 #include "ShadRadioGroup.h"
+#include "ShadRichTextEditor.h"
 #include "ShadSignaturePad.h"
 #include "ShadTagInput.h"
 #include "ShadTextarea.h"
@@ -371,6 +373,17 @@ namespace
 
         // new(code, parent) 或 new(parent)
         ShadLuaClass<ShadCodeEditor>("CodeEditor").constructor(&ShadLuaBind::newWithText<ShadCodeEditor>);
+
+        ShadLuaClass<ShadRichTextEditor> richTextEditor("RichTextEditor");
+        richTextEditor.constructor(&ShadLuaBind::newWithParent<ShadRichTextEditor>);
+        richTextEditor.method("setHtml", &ShadRichTextEditor::setHtml);
+        richTextEditor.method("toHtml", &ShadRichTextEditor::toHtml);
+        richTextEditor.method("setMarkdown", &ShadRichTextEditor::setMarkdown);
+        richTextEditor.method("toMarkdown", &ShadRichTextEditor::toMarkdown);
+        richTextEditor.method("setPlainText", &ShadRichTextEditor::setPlainText);
+        richTextEditor.method("toPlainText", &ShadRichTextEditor::toPlainText);
+        richTextEditor.method("isEmpty", &ShadRichTextEditor::isEmpty);
+        richTextEditor.method("setLink", +[](ShadRichTextEditor* self, QString url) { self->setLink(QUrl(url)); });
 
         ShadLuaClass<ShadAutoComplete> autoComplete("AutoComplete");
         autoComplete.constructor(&ShadLuaBind::newWithParent<ShadAutoComplete>);

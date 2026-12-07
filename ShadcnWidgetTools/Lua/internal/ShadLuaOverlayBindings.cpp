@@ -45,6 +45,7 @@
 #include "ShadPopconfirm.h"
 #include "ShadPopover.h"
 #include "ShadTooltip.h"
+#include "ShadTour.h"
 
 namespace
 {
@@ -571,6 +572,21 @@ namespace
         return 0;
     }
 
+    void registerTour()
+    {
+        ShadLuaClass<ShadTour> tour("Tour");
+        tour.constructor(&ShadLuaBind::newWithParent<ShadTour>);
+        tour.rawMethod("addStep", [](lua_State* L, ShadTour* self) -> int
+        {
+            lua_pushinteger(L, self->addStep(ShadLuaObject::get<QWidget>(L, 2), optionalString(L, 3), optionalString(L, 4), optionalSide(L, 5, ShadPlacementType::Bottom), optionalAlign(L, 6)));
+            return 1;
+        });
+        tour.method("setStepText", &ShadTour::setStepText);
+        tour.method("clearSteps", &ShadTour::clearSteps);
+        tour.method("stepCount", &ShadTour::stepCount);
+        tour.method("isActive", &ShadTour::isActive);
+    }
+
     // 通知没有构造函数，通过 shad.Notification.info(...) 调用
     void registerNotification()
     {
@@ -605,6 +621,7 @@ namespace ShadLuaBindings
         registerPopups();
         registerTooltip();
         registerMenus();
+        registerTour();
         registerNotification();
     }
 } // namespace ShadLuaBindings

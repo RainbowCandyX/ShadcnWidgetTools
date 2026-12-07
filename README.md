@@ -58,6 +58,7 @@
 | ShadInputGroup | 输入组 | 输入框前后附加文字、图标、按钮 |
 | ShadTextarea | 多行输入 | 随内容自动增高，可设上限 |
 | ShadCodeEditor | 代码编辑器 | 行号、语法高亮、当前行高亮 |
+| ShadRichTextEditor | 富文本编辑器 | 格式工具栏，标题、列表、引用、对齐与链接，HTML 与 Markdown 导入导出，只读与隐藏工具栏 |
 | ShadInputOtp | 验证码输入 | 分格输入，粘贴自动分发，键盘导航 |
 | ShadTagInput | 标签输入 | 回车或分隔符生成标签，自动换行增高，数量上限，去重，键盘选中与删除 |
 | ShadPasskey / ShadPasskeyButton | 通行密钥 | 系统通行密钥注册与登录，模拟模式 |
@@ -126,6 +127,11 @@
 | ShadMarkdownView | Markdown | GitHub 风格 Markdown，代码块高亮与复制，流式追加 |
 | ShadTrace | 执行记录 | 图标、标题与耗时，可点击 |
 | ShadLogView | 日志视图 | 按级别着色，级别与关键字过滤，自动跟随末尾，条数上限，选择与复制 |
+| ShadTerminal | 终端 | xterm 常用转义序列，256 色与真彩色，回滚缓冲，备用屏幕，选择复制与输入法，本地 shell（macOS、Linux 伪终端，Windows ConPTY）或自定义数据源 |
+| ShadJsonView | JSON 查看器 | 树形展开折叠，按类型着色，折叠时显示子项数，键盘导航，复制值与 JSONPath |
+| ShadHexView | Hex 查看器 | 偏移、十六进制与 ASCII 三栏，两栏选区联动，拖动分隔线调节每行字节数，复制为十六进制或文本，支持 QIODevice 只读取可见区域 |
+| ShadChatBubble | 聊天气泡 | User、Assistant 与 System 三种角色，头像、名称与时间，纯文本或 Markdown，加载中与发送失败状态，流式追加 |
+| ShadChatView | 消息列表 | 纵向排列聊天气泡，停在底部时自动跟随新内容，向上滚动后暂停，空状态文字 |
 | ShadTimeline | 时间轴 | 轴在起始侧 / 结束侧 / 居中交替，图标节点，进行中节点，倒序 |
 | ShadMarker | 标记 | 对话中的状态与提示，行内、带边框与分隔线三种变体，扫光，可作为链接或按钮 |
 | ShadMap | 地图 | 栅格 PNG 与矢量瓦片地图（独立库 `ShadcnWidgetToolsMap`），平面与地球仪两种视图，标记、弹出框、路线、弧线、聚合与浮动面板，随主题切换 |
@@ -157,6 +163,7 @@
 | ShadPopconfirm | 气泡确认 | 在按钮旁弹出确认与取消，可选危险样式与图标 |
 | ShadTooltip | 悬停提示 | 接管全部 toolTip，带箭头 |
 | ShadHoverCard | 悬停卡片 | 悬停延迟显示，可放任意组件，不抢占焦点 |
+| ShadTour | 分步引导 | 遮罩在目标组件处镂空并在步骤间过渡，步骤卡片带步数与上一步、下一步，键盘切换，跟随目标移动 |
 | ShadDialog | 对话框 | 模态遮罩，标题栏按钮可配置 |
 | ShadAlertDialog | 警告对话框 | 确认 / 取消，可带媒体区 |
 | ShadInputDialog | 输入对话框 | 文本 / 多行 / 整数 / 小数，提供静态函数 |
@@ -242,7 +249,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.7.0
+    GIT_TAG v1.8.0
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

@@ -42,6 +42,7 @@
 #include "ChartHeatmapPage.h"
 #include "ChartLinePage.h"
 #include "ChartScatterPage.h"
+#include "ChatViewPage.h"
 #include "CheckboxPage.h"
 #include "CodeBlockPage.h"
 #include "CodeEditorPage.h"
@@ -64,6 +65,7 @@
 #include "ExampleI18n.h"
 #include "ExampleLayout.h"
 #include "GraphViewPage.h"
+#include "HexViewPage.h"
 #include "HomePage.h"
 #include "HoverCardPage.h"
 #include "ImageCropperPage.h"
@@ -73,6 +75,7 @@
 #include "InputOtpPage.h"
 #include "InputPage.h"
 #include "ItemPage.h"
+#include "JsonViewPage.h"
 #include "KbdPage.h"
 #include "LabelPage.h"
 #include "ListViewPage.h"
@@ -102,6 +105,7 @@
 #include "RadioGroupPage.h"
 #include "RatingPage.h"
 #include "ResultPage.h"
+#include "RichTextEditorPage.h"
 #include "RtlPage.h"
 #include "ScreenshotPage.h"
 #include "SegmentedPage.h"
@@ -136,12 +140,14 @@
 #include "TabViewPage.h"
 #include "TabsPage.h"
 #include "TagInputPage.h"
+#include "TerminalPage.h"
 #include "ThemePage.h"
 #include "TimelinePage.h"
 #include "ToastPage.h"
 #include "TogglePage.h"
 #include "ToolbarPage.h"
 #include "TooltipPage.h"
+#include "TourPage.h"
 #include "TracePage.h"
 #include "TransferPage.h"
 #include "TreeSelectPage.h"
@@ -350,6 +356,7 @@ MainWindow::MainWindow(QWidget* parent)
     addCategoryPage(formCategory, new PasskeyPage(_pageStack));
     addCategoryPage(formCategory, new BiometricPage(_pageStack));
     addCategoryPage(formCategory, new CodeEditorPage(_pageStack));
+    addCategoryPage(formCategory, new RichTextEditorPage(_pageStack));
     addCategoryPage(formCategory, new SpinBoxPage(_pageStack));
     addCategoryPage(formCategory, new ComboBoxPage(_pageStack));
     addCategoryPage(formCategory, new AutoCompletePage(_pageStack));
@@ -396,6 +403,10 @@ MainWindow::MainWindow(QWidget* parent)
     addCategoryPage(dataCategory, new MarkdownViewPage(_pageStack));
     addCategoryPage(dataCategory, new TracePage(_pageStack));
     addCategoryPage(dataCategory, new LogViewPage(_pageStack));
+    addCategoryPage(dataCategory, new TerminalPage(_pageStack));
+    addCategoryPage(dataCategory, new JsonViewPage(_pageStack));
+    addCategoryPage(dataCategory, new HexViewPage(_pageStack));
+    addCategoryPage(dataCategory, new ChatViewPage(_pageStack));
     addCategoryPage(dataCategory, new TimelinePage(_pageStack));
     addCategoryPage(dataCategory, new MarkerPage(_pageStack));
 #ifdef SHADCN_EXAMPLE_MAP
@@ -423,6 +434,7 @@ MainWindow::MainWindow(QWidget* parent)
     addCategoryPage(overlayCategory, new PopconfirmPage(_pageStack));
     addCategoryPage(overlayCategory, new TooltipPage(_pageStack));
     addCategoryPage(overlayCategory, new HoverCardPage(_pageStack));
+    addCategoryPage(overlayCategory, new TourPage(_pageStack));
     addCategoryPage(overlayCategory, new DialogPage(_pageStack));
     addCategoryPage(overlayCategory, new AlertDialogPage(_pageStack));
     addCategoryPage(overlayCategory, new InputDialogPage(_pageStack));

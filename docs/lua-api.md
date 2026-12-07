@@ -481,6 +481,20 @@ AutoComplete    shad.AutoComplete.new([parent])                  继承 Input；
 
 `filterMode` 取 `shad.AutoCompleteType`。用户输入时发出 `searchTextChanged(text)`，选中建议时发出 `optionSelected(text, row)`。远程搜索把 `filterMode` 设为 `NoFilter`，在 `searchTextChanged` 中取得结果后写入 `options`。
 
+### RichTextEditor
+
+`shad.RichTextEditor.new([parent])`，带格式工具栏的富文本编辑器。`placeholderText`、`readOnly`、`toolbarVisible` 是属性；`clear()`、`setBold(bold)`、`setItalic(italic)`、`setUnderline(underline)`、`setStrikeOut(strikeOut)`、`setHeadingLevel(level)`、`setBulletList(enabled)`、`setOrderedList(enabled)`、`setBlockQuote(enabled)`、`setTextAlignment(alignment)`、`clearFormat()`、`undo()`、`redo()` 是槽，`level` 为 0（正文）到 3，`alignment` 取 `shad.Qt` 的对齐值。
+
+信号：`textChanged()`、`linkActivated(url)`。
+
+```
+setHtml(html)                toHtml() -> string
+setMarkdown(markdown)        toMarkdown() -> string
+setPlainText(text)           toPlainText() -> string
+isEmpty() -> boolean
+setLink(url)                 无选区时作用于光标所在的链接；url 为空字符串时移除链接
+```
+
 ### TagInput
 
 `shad.TagInput.new([parent])`。`tags`、`placeholderText`、`separators`、`maxTags`、`duplicatesAllowed`、`readOnly`、`invalid` 是属性，`clear()` 是槽。标签变化时发出 `tagsChanged(tags)`、`tagAdded(tag)`、`tagRemoved(tag)`，重复或超出上限时发出 `tagRejected(tag)`。
@@ -816,6 +830,72 @@ GraphEdge       由 GraphView:addEdge 创建                        sourceId、t
 
 `color` 取 `shad.ThemeType`，`borderStyle` 与 `style` 取 `shad.GraphType` 的 `Solid` / `Dashed` / `Dotted`。写入 `position` 会同时固定节点。
 
+### JsonView
+
+`shad.JsonView.new([parent])`，树形显示 JSON。`placeholderText`、`indentWidth`、`initialExpandDepth`、`currentPath`（只读）是属性；`expandAll()`、`collapseAll()`、`expandToDepth(depth)`、`clear()`、`copyValue()`、`copyPath()` 是槽。
+
+信号：`parseFailed(message, offset)`、`currentPathChanged(path)`。
+
+```
+setJson(text) -> boolean     顶层必须是对象或数组；解析失败时保留原内容并返回 false
+getJson() -> string
+isEmpty() -> boolean
+```
+
+### HexView
+
+`shad.HexView.new([parent])`，以偏移、十六进制和 ASCII 三栏显示二进制数据。`bytesPerRow`、`asciiVisible`、`placeholderText`、`cursorOffset` 是属性；`goTo(offset)`、`selectAll()`、`clearSelection()`、`copyHex()`、`copyText()`、`clear()` 是槽。
+
+`bytesPerRow` 范围 1 到 64，用户拖动十六进制栏右侧的分隔线也会改变它。
+
+信号：`bytesPerRowChanged(count)`、`cursorOffsetChanged(offset)`、`selectionChanged(start, length)`。
+
+```
+setData(bytes)                    bytes 为 Lua 字符串，可包含任意字节
+size() -> number
+setSelection(start, length)       length 不大于 0 时清除选区
+selectionStart() -> number        没有选区时为 -1
+selectionLength() -> number
+hasSelection() -> boolean
+selectedData() -> string          最多 4 MiB
+```
+
+### Terminal
+
+`shad.Terminal.new([parent])`，终端模拟器。`scrollbackLines`、`cursorShape`、`cursorBlink`、`fontPixelSize`、`title`（只读）是属性，`cursorShape` 取 `shad.TerminalType` 的 `Block`（默认）/ `Underline` / `Bar`；`clear()`、`copy()`、`paste()`、`selectAll()`、`scrollToBottom()` 是槽。
+
+信号：`dataInput(data)`、`sizeChanged(columns, rows)`、`titleChanged(title)`、`shellFinished(exitCode)`、`bell()`。
+
+```
+shad.Terminal.isShellSupported() -> boolean
+write(bytes)                                             输出字节交给模拟器解析，bytes 为 Lua 字符串
+startShell([program], [arguments], [workingDirectory]) -> boolean    program 省略时用系统默认 shell，arguments 为字符串数组
+stopShell()
+isShellRunning() -> boolean
+rows() -> number             columns() -> number
+hasSelection() -> boolean    selectedText() -> string
+```
+
+### ChatBubble 与 ChatView
+
+`shad.ChatBubble.new([parent])`，一条聊天消息。`role`、`format`、`status`、`text`、`name`、`timeText`、`avatarVisible` 是属性，`role` 取 `shad.ChatType` 的 `User`（默认）/ `Assistant` / `System`，`format` 取 `PlainText`（默认）/ `Markdown`，`status` 取 `Normal`（默认）/ `Pending` / `Failed`。Markdown 内容里的链接被点击时发出 `linkActivated(url)`。
+
+```
+appendText(text)             流式追加
+avatar() -> Avatar           用于设置头像图片或后备文字
+```
+
+`shad.ChatView.new([parent])`，纵向排列的消息列表。`autoScroll`、`spacing`、`emptyText` 是属性；`clear()`、`scrollToBottom()` 是槽。条数变化时发出 `countChanged(count)`。
+
+```
+addMessage(role, text, [format]) -> ChatBubble
+addBubble(bubble)                        接管气泡的所有权
+insertBubble(index, bubble)
+removeMessage(index)
+bubbleAt(index) -> ChatBubble            序号无效时返回 nil
+count() -> number
+```
+
 ## 图表
 
 折线图、面积图与柱状图共用下面的方法。`color` 为 `shad.ThemeType` 的值或颜色字符串。
@@ -1148,6 +1228,13 @@ HoverCard       shad.HoverCard.new([parent])
   setSide(side)                getSide()  -> number
   setAlign(align)              getAlign() -> number
   popup()
+
+Tour            shad.Tour.new(host)                              currentStep、maskVisible、maskClosable、spotlightPadding 是属性，start([index])、next()、previous()、close() 是槽
+  addStep(target, title, description, [side], [align]) -> index      target 为 nil 时卡片在窗口居中
+  setStepText(index, title, description)
+  clearSteps()
+  stepCount() -> number
+  isActive() -> boolean                                          信号：currentStepChanged(index)、finished()、closed()
 
 Popconfirm      shad.Popconfirm.new([title, description], [parent])   继承 Popover，结果通过 confirmed 与 cancelled 信号得到
   setShadIcon(icon)            getShadIcon() -> icon

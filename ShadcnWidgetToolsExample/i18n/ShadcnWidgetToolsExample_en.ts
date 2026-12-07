@@ -2410,6 +2410,135 @@ Opened with the system default application when the attachment card is clicked.
     </message>
 </context>
 <context>
+    <name>ChatViewPage</name>
+    <message>
+        <source>收到你的消息：**%1**
+
+这是一条模拟的流式回复，每隔几十毫秒追加一段文字：
+
+1. 先加入 Pending 状态的空气泡，显示加载指示
+2. 再用 `appendText` 逐段追加 Markdown 文字
+3. 全部追加完后把状态设为 Normal
+
+停在底部时列表自动跟随新内容，向上滚动后暂停跟随。</source>
+        <translation>Got your message: **%1**
+
+This is a simulated streaming reply that appends a chunk of text every few dozen milliseconds:
+
+1. First add an empty bubble in the Pending state to show the loading indicator
+2. Then append the Markdown text chunk by chunk with `appendText`
+3. Once everything is appended, set the status to Normal
+
+While the list stays at the bottom it follows new content automatically, and scrolling up pauses following.</translation>
+    </message>
+    <message>
+        <source>聊天</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <source>ShadChatBubble 与 ShadChatView：聊天消息气泡与可自动跟随的消息列表。</source>
+        <translation>ShadChatBubble and ShadChatView: chat message bubbles and a message list that automatically follows new messages.</translation>
+    </message>
+    <message>
+        <source>气泡</source>
+        <translation>Bubbles</translation>
+    </message>
+    <message>
+        <source>User 靠结束侧，Assistant 靠起始侧，System 为居中的弱化小字；可显示名称与时间、加载中、发送失败与 Markdown 内容</source>
+        <translation>User sits on the end side, Assistant on the start side, and System is small muted text in the center; bubbles can show a name and time, a loading state, a send failure and Markdown content</translation>
+    </message>
+    <message>
+        <source>今天 10:24</source>
+        <translation>Today 10:24</translation>
+    </message>
+    <message>
+        <source>我</source>
+        <translation>Me</translation>
+    </message>
+    <message>
+        <source>你好，能帮我写一个 Qt 定时器的例子吗？</source>
+        <translation>Hi, could you write me an example of a Qt timer?</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>当然可以，先说明思路，再给出完整代码。</source>
+        <translation>Sure. I&apos;ll explain the approach first, then give you the complete code.</translation>
+    </message>
+    <message>
+        <source>这条消息没有发送成功</source>
+        <translation>This message failed to send</translation>
+    </message>
+    <message>
+        <source>支持 **Markdown**：
+
+- 列表与 `行内代码`
+- [链接](https://ui.shadcn.com)
+
+```cpp
+QTimer::singleShot(1000, [] { qDebug() &lt;&lt; &quot;done&quot;; });
+```</source>
+        <translation>Supports **Markdown**:
+
+- Lists and `inline code`
+- [Links](https://ui.shadcn.com)
+
+```cpp
+QTimer::singleShot(1000, [] { qDebug() &lt;&lt; &quot;done&quot;; });
+```</translation>
+    </message>
+    <message>
+        <source>消息列表</source>
+        <translation>Message List</translation>
+    </message>
+    <message>
+        <source>停在底部时自动跟随新内容，向上滚动后暂停跟随；发送后模拟一条流式 Markdown 回复</source>
+        <translation>Follows new content automatically while at the bottom, and scrolling up pauses following; sending a message simulates a streaming Markdown reply</translation>
+    </message>
+    <message>
+        <source>发送一条消息开始对话</source>
+        <translation>Send a message to start the conversation</translation>
+    </message>
+    <message>
+        <source>对话已开始</source>
+        <translation>Conversation started</translation>
+    </message>
+    <message>
+        <source>ShadChatView 适合用来做什么？</source>
+        <translation>What is ShadChatView good for?</translation>
+    </message>
+    <message>
+        <source>适合展示**聊天记录**和 **AI 对话**：
+
+- 消息之间自动留出间距
+- 停在底部时新内容自动跟随
+- 回复可以用 Markdown 流式输出</source>
+        <translation>It&apos;s great for showing **chat history** and **AI conversations**:
+
+- Messages are spaced apart automatically
+- New content is followed automatically while the view stays at the bottom
+- Replies can be streamed as Markdown</translation>
+    </message>
+    <message>
+        <source>输入消息，按回车发送</source>
+        <translation>Type a message and press Enter to send</translation>
+    </message>
+    <message>
+        <source>发送</source>
+        <translation>Send</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>共 %1 条消息</source>
+        <translation>%1 messages</translation>
+    </message>
+</context>
+<context>
     <name>CheckboxPage</name>
     <message>
         <source>复选框</source>
@@ -5290,6 +5419,69 @@ Chen Yi-chun 0912-345-678</translation>
     </message>
 </context>
 <context>
+    <name>HexViewPage</name>
+    <message>
+        <source>Hex 查看器</source>
+        <translation>Hex Viewer</translation>
+    </message>
+    <message>
+        <source>ShadHexView：以偏移、十六进制和 ASCII 三栏显示二进制数据，两栏选区联动，可复制为十六进制或文本。</source>
+        <translation>ShadHexView: shows binary data in three columns for offset, hex and ASCII. The selection is linked between the hex and ASCII columns and can be copied as hex or text.</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>Basic Usage</translation>
+    </message>
+    <message>
+        <source>setData 载入数据；拖动或按住 Shift 配合方向键选择，右键复制</source>
+        <translation>setData loads the data; drag, or hold Shift and use the arrow keys, to select, and right-click to copy</translation>
+    </message>
+    <message>
+        <source>未选中</source>
+        <translation>Nothing selected</translation>
+    </message>
+    <message>
+        <source>偏移 0x%1，已选 %2 字节</source>
+        <translation>Offset 0x%1, %2 bytes selected</translation>
+    </message>
+    <message>
+        <source>选项与跳转</source>
+        <translation>Options and Navigation</translation>
+    </message>
+    <message>
+        <source>setBytesPerRow 设置每行字节数，也可以拖动十六进制栏右侧的分隔线调节；setAsciiVisible 显示或隐藏 ASCII 栏，goTo 跳转到指定偏移</source>
+        <translation>setBytesPerRow sets the number of bytes per row, which can also be adjusted by dragging the separator to the right of the hex column; setAsciiVisible shows or hides the ASCII column, and goTo jumps to a given offset</translation>
+    </message>
+    <message>
+        <source>ASCII 栏</source>
+        <translation>ASCII column</translation>
+    </message>
+    <message>
+        <source>偏移，例如 0x100</source>
+        <translation>Offset, e.g. 0x100</translation>
+    </message>
+    <message>
+        <source>跳转</source>
+        <translation>Go to</translation>
+    </message>
+    <message>
+        <source>读取文件</source>
+        <translation>Reading Files</translation>
+    </message>
+    <message>
+        <source>setDevice 以 QIODevice 为数据源，只读取可见区域，这里打开的是示例程序自身</source>
+        <translation>setDevice uses a QIODevice as the data source and reads only the visible area; this one opens the example program itself</translation>
+    </message>
+    <message>
+        <source>无法打开文件</source>
+        <translation>Cannot open the file</translation>
+    </message>
+    <message>
+        <source>%1，共 %2 字节</source>
+        <translation>%1, %2 bytes</translation>
+    </message>
+</context>
+<context>
     <name>HomePage</name>
     <message>
         <source>未知</source>
@@ -6563,6 +6755,69 @@ Chen Yi-chun 0912-345-678</translation>
     <message>
         <source>悬停与焦点环同样适用。</source>
         <translation>Hover and focus ring work the same way.</translation>
+    </message>
+</context>
+<context>
+    <name>JsonViewPage</name>
+    <message>
+        <source>JSON 查看器</source>
+        <translation>JSON Viewer</translation>
+    </message>
+    <message>
+        <source>ShadJsonView：树形显示 JSON，可展开折叠、按类型着色，右键复制值或路径。</source>
+        <translation>ShadJsonView: shows JSON as a tree with expandable and collapsible nodes and type-based coloring. Right-click to copy a value or its path.</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>Basic Usage</translation>
+    </message>
+    <message>
+        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数</source>
+        <translation>setJson loads the content; click the arrow or double-click a row to expand or collapse it, the arrow keys move the current item, and collapsed nodes show their child count</translation>
+    </message>
+    <message>
+        <source>展开全部</source>
+        <translation>Expand all</translation>
+    </message>
+    <message>
+        <source>折叠全部</source>
+        <translation>Collapse all</translation>
+    </message>
+    <message>
+        <source>展开到第 %1 层</source>
+        <translation>Expand to level %1</translation>
+    </message>
+    <message>
+        <source>未选中</source>
+        <translation>Nothing selected</translation>
+    </message>
+    <message>
+        <source>当前路径：%1</source>
+        <translation>Current path: %1</translation>
+    </message>
+    <message>
+        <source>解析输入</source>
+        <translation>Parsing Input</translation>
+    </message>
+    <message>
+        <source>setJson 解析失败时返回 false 并发出 parseFailed，原内容保持不变</source>
+        <translation>When parsing fails, setJson returns false and emits parseFailed, and the existing content stays unchanged</translation>
+    </message>
+    <message>
+        <source>暂无内容</source>
+        <translation>No content</translation>
+    </message>
+    <message>
+        <source>解析</source>
+        <translation>Parse</translation>
+    </message>
+    <message>
+        <source>解析失败（位置 %1）：%2</source>
+        <translation>Parse failed (offset %1): %2</translation>
+    </message>
+    <message>
+        <source>解析成功</source>
+        <translation>Parsed successfully</translation>
     </message>
 </context>
 <context>
@@ -10095,6 +10350,131 @@ Done.
     </message>
 </context>
 <context>
+    <name>RichTextEditorPage</name>
+    <message>
+        <source>欢迎使用富文本编辑器</source>
+        <translation>Welcome to the rich text editor</translation>
+    </message>
+    <message>
+        <source>选中文字后用工具栏设置格式，例如&lt;b&gt;粗体&lt;/b&gt;、&lt;i&gt;斜体&lt;/i&gt;、&lt;u&gt;下划线&lt;/u&gt;与&lt;s&gt;删除线&lt;/s&gt;。</source>
+        <translation>Select text and format it with the toolbar, for example &lt;b&gt;bold&lt;/b&gt;, &lt;i&gt;italic&lt;/i&gt;, &lt;u&gt;underline&lt;/u&gt; and &lt;s&gt;strikethrough&lt;/s&gt;.</translation>
+    </message>
+    <message>
+        <source>段落样式支持正文与三级标题</source>
+        <translation>Paragraph styles include body text and three heading levels</translation>
+    </message>
+    <message>
+        <source>支持无序列表、有序列表、引用与对齐</source>
+        <translation>Supports bulleted lists, numbered lists, quotes and alignment</translation>
+    </message>
+    <message>
+        <source>按住 Ctrl（macOS 为 Cmd）点击链接：&lt;a href=&quot;https://ui.shadcn.com&quot;&gt;shadcn/ui&lt;/a&gt;</source>
+        <translation>Hold Ctrl (Cmd on macOS) and click a link: &lt;a href=&quot;https://ui.shadcn.com&quot;&gt;shadcn/ui&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>## Markdown 示例
+
+这段内容由 **setMarkdown** 载入，支持 *斜体*、~~删除线~~ 与 [链接](https://commonmark.org)。
+
+&gt; 引用段落显示为弱化文字
+
+1. 第一项
+2. 第二项
+
+- 无序列表项
+- 另一项
+</source>
+        <translation>## Markdown Sample
+
+This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrough~~ and [links](https://commonmark.org).
+
+&gt; Quoted paragraphs appear as muted text
+
+1. First item
+2. Second item
+
+- Bulleted item
+- Another item
+</translation>
+    </message>
+    <message>
+        <source>富文本编辑器</source>
+        <translation>Rich Text Editor</translation>
+    </message>
+    <message>
+        <source>ShadRichTextEditor：带格式工具栏的富文本编辑器，支持标题、列表、引用、对齐与链接，可导入导出 HTML 与 Markdown。</source>
+        <translation>ShadRichTextEditor: a rich text editor with a formatting toolbar. It supports headings, lists, quotes, alignment and links, and can import and export HTML and Markdown.</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>Basic Usage</translation>
+    </message>
+    <message>
+        <source>工具栏提供撤销重做、段落样式、文字格式、列表、引用、对齐、链接与清除格式，开关按钮随光标处的格式同步</source>
+        <translation>The toolbar provides undo and redo, paragraph styles, text formatting, lists, quotes, alignment, links and clear formatting, and its toggle buttons stay in sync with the formatting at the cursor</translation>
+    </message>
+    <message>
+        <source>输入内容</source>
+        <translation>Enter content</translation>
+    </message>
+    <message>
+        <source>尚未点击链接</source>
+        <translation>No link clicked yet</translation>
+    </message>
+    <message>
+        <source>linkActivated：%1</source>
+        <translation>linkActivated: %1</translation>
+    </message>
+    <message>
+        <source>导入导出</source>
+        <translation>Import and Export</translation>
+    </message>
+    <message>
+        <source>toHtml 与 toMarkdown 导出当前内容，setMarkdown 载入 Markdown</source>
+        <translation>toHtml and toMarkdown export the current content, and setMarkdown loads Markdown</translation>
+    </message>
+    <message>
+        <source>输入内容后导出，或载入 Markdown 示例</source>
+        <translation>Enter content and export it, or load the Markdown sample</translation>
+    </message>
+    <message>
+        <source>导出 HTML</source>
+        <translation>Export HTML</translation>
+    </message>
+    <message>
+        <source>导出 Markdown</source>
+        <translation>Export Markdown</translation>
+    </message>
+    <message>
+        <source>载入 Markdown 示例</source>
+        <translation>Load Markdown sample</translation>
+    </message>
+    <message>
+        <source>只读与隐藏工具栏</source>
+        <translation>Read-only and Hidden Toolbar</translation>
+    </message>
+    <message>
+        <source>setReadOnly(true) 时工具栏禁用，内容只能选择与复制；setToolbarVisible(false) 隐藏工具栏</source>
+        <translation>With setReadOnly(true) the toolbar is disabled and the content can only be selected and copied; setToolbarVisible(false) hides the toolbar</translation>
+    </message>
+    <message>
+        <source>只读与工具栏</source>
+        <translation>Read-only and Toolbar</translation>
+    </message>
+    <message>
+        <source>切换下方的开关，查看只读状态与隐藏工具栏后的外观。</source>
+        <translation>Toggle the switches below to see the read-only state and how the editor looks with the toolbar hidden.</translation>
+    </message>
+    <message>
+        <source>只读</source>
+        <translation>Read-only</translation>
+    </message>
+    <message>
+        <source>显示工具栏</source>
+        <translation>Show toolbar</translation>
+    </message>
+</context>
+<context>
     <name>RtlPage</name>
     <message>
         <source>RTL 布局</source>
@@ -12001,6 +12381,137 @@ Done.
     </message>
 </context>
 <context>
+    <name>TerminalPage</name>
+    <message>
+        <source>16 色</source>
+        <translation>16 colors</translation>
+    </message>
+    <message>
+        <source>256 色</source>
+        <translation>256 colors</translation>
+    </message>
+    <message>
+        <source>真彩色渐变</source>
+        <translation>True color gradient</translation>
+    </message>
+    <message>
+        <source>文字样式</source>
+        <translation>Text styles</translation>
+    </message>
+    <message>
+        <source>粗体</source>
+        <translation>Bold</translation>
+    </message>
+    <message>
+        <source>暗淡</source>
+        <translation>Dim</translation>
+    </message>
+    <message>
+        <source>斜体</source>
+        <translation>Italic</translation>
+    </message>
+    <message>
+        <source>下划线</source>
+        <translation>Underline</translation>
+    </message>
+    <message>
+        <source>反显</source>
+        <translation>Inverse</translation>
+    </message>
+    <message>
+        <source>删除线</source>
+        <translation>Strikethrough</translation>
+    </message>
+    <message>
+        <source>组合样式</source>
+        <translation>Combined</translation>
+    </message>
+    <message>
+        <source>在下方输入文字，回车换行，退格删除；输入经 dataInput 交给页面回显</source>
+        <translation>Type below: Enter starts a new line and Backspace deletes; input goes through dataInput to the page, which echoes it back</translation>
+    </message>
+    <message>
+        <source>终端</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>ShadTerminal：xterm 兼容的终端模拟器，支持 256 色与真彩色、回滚缓冲、选择复制和输入法，可以启动本地 shell，也可以接入自定义数据源。</source>
+        <translation>ShadTerminal: an xterm-compatible terminal emulator with 256-color and true color support, a scrollback buffer, selection and copy, and input methods. It can start a local shell or connect to a custom data source.</translation>
+    </message>
+    <message>
+        <source>本地 shell</source>
+        <translation>Local Shell</translation>
+    </message>
+    <message>
+        <source>startShell 在伪终端中启动系统 shell，stopShell 结束进程；macOS 用 Cmd+C / Cmd+V 复制粘贴，其他平台用 Ctrl+Shift+C / Ctrl+Shift+V</source>
+        <translation>startShell starts the system shell in a pseudo-terminal and stopShell ends the process; copy and paste with Cmd+C / Cmd+V on macOS and Ctrl+Shift+C / Ctrl+Shift+V on other platforms</translation>
+    </message>
+    <message>
+        <source>启动</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>停止</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>启动 shell 失败</source>
+        <translation>Failed to start the shell</translation>
+    </message>
+    <message>
+        <source>进程已退出，退出码 %1</source>
+        <translation>Process exited with code %1</translation>
+    </message>
+    <message>
+        <source>标题：%1</source>
+        <translation>Title: %1</translation>
+    </message>
+    <message>
+        <source>无</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>尺寸：%1 列 x %2 行</source>
+        <translation>Size: %1 columns x %2 rows</translation>
+    </message>
+    <message>
+        <source>当前平台不支持启动本地 shell，可以参考下方示例接入自定义数据源</source>
+        <translation>Starting a local shell isn&apos;t supported on this platform; see the example below for connecting a custom data source</translation>
+    </message>
+    <message>
+        <source>外部数据源</source>
+        <translation>External Data Source</translation>
+    </message>
+    <message>
+        <source>不启动 shell，用 write() 输出内容，通过 dataInput 接收键盘输入，可以接入串口、SSH 等自定义数据源</source>
+        <translation>Without starting a shell, write() outputs content and dataInput receives keyboard input, so you can connect custom data sources such as a serial port or SSH</translation>
+    </message>
+    <message>
+        <source>收到一行：%1</source>
+        <translation>Received a line: %1</translation>
+    </message>
+    <message>
+        <source>重新输出</source>
+        <translation>Replay</translation>
+    </message>
+    <message>
+        <source>方块</source>
+        <translation>Block</translation>
+    </message>
+    <message>
+        <source>竖线</source>
+        <translation>Bar</translation>
+    </message>
+    <message>
+        <source>光标闪烁</source>
+        <translation>Cursor blink</translation>
+    </message>
+</context>
+<context>
     <name>ThemePage</name>
     <message>
         <source>主题</source>
@@ -12840,6 +13351,113 @@ Done.
     <message>
         <source>该操作当前不可用</source>
         <translation>This action is currently unavailable</translation>
+    </message>
+</context>
+<context>
+    <name>TourPage</name>
+    <message>
+        <source>分步引导</source>
+        <translation>Tour</translation>
+    </message>
+    <message>
+        <source>ShadTour：用遮罩突出页面中的组件，配合卡片逐步介绍功能，可用键盘切换步骤。</source>
+        <translation>ShadTour: highlights components on the page with a mask and introduces features step by step with a card. Steps can be switched with the keyboard.</translation>
+    </message>
+    <message>
+        <source>基础用法</source>
+        <translation>Basic Usage</translation>
+    </message>
+    <message>
+        <source>addStep 依次添加步骤，每一步指向一个组件并指定卡片方位；Esc 关闭，左右方向键切换步骤，Enter 进入下一步</source>
+        <translation>addStep adds steps in order, each pointing at a component with a card placement; Esc closes the tour, the Left and Right arrow keys switch steps, and Enter goes to the next step</translation>
+    </message>
+    <message>
+        <source>上传</source>
+        <translation>Upload</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>更多</source>
+        <translation>More</translation>
+    </message>
+    <message>
+        <source>开始引导</source>
+        <translation>Start tour</translation>
+    </message>
+    <message>
+        <source>上传文件</source>
+        <translation>Upload files</translation>
+    </message>
+    <message>
+        <source>从这里选择本地文件上传，可以一次选择多个文件。</source>
+        <translation>Choose local files to upload here. You can select several files at once.</translation>
+    </message>
+    <message>
+        <source>保存修改</source>
+        <translation>Save changes</translation>
+    </message>
+    <message>
+        <source>编辑完成后点击保存，修改会立即生效。</source>
+        <translation>Click Save when you finish editing. Your changes take effect immediately.</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>More actions</translation>
+    </message>
+    <message>
+        <source>导出、分享、删除等不常用的操作都收在这里。</source>
+        <translation>Less frequent actions such as export, share and delete are kept here.</translation>
+    </message>
+    <message>
+        <source>无目标与遮罩选项</source>
+        <translation>No Target and Mask Options</translation>
+    </message>
+    <message>
+        <source>target 为 nullptr 时卡片显示在窗口中央；maskVisible 控制是否绘制遮罩底色，maskClosable 控制点击遮罩是否关闭引导</source>
+        <translation>When target is nullptr, the card appears in the center of the window; maskVisible controls whether the mask background is drawn, and maskClosable controls whether clicking the mask closes the tour</translation>
+    </message>
+    <message>
+        <source>显示遮罩</source>
+        <translation>Show mask</translation>
+    </message>
+    <message>
+        <source>点击遮罩关闭</source>
+        <translation>Close on mask click</translation>
+    </message>
+    <message>
+        <source>欢迎使用</source>
+        <translation>Welcome</translation>
+    </message>
+    <message>
+        <source>这一步没有指定目标，卡片显示在窗口中央，按右方向键或 Enter 继续。</source>
+        <translation>This step has no target, so the card appears in the center of the window. Press the Right arrow key or Enter to continue.</translation>
+    </message>
+    <message>
+        <source>关闭后不再绘制半透明底色，但遮罩仍然拦截鼠标点击。</source>
+        <translation>When turned off, the translucent background is no longer drawn, but the mask still blocks mouse clicks.</translation>
+    </message>
+    <message>
+        <source>开启后点击卡片以外的区域会直接结束引导。</source>
+        <translation>When turned on, clicking anywhere outside the card ends the tour right away.</translation>
+    </message>
+    <message>
+        <source>事件记录</source>
+        <translation>Event log</translation>
+    </message>
+    <message>
+        <source>这里显示 currentStepChanged、finished 与 closed 最近几次的触发情况。</source>
+        <translation>The most recent emissions of currentStepChanged, finished and closed are shown here.</translation>
+    </message>
+    <message>
+        <source>最近事件：无</source>
+        <translation>Recent events: none</translation>
+    </message>
+    <message>
+        <source>最近事件：%1</source>
+        <translation>Recent events: %1</translation>
     </message>
 </context>
 <context>

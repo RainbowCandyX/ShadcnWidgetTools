@@ -1244,4 +1244,49 @@ namespace ShadDiffViewType
     Q_ENUM_NS(Mode)
 } // namespace ShadDiffViewType
 
+namespace ShadChatType
+{
+    Q_NAMESPACE_EXPORT (SHADCN_EXPORT)
+
+    enum Role
+    {
+        User = 0,
+        Assistant,
+        System,
+    };
+
+    Q_ENUM_NS(Role)
+
+    enum Format
+    {
+        PlainText = 0,
+        Markdown,
+    };
+
+    Q_ENUM_NS(Format)
+
+    enum Status
+    {
+        Normal = 0,
+        Pending,
+        Failed,
+    };
+
+    Q_ENUM_NS(Status)
+} // namespace ShadChatType
+
+namespace ShadTerminalType
+{
+    Q_NAMESPACE_EXPORT (SHADCN_EXPORT)
+
+    enum CursorShape
+    {
+        Block = 0,
+        Underline,
+        Bar,
+    };
+
+    Q_ENUM_NS(CursorShape)
+} // namespace ShadTerminalType
+
 #endif // SHADDEF_H

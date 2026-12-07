@@ -1,5 +1,6 @@
 #include <QAbstractItemModel>
 #include <QAbstractItemView>
+#include <QByteArray>
 #include <QColor>
 #include <QList>
 #include <QModelIndex>
@@ -26,7 +27,9 @@
 #include "ShadGraphNode.h"
 #include "ShadGraphView.h"
 #include "ShadHeatmap.h"
+#include "ShadHexView.h"
 #include "ShadIconType.h"
+#include "ShadJsonView.h"
 #include "ShadLineChart.h"
 #include "ShadLuaBinder.h"
 #include "ShadLuaBindings.h"
@@ -678,6 +681,40 @@ namespace
         graphNode.method("setIcon", &ShadGraphNode::setIcon);
         graphNode.method("getIcon", &ShadGraphNode::getIcon);
     }
+
+    void registerViewers()
+    {
+        ShadLuaClass<ShadJsonView> jsonView("JsonView");
+        jsonView.constructor(&ShadLuaBind::newWithParent<ShadJsonView>);
+        jsonView.method("setJson", &ShadJsonView::setJson);
+        jsonView.method("getJson", &ShadJsonView::getJson);
+        jsonView.method("isEmpty", &ShadJsonView::isEmpty);
+
+        ShadLuaClass<ShadHexView> hexView("HexView");
+        hexView.constructor(&ShadLuaBind::newWithParent<ShadHexView>);
+        hexView.rawMethod("setData", [](lua_State* L, ShadHexView* self) -> int
+        {
+            if (lua_type(L, 2) != LUA_TSTRING)
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            size_t length = 0;
+            const char* bytes = lua_tolstring(L, 2, &length);
+            self->setData(QByteArray(bytes, qsizetype(length)));
+            return 0;
+        });
+        hexView.method("size", &ShadHexView::size);
+        hexView.method("setSelection", &ShadHexView::setSelection);
+        hexView.method("selectionStart", &ShadHexView::selectionStart);
+        hexView.method("selectionLength", &ShadHexView::selectionLength);
+        hexView.method("hasSelection", &ShadHexView::hasSelection);
+        hexView.rawMethod("selectedData", [](lua_State* L, ShadHexView* self) -> int
+        {
+            const QByteArray bytes = self->selectedData();
+            lua_pushlstring(L, bytes.constData(), size_t(bytes.size()));
+            return 1;
+        });
+    }
 } // namespace
 
 namespace ShadLuaBindings
@@ -689,5 +726,6 @@ namespace ShadLuaBindings
         registerModel();
         registerViews();
         registerGraph();
+        registerViewers();
     }
 } // namespace ShadLuaBindings

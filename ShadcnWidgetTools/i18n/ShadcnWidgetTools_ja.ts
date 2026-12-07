@@ -156,6 +156,13 @@
     </message>
 </context>
 <context>
+    <name>ShadChatBubble</name>
+    <message>
+        <source>发送失败</source>
+        <translation>送信に失敗しました</translation>
+    </message>
+</context>
+<context>
     <name>ShadCodeBlock</name>
     <message>
         <source>已复制</source>
@@ -379,6 +386,21 @@
     </message>
 </context>
 <context>
+    <name>ShadHexView</name>
+    <message>
+        <source>复制十六进制</source>
+        <translation>16 進数でコピー</translation>
+    </message>
+    <message>
+        <source>复制文本</source>
+        <translation>テキストとしてコピー</translation>
+    </message>
+    <message>
+        <source>全选</source>
+        <translation>すべて選択</translation>
+    </message>
+</context>
+<context>
     <name>ShadImageCropper</name>
     <message>
         <source>未选择图片</source>
@@ -480,6 +502,29 @@
     <message>
         <source>确定</source>
         <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>ShadJsonView</name>
+    <message>
+        <source>%1 项</source>
+        <translation>%1 件</translation>
+    </message>
+    <message>
+        <source>复制值</source>
+        <translation>値をコピー</translation>
+    </message>
+    <message>
+        <source>复制路径</source>
+        <translation>パスをコピー</translation>
+    </message>
+    <message>
+        <source>展开全部</source>
+        <translation>すべて展開</translation>
+    </message>
+    <message>
+        <source>折叠全部</source>
+        <translation>すべて折りたたむ</translation>
     </message>
 </context>
 <context>
@@ -646,6 +691,85 @@
     <message>
         <source>第 %1 题，共 %2 题</source>
         <translation>質問 %1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>ShadRichTextEditor</name>
+    <message>
+        <source>撤销</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>やり直す</translation>
+    </message>
+    <message>
+        <source>粗体</source>
+        <translation>太字</translation>
+    </message>
+    <message>
+        <source>斜体</source>
+        <translation>斜体</translation>
+    </message>
+    <message>
+        <source>下划线</source>
+        <translation>下線</translation>
+    </message>
+    <message>
+        <source>删除线</source>
+        <translation>取り消し線</translation>
+    </message>
+    <message>
+        <source>无序列表</source>
+        <translation>箇条書き</translation>
+    </message>
+    <message>
+        <source>有序列表</source>
+        <translation>番号付きリスト</translation>
+    </message>
+    <message>
+        <source>引用</source>
+        <translation>引用</translation>
+    </message>
+    <message>
+        <source>左对齐</source>
+        <translation>左揃え</translation>
+    </message>
+    <message>
+        <source>居中</source>
+        <translation>中央揃え</translation>
+    </message>
+    <message>
+        <source>右对齐</source>
+        <translation>右揃え</translation>
+    </message>
+    <message>
+        <source>链接</source>
+        <translation>リンク</translation>
+    </message>
+    <message>
+        <source>清除格式</source>
+        <translation>書式をクリア</translation>
+    </message>
+    <message>
+        <source>正文</source>
+        <translation>本文</translation>
+    </message>
+    <message>
+        <source>标题 %1</source>
+        <translation>見出し %1</translation>
+    </message>
+    <message>
+        <source>编辑链接</source>
+        <translation>リンクを編集</translation>
+    </message>
+    <message>
+        <source>输入链接地址，留空则移除链接。</source>
+        <translation>リンクアドレスを入力してください。空欄にするとリンクが削除されます。</translation>
+    </message>
+    <message>
+        <source>链接地址</source>
+        <translation>リンクアドレス</translation>
     </message>
 </context>
 <context>
@@ -824,6 +948,25 @@
     </message>
 </context>
 <context>
+    <name>ShadTerminal</name>
+    <message>
+        <source>复制</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <source>粘贴</source>
+        <translation>貼り付け</translation>
+    </message>
+    <message>
+        <source>全选</source>
+        <translation>すべて選択</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>クリア</translation>
+    </message>
+</context>
+<context>
     <name>ShadTextContextMenu</name>
     <message>
         <source>撤销</source>
@@ -915,6 +1058,25 @@
     <message>
         <source>更多</source>
         <translation>その他</translation>
+    </message>
+</context>
+<context>
+    <name>ShadTourCard</name>
+    <message>
+        <source>上一步</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>完成</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>下一步</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>閉じる</translation>
     </message>
 </context>
 <context>

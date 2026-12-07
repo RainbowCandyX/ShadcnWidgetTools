@@ -28,6 +28,8 @@
 #include "ShadAvatar.h"
 #include "ShadAvatarGroup.h"
 #include "ShadBreadcrumb.h"
+#include "ShadChatBubble.h"
+#include "ShadChatView.h"
 #include "ShadButton.h"
 #include "ShadDef.h"
 #include "ShadDescriptions.h"
@@ -49,6 +51,7 @@
 #include "ShadLuaStack.h"
 #include "ShadMarkdownView.h"
 #include "ShadResult.h"
+#include "ShadTerminal.h"
 #include "ShadTimeline.h"
 
 namespace
@@ -380,6 +383,56 @@ namespace
         logView.method("count", &ShadLogView::count);
         logView.method("visibleCount", &ShadLogView::visibleCount);
         logView.method("clear", &ShadLogView::clear);
+
+        ShadLuaClass<ShadChatBubble> chatBubble("ChatBubble");
+        chatBubble.constructor(&ShadLuaBind::newWithParent<ShadChatBubble>);
+        chatBubble.method("appendText", &ShadChatBubble::appendText);
+        chatBubble.method("avatar", &ShadChatBubble::avatar);
+
+        ShadLuaClass<ShadChatView> chatView("ChatView");
+        chatView.constructor(&ShadLuaBind::newWithParent<ShadChatView>);
+        chatView.rawMethod("addMessage", [](lua_State* L, ShadChatView* self) -> int
+        {
+            ShadLuaObject::push(L, self->addMessage(static_cast<ShadChatType::Role>(optionalInt(L, 2, ShadChatType::User)), optionalString(L, 3), static_cast<ShadChatType::Format>(optionalInt(L, 4, ShadChatType::PlainText))));
+            return 1;
+        });
+        chatView.method("addBubble", &ShadChatView::addBubble);
+        chatView.method("insertBubble", &ShadChatView::insertBubble);
+        chatView.method("removeMessage", &ShadChatView::removeMessage);
+        chatView.method("bubbleAt", &ShadChatView::bubbleAt);
+        chatView.method("count", &ShadChatView::count);
+
+        ShadLuaClass<ShadTerminal> terminal("Terminal");
+        terminal.constructor(&ShadLuaBind::newWithParent<ShadTerminal>);
+        terminal.staticMethod("isShellSupported", [](lua_State* L) -> int
+        {
+            lua_pushboolean(L, ShadTerminal::isShellSupported() ? 1 : 0);
+            return 1;
+        });
+        terminal.rawMethod("write", [](lua_State* L, ShadTerminal* self) -> int
+        {
+            if (lua_type(L, 2) != LUA_TSTRING)
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            size_t length = 0;
+            const char* bytes = lua_tolstring(L, 2, &length);
+            self->write(QByteArray(bytes, qsizetype(length)));
+            return 0;
+        });
+        terminal.rawMethod("startShell", [](lua_State* L, ShadTerminal* self) -> int
+        {
+            QStringList arguments;
+            ShadLuaStack::getStringList(L, 3, arguments);
+            lua_pushboolean(L, self->startShell(optionalString(L, 2), arguments, optionalString(L, 4)) ? 1 : 0);
+            return 1;
+        });
+        terminal.method("stopShell", &ShadTerminal::stopShell);
+        terminal.method("isShellRunning", &ShadTerminal::isShellRunning);
+        terminal.method("rows", &ShadTerminal::rows);
+        terminal.method("columns", &ShadTerminal::columns);
+        terminal.method("hasSelection", &ShadTerminal::hasSelection);
+        terminal.method("selectedText", &ShadTerminal::selectedText);
     }
 
     // Markdown 视图、图片预览与图片裁剪
