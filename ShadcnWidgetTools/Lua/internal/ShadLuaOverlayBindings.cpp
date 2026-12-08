@@ -581,6 +581,7 @@ namespace
             lua_pushinteger(L, self->addStep(ShadLuaObject::get<QWidget>(L, 2), optionalString(L, 3), optionalString(L, 4), optionalSide(L, 5, ShadPlacementType::Bottom), optionalAlign(L, 6)));
             return 1;
         });
+        tour.method("setStepTarget", &ShadTour::setStepTarget);
         tour.method("setStepText", &ShadTour::setStepText);
         tour.method("clearSteps", &ShadTour::clearSteps);
         tour.method("stepCount", &ShadTour::stepCount);

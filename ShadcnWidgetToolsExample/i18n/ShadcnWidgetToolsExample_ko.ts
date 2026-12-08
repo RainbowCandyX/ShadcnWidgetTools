@@ -5480,6 +5480,62 @@ echo &quot;빌드 완료&quot;
         <source>%1，共 %2 字节</source>
         <translation>%1, 총 %2바이트</translation>
     </message>
+    <message>
+        <source>编辑</source>
+        <translation>편집</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可以编辑：十六进制栏和 ASCII 栏都可以直接输入，Insert 切换插入模式，Ctrl+Z 撤销</source>
+        <translation>setReadOnly(false) 이후 편집할 수 있습니다. 16진수 열과 ASCII 열 모두에 직접 입력할 수 있고, Insert로 삽입 모드를 전환하며, Ctrl+Z로 실행 취소합니다</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>다시 실행</translation>
+    </message>
+    <message>
+        <source>覆盖</source>
+        <translation>덮어쓰기</translation>
+    </message>
+    <message>
+        <source>插入</source>
+        <translation>삽입</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，已修改</source>
+        <translation>총 %1바이트, 수정됨</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，未修改</source>
+        <translation>총 %1바이트, 수정되지 않음</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>찾기</translation>
+    </message>
+    <message>
+        <source>find 查找字节序列并选中匹配，到末尾后回绕；组件获得焦点时 Ctrl+F 打开查找栏，F3 查找下一个，Shift+F3 查找上一个</source>
+        <translation>find는 바이트 시퀀스를 찾아 일치 항목을 선택하고, 끝에 도달하면 처음으로 돌아갑니다. 컴포넌트에 포커스가 있을 때 Ctrl+F로 찾기 막대를 열고, F3으로 다음, Shift+F3으로 이전 항목을 찾습니다</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>찾기 막대 열기</translation>
+    </message>
+    <message>
+        <source>尚未查找</source>
+        <translation>아직 찾지 않음</translation>
+    </message>
+    <message>
+        <source>未找到</source>
+        <translation>찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>找到，偏移 0x%1</source>
+        <translation>찾음, 오프셋 0x%1</translation>
+    </message>
 </context>
 <context>
     <name>HomePage</name>
@@ -6772,8 +6828,8 @@ echo &quot;빌드 완료&quot;
         <translation>기본 사용법</translation>
     </message>
     <message>
-        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数</source>
-        <translation>setJson으로 내용을 불러옵니다. 화살표를 클릭하거나 행을 더블 클릭하면 펼치거나 접고, 방향키로 현재 항목을 이동하며, 접혀 있을 때는 하위 항목 수를 표시합니다</translation>
+        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数；右上角按钮复制原文</source>
+        <translation>setJson으로 내용을 불러옵니다. 화살표를 클릭하거나 행을 더블 클릭하면 펼치거나 접고, 방향키로 현재 항목을 이동하며, 접혀 있을 때는 하위 항목 수를 표시합니다. 오른쪽 위 버튼으로 원문을 복사합니다</translation>
     </message>
     <message>
         <source>展开全部</source>
@@ -6818,6 +6874,30 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>解析成功</source>
         <translation>파싱 성공</translation>
+    </message>
+    <message>
+        <source>编辑</source>
+        <translation>편집</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可编辑：双击值或键名编辑，右键添加和删除，Ctrl+Z 撤销</source>
+        <translation>setReadOnly(false) 이후 편집할 수 있습니다. 값이나 키 이름을 더블 클릭해 편집하고, 마우스 오른쪽 버튼으로 추가와 삭제를 하며, Ctrl+Z로 실행 취소합니다</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>다시 실행</translation>
+    </message>
+    <message>
+        <source>尚未编辑</source>
+        <translation>아직 편집하지 않음</translation>
+    </message>
+    <message>
+        <source>最近编辑：%1</source>
+        <translation>최근 편집: %1</translation>
     </message>
 </context>
 <context>
@@ -13458,6 +13538,62 @@ def fibonacci(count):
     <message>
         <source>最近事件：%1</source>
         <translation>최근 이벤트: %1</translation>
+    </message>
+    <message>
+        <source>跨窗口引导</source>
+        <translation>창 간 가이드</translation>
+    </message>
+    <message>
+        <source>步骤目标可以在其他窗口里，在 stepAboutToShow 中打开窗口；引导期间相关窗口都盖上遮罩，卡片跟随当前步骤所在的窗口</source>
+        <translation>단계 대상은 다른 창에 있어도 됩니다. 창은 stepAboutToShow에서 엽니다. 가이드 중에는 관련된 모든 창에 마스크가 덮이고, 카드는 현재 단계가 있는 창에 표시됩니다</translation>
+    </message>
+    <message>
+        <source>编辑资料</source>
+        <translation>프로필 편집</translation>
+    </message>
+    <message>
+        <source>分享</source>
+        <translation>공유</translation>
+    </message>
+    <message>
+        <source>这个对话框是独立窗口，由页面在 stepAboutToShow 中打开。</source>
+        <translation>이 대화 상자는 독립된 창이며, 페이지가 stepAboutToShow에서 엽니다.</translation>
+    </message>
+    <message>
+        <source>输入昵称</source>
+        <translation>닉네임 입력</translation>
+    </message>
+    <message>
+        <source>确认</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>点击这里打开编辑资料对话框，下一步引导会跟随到对话框里。</source>
+        <translation>여기를 클릭하면 프로필 편집 대화 상자가 열립니다. 다음 단계에서는 가이드가 대화 상자 안으로 이동합니다.</translation>
+    </message>
+    <message>
+        <source>填写昵称</source>
+        <translation>닉네임 입력하기</translation>
+    </message>
+    <message>
+        <source>对话框是独立的窗口，卡片与镂空随步骤切换到这个窗口上。</source>
+        <translation>대화 상자는 독립된 창입니다. 카드와 스포트라이트는 단계에 맞춰 이 창으로 옮겨집니다.</translation>
+    </message>
+    <message>
+        <source>确认修改</source>
+        <translation>변경 확인</translation>
+    </message>
+    <message>
+        <source>填写完成后点击确认，对话框随之关闭。</source>
+        <translation>입력을 마친 뒤 확인을 클릭하면 대화 상자가 닫힙니다.</translation>
+    </message>
+    <message>
+        <source>分享资料</source>
+        <translation>프로필 공유</translation>
+    </message>
+    <message>
+        <source>回到页面，把资料分享给其他人。</source>
+        <translation>페이지로 돌아와 프로필을 다른 사람과 공유합니다.</translation>
     </message>
 </context>
 <context>

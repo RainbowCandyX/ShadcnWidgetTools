@@ -1,5 +1,6 @@
 #include "ShadHexView.h"
 
+#include <QApplication>
 #include <QClipboard>
 #include <QContextMenuEvent>
 #include <QEvent>
@@ -18,12 +19,14 @@
 #include <QScrollBar>
 #include <QSizePolicy>
 #include <QStyleHints>
+#include <QTimer>
 #include <QWheelEvent>
 #include <QWidget>
 #include <QtCore/qnamespace.h>
 
 #include "ShadDef.h"
 #include "ShadDropdownMenu.h"
+#include "ShadHexFindBar.h"
 #include "ShadHexViewPrivate.h"
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
@@ -61,6 +64,11 @@ ShadHexView::~ShadHexView()
 {
     Q_D(ShadHexView);
     QObject::disconnect(d->_deviceConnection);
+    d->cancelFind();
+    delete d->_findTimer;
+    d->_findTimer = nullptr;
+    delete d->_findBar;
+    d->_findBar = nullptr;
 }
 
 void ShadHexView::setData(const QByteArray& data)
@@ -209,13 +217,112 @@ qint64 ShadHexView::selectionLength() const
 bool ShadHexView::hasSelection() const
 {
     Q_D(const ShadHexView);
-    return d->_cursor >= 0;
+    return d->selectionLength() > 0;
 }
 
 QByteArray ShadHexView::selectedData() const
 {
     Q_D(const ShadHexView);
     return d->fetch(d->selectionStart(), qMin(d->selectionLength(), ShadHexViewPrivate::kMaxCopyBytes));
+}
+
+void ShadHexView::setReadOnly(bool readOnly)
+{
+    Q_D(ShadHexView);
+    if (d->_isReadOnly == readOnly)
+    {
+        return;
+    }
+    d->_isReadOnly = readOnly;
+    d->resetContextMenu();
+    d->setRange(d->_anchor, d->_cursor);
+    d->updateLayout();
+    updateGeometry();
+    viewport()->update();
+}
+
+bool ShadHexView::isReadOnly() const
+{
+    Q_D(const ShadHexView);
+    return d->_isReadOnly;
+}
+
+void ShadHexView::setOverwriteMode(bool overwriteMode)
+{
+    Q_D(ShadHexView);
+    if (d->_isOverwriteMode == overwriteMode)
+    {
+        return;
+    }
+    d->_isOverwriteMode = overwriteMode;
+    d->setRange(d->_anchor, d->_cursor);
+    Q_EMIT overwriteModeChanged(overwriteMode);
+}
+
+bool ShadHexView::isOverwriteMode() const
+{
+    Q_D(const ShadHexView);
+    return d->_isOverwriteMode;
+}
+
+bool ShadHexView::isModified() const
+{
+    Q_D(const ShadHexView);
+    return d->isModified();
+}
+
+bool ShadHexView::canUndo() const
+{
+    Q_D(const ShadHexView);
+    return !d->_isReadOnly && !d->_undoStack.isEmpty();
+}
+
+bool ShadHexView::canRedo() const
+{
+    Q_D(const ShadHexView);
+    return !d->_isReadOnly && !d->_redoStack.isEmpty();
+}
+
+bool ShadHexView::writeChanges()
+{
+    Q_D(ShadHexView);
+    return d->writeChanges();
+}
+
+void ShadHexView::find(const QByteArray& pattern, bool backward)
+{
+    Q_D(ShadHexView);
+    d->startFind(pattern, backward);
+}
+
+void ShadHexView::setFindBarVisible(bool visible)
+{
+    Q_D(ShadHexView);
+    if (visible)
+    {
+        d->ensureFindBar();
+        d->updateFindBarGeometry();
+        d->_findBar->show();
+        d->_findBar->raise();
+        d->_findBar->focusInput();
+        return;
+    }
+    if (d->_findBar == nullptr || d->_findBar->isHidden())
+    {
+        return;
+    }
+    QWidget* focused = QApplication::focusWidget();
+    if (focused != nullptr && d->_findBar->isAncestorOf(focused))
+    {
+        setFocus(Qt::OtherFocusReason);
+    }
+    d->_findBar->hide();
+}
+
+bool ShadHexView::isFindBarVisible() const
+{
+    Q_D(const ShadHexView);
+    return d->_findBar != nullptr && !d->_findBar->isHidden();
 }
 
 QSize ShadHexView::sizeHint() const
@@ -286,15 +393,51 @@ void ShadHexView::clear()
 void ShadHexView::refresh()
 {
     Q_D(ShadHexView);
+    d->cancelFind();
+    const bool wasModified = d->isModified();
     d->_cache.clear();
     d->_cacheOffset = 0;
     if (!d->_device.isNull())
     {
         d->_size = d->_device->size();
+        while (!d->_changes.isEmpty() && d->_changes.lastKey() >= d->_size)
+        {
+            d->_changes.remove(d->_changes.lastKey());
+        }
     }
     d->setRange(d->_anchor, d->_cursor);
     d->updateLayout();
     viewport()->update();
+    Q_EMIT dataChanged();
+    const bool isModifiedNow = d->isModified();
+    if (wasModified != isModifiedNow)
+    {
+        Q_EMIT modifiedChanged(isModifiedNow);
+    }
+}
+
+void ShadHexView::undo()
+{
+    Q_D(ShadHexView);
+    d->undo();
+}
+
+void ShadHexView::redo()
+{
+    Q_D(ShadHexView);
+    d->redo();
+}
+
+void ShadHexView::cut()
+{
+    Q_D(ShadHexView);
+    d->cut();
+}
+
+void ShadHexView::paste()
+{
+    Q_D(ShadHexView);
+    d->paste();
 }
 
 bool ShadHexView::event(QEvent* event)
@@ -312,13 +455,16 @@ bool ShadHexView::event(QEvent* event)
             viewport()->update();
             break;
         case QEvent::LanguageChange:
-            if (d->_contextMenu != nullptr)
+            d->resetContextMenu();
+            break;
+        case QEvent::LayoutRequest:
+            d->updateFindBarGeometry();
+            break;
+        case QEvent::ShortcutOverride:
+            if (d->isOverrideKey(static_cast<QKeyEvent*>(event)))
             {
-                d->_contextMenu->deleteLater();
-                d->_contextMenu = nullptr;
-                d->_copyHexAction = nullptr;
-                d->_copyTextAction = nullptr;
-                d->_selectAllAction = nullptr;
+                event->accept();
+                return true;
             }
             break;
         case QEvent::EnabledChange:
@@ -354,6 +500,7 @@ void ShadHexView::resizeEvent(QResizeEvent* event)
     Q_D(ShadHexView);
     QAbstractScrollArea::resizeEvent(event);
     d->updateScrollBars();
+    d->updateFindBarGeometry();
 }
 
 void ShadHexView::scrollContentsBy(int dx, int dy)
@@ -478,7 +625,26 @@ void ShadHexView::keyPressEvent(QKeyEvent* event)
         selectAll();
         return;
     }
-    if (d->_size <= 0)
+    if (event->matches(QKeySequence::Find))
+    {
+        d->openFindBar();
+        return;
+    }
+    if (event->matches(QKeySequence::FindNext) || event->matches(QKeySequence::FindPrevious))
+    {
+        d->findAgain(event->matches(QKeySequence::FindPrevious));
+        return;
+    }
+    if (event->key() == Qt::Key_Escape && isFindBarVisible())
+    {
+        setFindBarVisible(false);
+        return;
+    }
+    if (!d->_isReadOnly && d->handleEditKey(event))
+    {
+        return;
+    }
+    if (d->maxCursor() < 0)
     {
         QAbstractScrollArea::keyPressEvent(event);
         return;
@@ -512,7 +678,7 @@ void ShadHexView::keyPressEvent(QKeyEvent* event)
             target = isControl ? 0 : rowStart;
             break;
         case Qt::Key_End:
-            target = isControl ? d->_size - 1 : rowStart + d->_bytesPerRow - 1;
+            target = isControl ? d->maxCursor() : rowStart + d->_bytesPerRow - 1;
             break;
         default:
             QAbstractScrollArea::keyPressEvent(event);

@@ -1,17 +1,22 @@
 #include "TourPage.h"
 
 #include <QAbstractButton>
+#include <QHBoxLayout>
 #include <QString>
 #include <QStringList>
+#include <QVBoxLayout>
 #include <QWidget>
 
 #include <memory>
 
 #include "ExampleI18n.h"
+#include "ExampleLayout.h"
 #include "ShadButton.h"
 #include "ShadCard.h"
 #include "ShadDef.h"
+#include "ShadDialog.h"
 #include "ShadIconType.h"
+#include "ShadInput.h"
 #include "ShadLabel.h"
 #include "ShadSwitch.h"
 #include "ShadTour.h"
@@ -19,6 +24,9 @@
 namespace
 {
     constexpr int kMaxEventCount = 3;
+    // 跨窗口引导中位于对话框里的步骤
+    constexpr int kCrossDialogFirstStep = 1;
+    constexpr int kCrossDialogLastStep = 2;
 
     ShadButton* createOutlineButton(ShadIconType::IconName icon, QWidget* parent)
     {
@@ -97,6 +105,58 @@ TourPage::TourPage(QWidget* parent)
     connect(optionTour, &ShadTour::closed, eventLabel, [recordEvent]() { recordEvent(QStringLiteral("closed()")); });
     addRow(optionCard, {maskVisibleSwitch, maskClosableSwitch, optionStartButton});
     addItem(optionCard, eventLabel);
+
+    ShadCard* crossCard = addSection([] { return tr("跨窗口引导"); }, [] { return tr("步骤目标可以在其他窗口里，在 stepAboutToShow 中打开窗口；引导期间相关窗口都盖上遮罩，卡片跟随当前步骤所在的窗口"); });
+    ShadButton* profileButton = createOutlineButton(ShadIconType::UserPen, this);
+    ExampleI18n::bind(profileButton, [profileButton]() { profileButton->setText(tr("编辑资料")); });
+    ShadButton* shareButton = createOutlineButton(ShadIconType::Share, this);
+    ExampleI18n::bind(shareButton, [shareButton]() { shareButton->setText(tr("分享")); });
+    ShadButton* crossStartButton = new ShadButton(this);
+    ExampleI18n::bind(crossStartButton, [crossStartButton]() { crossStartButton->setText(tr("开始引导")); });
+    ShadTour* crossTour = new ShadTour(this);
+
+    _crossDialog = new ShadDialog(this);
+    ShadDialog* crossDialog = _crossDialog;
+    ExampleI18n::bind(crossDialog, [crossDialog]()
+    {
+        crossDialog->setTitle(tr("编辑资料"));
+        crossDialog->setDescription(tr("这个对话框是独立窗口，由页面在 stepAboutToShow 中打开。"));
+    });
+    ExampleLayout::addStayOnTopButton(crossDialog);
+    ShadInput* nameInput = new ShadInput(crossDialog);
+    ExampleI18n::bind(nameInput, [nameInput]() { nameInput->setPlaceholderText(tr("输入昵称")); });
+    crossDialog->contentLayout()->addWidget(nameInput);
+    ShadButton* confirmButton = new ShadButton(QString(), ShadButtonType::Default, crossDialog);
+    ExampleI18n::bind(confirmButton, [confirmButton]() { confirmButton->setText(tr("确认")); });
+    crossDialog->footerLayout()->addWidget(confirmButton);
+    connect(confirmButton, &QAbstractButton::clicked, crossDialog, &ShadDialog::accept);
+
+    crossTour->addStep(profileButton, QString(), QString(), ShadPlacementType::Bottom, ShadPlacementType::Start);
+    crossTour->addStep(nameInput, QString(), QString(), ShadPlacementType::Bottom);
+    crossTour->addStep(confirmButton, QString(), QString(), ShadPlacementType::Top, ShadPlacementType::End);
+    crossTour->addStep(shareButton, QString(), QString(), ShadPlacementType::Bottom, ShadPlacementType::Start);
+    ExampleI18n::bind(crossTour, [crossTour]()
+    {
+        crossTour->setStepText(0, tr("编辑资料"), tr("点击这里打开编辑资料对话框，下一步引导会跟随到对话框里。"));
+        crossTour->setStepText(1, tr("填写昵称"), tr("对话框是独立的窗口，卡片与镂空随步骤切换到这个窗口上。"));
+        crossTour->setStepText(2, tr("确认修改"), tr("填写完成后点击确认，对话框随之关闭。"));
+        crossTour->setStepText(3, tr("分享资料"), tr("回到页面，把资料分享给其他人。"));
+    });
+    connect(crossTour, &ShadTour::stepAboutToShow, crossDialog, [crossDialog](int index)
+    {
+        const bool isDialogStep = index >= kCrossDialogFirstStep && index <= kCrossDialogLastStep;
+        if (isDialogStep && !crossDialog->isVisible())
+        {
+            crossDialog->setVisible(true);
+        }
+        else if (!isDialogStep && crossDialog->isVisible())
+        {
+            crossDialog->setVisible(false);
+        }
+    });
+    connect(crossTour, &ShadTour::closed, crossDialog, [crossDialog]() { crossDialog->setVisible(false); });
+    connect(crossStartButton, &QAbstractButton::clicked, crossTour, [crossTour]() { crossTour->start(); });
+    addRow(crossCard, {profileButton, shareButton, crossStartButton});
 }
 
 TourPage::~TourPage()

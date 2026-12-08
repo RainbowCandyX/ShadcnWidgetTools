@@ -5480,6 +5480,62 @@ Chen Yi-chun 0912-345-678</translation>
         <source>%1，共 %2 字节</source>
         <translation>%1, %2 bytes</translation>
     </message>
+    <message>
+        <source>编辑</source>
+        <translation>Editing</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可以编辑：十六进制栏和 ASCII 栏都可以直接输入，Insert 切换插入模式，Ctrl+Z 撤销</source>
+        <translation>Editing is enabled after setReadOnly(false): type directly in the hex column or the ASCII column, press Insert to toggle insert mode, Ctrl+Z to undo</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
+        <source>覆盖</source>
+        <translation>Overwrite</translation>
+    </message>
+    <message>
+        <source>插入</source>
+        <translation>Insert</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，已修改</source>
+        <translation>%1 bytes, modified</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，未修改</source>
+        <translation>%1 bytes, unmodified</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>Find</translation>
+    </message>
+    <message>
+        <source>find 查找字节序列并选中匹配，到末尾后回绕；组件获得焦点时 Ctrl+F 打开查找栏，F3 查找下一个，Shift+F3 查找上一个</source>
+        <translation>find searches for a byte sequence and selects the match, wrapping around at the end; with the component focused, Ctrl+F opens the find bar, F3 finds the next match and Shift+F3 the previous one</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>Open find bar</translation>
+    </message>
+    <message>
+        <source>尚未查找</source>
+        <translation>No search yet</translation>
+    </message>
+    <message>
+        <source>未找到</source>
+        <translation>Not found</translation>
+    </message>
+    <message>
+        <source>找到，偏移 0x%1</source>
+        <translation>Found at offset 0x%1</translation>
+    </message>
 </context>
 <context>
     <name>HomePage</name>
@@ -6772,8 +6828,8 @@ Chen Yi-chun 0912-345-678</translation>
         <translation>Basic Usage</translation>
     </message>
     <message>
-        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数</source>
-        <translation>setJson loads the content; click the arrow or double-click a row to expand or collapse it, the arrow keys move the current item, and collapsed nodes show their child count</translation>
+        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数；右上角按钮复制原文</source>
+        <translation>setJson loads the content; click the arrow or double-click a row to expand or collapse it, the arrow keys move the current item, and collapsed nodes show their child count; the button at the top right copies the original text</translation>
     </message>
     <message>
         <source>展开全部</source>
@@ -6818,6 +6874,30 @@ Chen Yi-chun 0912-345-678</translation>
     <message>
         <source>解析成功</source>
         <translation>Parsed successfully</translation>
+    </message>
+    <message>
+        <source>编辑</source>
+        <translation>Editing</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可编辑：双击值或键名编辑，右键添加和删除，Ctrl+Z 撤销</source>
+        <translation>Editing is enabled after setReadOnly(false): double-click a value or key to edit it, right-click to add and delete, Ctrl+Z to undo</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
+        <source>尚未编辑</source>
+        <translation>No edits yet</translation>
+    </message>
+    <message>
+        <source>最近编辑：%1</source>
+        <translation>Last edit: %1</translation>
     </message>
 </context>
 <context>
@@ -13458,6 +13538,62 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
     <message>
         <source>最近事件：%1</source>
         <translation>Recent events: %1</translation>
+    </message>
+    <message>
+        <source>跨窗口引导</source>
+        <translation>Cross-window tour</translation>
+    </message>
+    <message>
+        <source>步骤目标可以在其他窗口里，在 stepAboutToShow 中打开窗口；引导期间相关窗口都盖上遮罩，卡片跟随当前步骤所在的窗口</source>
+        <translation>Step targets can live in other windows; open the window in stepAboutToShow. During the tour every window involved is covered by a mask, and the card follows the window of the current step</translation>
+    </message>
+    <message>
+        <source>编辑资料</source>
+        <translation>Edit profile</translation>
+    </message>
+    <message>
+        <source>分享</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>这个对话框是独立窗口，由页面在 stepAboutToShow 中打开。</source>
+        <translation>This dialog is a separate window, opened by the page in stepAboutToShow.</translation>
+    </message>
+    <message>
+        <source>输入昵称</source>
+        <translation>Enter a nickname</translation>
+    </message>
+    <message>
+        <source>确认</source>
+        <translation>Confirm</translation>
+    </message>
+    <message>
+        <source>点击这里打开编辑资料对话框，下一步引导会跟随到对话框里。</source>
+        <translation>Click here to open the edit profile dialog; the next step follows into the dialog.</translation>
+    </message>
+    <message>
+        <source>填写昵称</source>
+        <translation>Enter your nickname</translation>
+    </message>
+    <message>
+        <source>对话框是独立的窗口，卡片与镂空随步骤切换到这个窗口上。</source>
+        <translation>The dialog is a separate window; the card and the spotlight move to it along with the step.</translation>
+    </message>
+    <message>
+        <source>确认修改</source>
+        <translation>Confirm the change</translation>
+    </message>
+    <message>
+        <source>填写完成后点击确认，对话框随之关闭。</source>
+        <translation>Click Confirm when you are done and the dialog closes.</translation>
+    </message>
+    <message>
+        <source>分享资料</source>
+        <translation>Share the profile</translation>
+    </message>
+    <message>
+        <source>回到页面，把资料分享给其他人。</source>
+        <translation>Back on the page, share the profile with others.</translation>
     </message>
 </context>
 <context>

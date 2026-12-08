@@ -1,5 +1,6 @@
 #include "ShadJsonView.h"
 
+#include <QAction>
 #include <QByteArray>
 #include <QClipboard>
 #include <QContextMenuEvent>
@@ -14,18 +15,23 @@
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QMouseEvent>
+#include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPoint>
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QSizePolicy>
+#include <QString>
+#include <QTimer>
 #include <QWidget>
 #include <QtCore/qnamespace.h>
 #include <QtGlobal>
 
+#include "ShadButton.h"
 #include "ShadDef.h"
 #include "ShadDropdownMenu.h"
+#include "ShadJsonEditor.h"
 #include "ShadJsonViewPrivate.h"
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
@@ -36,6 +42,26 @@ ShadJsonView::ShadJsonView(QWidget* parent)
 {
     Q_D(ShadJsonView);
     d->q_ptr = this;
+    d->_copyButton = new ShadButton(QString(), ShadButtonType::Ghost, this);
+    d->_copyButton->setButtonSize(ShadButtonType::IconExtraSmall);
+    d->_copyButton->setFocusPolicy(Qt::TabFocus);
+    d->_copyButton->hide();
+    d->setCopyFeedback(false);
+    d->_copyResetTimer = new QTimer(this);
+    d->_copyResetTimer->setSingleShot(true);
+    d->_copyResetTimer->setInterval(ShadJsonViewPrivate::kCopiedResetMs);
+    connect(d->_copyButton, &ShadButton::clicked, this, [this]()
+    {
+        Q_D(ShadJsonView);
+        copyJson();
+        d->setCopyFeedback(true);
+        d->_copyResetTimer->start();
+    });
+    connect(d->_copyResetTimer, &QTimer::timeout, this, [this]()
+    {
+        Q_D(ShadJsonView);
+        d->setCopyFeedback(false);
+    });
     setFrameStyle(QFrame::Box | QFrame::Plain);
     setLineWidth(ShadJsonViewPrivate::kFrameInset);
     setViewportMargins(ShadJsonViewPrivate::kPaddingX, ShadJsonViewPrivate::kPaddingY, ShadJsonViewPrivate::kPaddingX, ShadJsonViewPrivate::kPaddingY);
@@ -54,6 +80,8 @@ ShadJsonView::ShadJsonView(QWidget* parent)
     d->updateScrollBars();
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]()
     {
+        Q_D(ShadJsonView);
+        d->applyEditorStyle();
         update();
         viewport()->update();
     });
@@ -61,6 +89,18 @@ ShadJsonView::ShadJsonView(QWidget* parent)
 
 ShadJsonView::~ShadJsonView()
 {
+    Q_D(ShadJsonView);
+    if (d->_editor != nullptr)
+    {
+        QObject::disconnect(d->_editor, nullptr, this, nullptr);
+    }
+    if (d->_addAction != nullptr)
+    {
+        QObject::disconnect(d->_addAction, nullptr, this, nullptr);
+        QObject::disconnect(d->_addObjectAction, nullptr, this, nullptr);
+        QObject::disconnect(d->_addArrayAction, nullptr, this, nullptr);
+        QObject::disconnect(d->_deleteAction, nullptr, this, nullptr);
+    }
 }
 
 bool ShadJsonView::setJson(const QString& json)
@@ -79,6 +119,8 @@ bool ShadJsonView::setJson(const QString& json)
         return false;
     }
     d->load(document.isArray() ? QJsonValue(document.array()) : QJsonValue(document.object()));
+    d->_sourceText = json;
+    d->_sourceValue = d->_nodes.first().value;
     return true;
 }
 
@@ -175,6 +217,56 @@ QJsonValue ShadJsonView::currentValue() const
     return d->_currentNode >= 0 ? d->_nodes.at(d->_currentNode).value : QJsonValue(QJsonValue::Undefined);
 }
 
+void ShadJsonView::setReadOnly(bool readOnly)
+{
+    Q_D(ShadJsonView);
+    if (d->_isReadOnly == readOnly)
+    {
+        return;
+    }
+    d->_isReadOnly = readOnly;
+    if (readOnly)
+    {
+        d->closeEditor();
+    }
+    d->resetContextMenu();
+}
+
+bool ShadJsonView::isReadOnly() const
+{
+    Q_D(const ShadJsonView);
+    return d->_isReadOnly;
+}
+
+bool ShadJsonView::canUndo() const
+{
+    Q_D(const ShadJsonView);
+    return !d->_isReadOnly && !d->_undoStack.isEmpty();
+}
+
+bool ShadJsonView::canRedo() const
+{
+    Q_D(const ShadJsonView);
+    return !d->_isReadOnly && !d->_redoStack.isEmpty();
+}
+
+void ShadJsonView::setCopyButtonVisible(bool visible)
+{
+    Q_D(ShadJsonView);
+    if (d->_isCopyButtonVisible == visible)
+    {
+        return;
+    }
+    d->_isCopyButtonVisible = visible;
+    d->updateCopyButton();
+}
+
+bool ShadJsonView::isCopyButtonVisible() const
+{
+    Q_D(const ShadJsonView);
+    return d->_isCopyButtonVisible;
+}
+
 QSize ShadJsonView::sizeHint() const
 {
     return QSize(ShadJsonViewPrivate::kDefaultWidth, ShadJsonViewPrivate::kDefaultHeight + 2 * ShadStyleHelper::kFocusRingWidth);
@@ -230,6 +322,29 @@ void ShadJsonView::copyPath()
     }
 }
 
+void ShadJsonView::copyJson()
+{
+    Q_D(ShadJsonView);
+    if (d->_nodes.isEmpty())
+    {
+        return;
+    }
+    const bool isSource = !d->_sourceText.isEmpty() && d->_nodes.first().value == d->_sourceValue;
+    QGuiApplication::clipboard()->setText(isSource ? d->_sourceText : getJson());
+}
+
+void ShadJsonView::undo()
+{
+    Q_D(ShadJsonView);
+    d->restoreHistory(true);
+}
+
+void ShadJsonView::redo()
+{
+    Q_D(ShadJsonView);
+    d->restoreHistory(false);
+}
+
 bool ShadJsonView::event(QEvent* event)
 {
     Q_D(ShadJsonView);
@@ -240,18 +355,15 @@ bool ShadJsonView::event(QEvent* event)
             return true;
         case QEvent::FontChange:
             d->updateMetrics();
+            if (d->_editor != nullptr)
+            {
+                d->_editor->setFont(font());
+            }
             d->refresh();
             break;
         case QEvent::LanguageChange:
-            if (d->_contextMenu != nullptr)
-            {
-                d->_contextMenu->deleteLater();
-                d->_contextMenu = nullptr;
-                d->_copyValueAction = nullptr;
-                d->_copyPathAction = nullptr;
-                d->_expandAllAction = nullptr;
-                d->_collapseAllAction = nullptr;
-            }
+            d->resetContextMenu();
+            d->setCopyFeedback(d->_copyResetTimer->isActive());
             d->refresh();
             break;
         case QEvent::EnabledChange:
@@ -287,6 +399,8 @@ void ShadJsonView::resizeEvent(QResizeEvent* event)
     Q_D(ShadJsonView);
     QAbstractScrollArea::resizeEvent(event);
     d->updateScrollBars();
+    d->updateEditorGeometry();
+    d->updateCopyButton();
 }
 
 void ShadJsonView::scrollContentsBy(int dx, int dy)
@@ -296,6 +410,7 @@ void ShadJsonView::scrollContentsBy(int dx, int dy)
     Q_UNUSED(dy)
     d->updateHoveredRow();
     viewport()->update();
+    d->updateEditorGeometry();
 }
 
 void ShadJsonView::mousePressEvent(QMouseEvent* event)
@@ -340,11 +455,19 @@ void ShadJsonView::mouseDoubleClickEvent(QMouseEvent* event)
         QAbstractScrollArea::mouseDoubleClickEvent(event);
         return;
     }
-    const int row = d->rowAt(event->position().toPoint());
-    if (row >= 0)
+    const QPoint pos = event->position().toPoint();
+    const int row = d->rowAt(pos);
+    if (row < 0)
     {
-        d->toggle(d->_rows.at(row).node);
+        return;
     }
+    const ShadJsonViewPrivate::EditField field = d->_isReadOnly ? ShadJsonViewPrivate::EditField::None : d->editFieldAt(row, pos);
+    if (field != ShadJsonViewPrivate::EditField::None)
+    {
+        d->beginEdit(d->_rows.at(row).node, field);
+        return;
+    }
+    d->toggle(d->_rows.at(row).node);
 }
 
 void ShadJsonView::keyPressEvent(QKeyEvent* event)
@@ -354,6 +477,35 @@ void ShadJsonView::keyPressEvent(QKeyEvent* event)
     {
         copyValue();
         return;
+    }
+    if (!d->_isReadOnly)
+    {
+        if (event->matches(QKeySequence::Undo))
+        {
+            undo();
+            return;
+        }
+        if (event->matches(QKeySequence::Redo))
+        {
+            redo();
+            return;
+        }
+        if (event->matches(QKeySequence::Delete) || event->key() == Qt::Key_Backspace)
+        {
+            d->removeNode(d->_currentNode);
+            return;
+        }
+        const bool isScalar = d->_currentNode >= 0 && !d->isContainerNode(d->_currentNode);
+        if (event->key() == Qt::Key_F2 && d->_currentNode >= 0)
+        {
+            d->beginEdit(d->_currentNode, isScalar ? ShadJsonViewPrivate::EditField::Value : ShadJsonViewPrivate::EditField::Key);
+            return;
+        }
+        if (isScalar && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter))
+        {
+            d->beginEdit(d->_currentNode, ShadJsonViewPrivate::EditField::Value);
+            return;
+        }
     }
     const int rowCount = int(d->_rows.size());
     const int pageRows = qMax(1, viewport()->height() / d->_rowHeight);

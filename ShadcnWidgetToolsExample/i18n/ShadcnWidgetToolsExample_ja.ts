@@ -5480,6 +5480,62 @@ echo &quot;ビルド完了&quot;
         <source>%1，共 %2 字节</source>
         <translation>%1、全 %2 バイト</translation>
     </message>
+    <message>
+        <source>编辑</source>
+        <translation>編集</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可以编辑：十六进制栏和 ASCII 栏都可以直接输入，Insert 切换插入模式，Ctrl+Z 撤销</source>
+        <translation>setReadOnly(false) で編集できます。16 進数の列と ASCII の列のどちらにも直接入力でき、Insert で挿入モードを切り替え、Ctrl+Z で元に戻します</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>やり直す</translation>
+    </message>
+    <message>
+        <source>覆盖</source>
+        <translation>上書き</translation>
+    </message>
+    <message>
+        <source>插入</source>
+        <translation>挿入</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，已修改</source>
+        <translation>全 %1 バイト、変更あり</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，未修改</source>
+        <translation>全 %1 バイト、変更なし</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>検索</translation>
+    </message>
+    <message>
+        <source>find 查找字节序列并选中匹配，到末尾后回绕；组件获得焦点时 Ctrl+F 打开查找栏，F3 查找下一个，Shift+F3 查找上一个</source>
+        <translation>find はバイト列を検索して一致箇所を選択し、末尾まで進むと先頭に戻ります。コンポーネントにフォーカスがあるとき、Ctrl+F で検索バーを開き、F3 で次を、Shift+F3 で前を検索します</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>検索バーを開く</translation>
+    </message>
+    <message>
+        <source>尚未查找</source>
+        <translation>まだ検索していません</translation>
+    </message>
+    <message>
+        <source>未找到</source>
+        <translation>見つかりません</translation>
+    </message>
+    <message>
+        <source>找到，偏移 0x%1</source>
+        <translation>見つかりました、オフセット 0x%1</translation>
+    </message>
 </context>
 <context>
     <name>HomePage</name>
@@ -6772,8 +6828,8 @@ echo &quot;ビルド完了&quot;
         <translation>基本的な使い方</translation>
     </message>
     <message>
-        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数</source>
-        <translation>setJson で内容を読み込みます。矢印をクリックするか行をダブルクリックすると展開と折りたたみを切り替え、方向キーで現在の項目を移動します。折りたたむと子項目の数を表示します</translation>
+        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数；右上角按钮复制原文</source>
+        <translation>setJson で内容を読み込みます。矢印をクリックするか行をダブルクリックすると展開と折りたたみを切り替え、方向キーで現在の項目を移動します。折りたたむと子項目の数を表示します。右上のボタンで元のテキストをコピーします</translation>
     </message>
     <message>
         <source>展开全部</source>
@@ -6818,6 +6874,30 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>解析成功</source>
         <translation>解析に成功しました</translation>
+    </message>
+    <message>
+        <source>编辑</source>
+        <translation>編集</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可编辑：双击值或键名编辑，右键添加和删除，Ctrl+Z 撤销</source>
+        <translation>setReadOnly(false) で編集できます。値またはキー名をダブルクリックして編集、右クリックで追加と削除、Ctrl+Z で元に戻します</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>やり直す</translation>
+    </message>
+    <message>
+        <source>尚未编辑</source>
+        <translation>まだ編集されていません</translation>
+    </message>
+    <message>
+        <source>最近编辑：%1</source>
+        <translation>最近の編集：%1</translation>
     </message>
 </context>
 <context>
@@ -13458,6 +13538,62 @@ def fibonacci(count):
     <message>
         <source>最近事件：%1</source>
         <translation>最近のイベント：%1</translation>
+    </message>
+    <message>
+        <source>跨窗口引导</source>
+        <translation>ウィンドウをまたぐガイド</translation>
+    </message>
+    <message>
+        <source>步骤目标可以在其他窗口里，在 stepAboutToShow 中打开窗口；引导期间相关窗口都盖上遮罩，卡片跟随当前步骤所在的窗口</source>
+        <translation>ステップの対象は別のウィンドウにあってもかまいません。ウィンドウは stepAboutToShow で開きます。ガイド中は関係するすべてのウィンドウにマスクがかかり、カードは現在のステップがあるウィンドウに表示されます</translation>
+    </message>
+    <message>
+        <source>编辑资料</source>
+        <translation>プロフィールを編集</translation>
+    </message>
+    <message>
+        <source>分享</source>
+        <translation>共有</translation>
+    </message>
+    <message>
+        <source>这个对话框是独立窗口，由页面在 stepAboutToShow 中打开。</source>
+        <translation>このダイアログは独立したウィンドウで、ページが stepAboutToShow の中で開きます。</translation>
+    </message>
+    <message>
+        <source>输入昵称</source>
+        <translation>ニックネームを入力</translation>
+    </message>
+    <message>
+        <source>确认</source>
+        <translation>確認</translation>
+    </message>
+    <message>
+        <source>点击这里打开编辑资料对话框，下一步引导会跟随到对话框里。</source>
+        <translation>ここをクリックするとプロフィール編集ダイアログが開きます。次のステップではガイドがダイアログの中に移ります。</translation>
+    </message>
+    <message>
+        <source>填写昵称</source>
+        <translation>ニックネームを入力する</translation>
+    </message>
+    <message>
+        <source>对话框是独立的窗口，卡片与镂空随步骤切换到这个窗口上。</source>
+        <translation>ダイアログは独立したウィンドウです。カードとスポットライトはステップに合わせてこのウィンドウに移ります。</translation>
+    </message>
+    <message>
+        <source>确认修改</source>
+        <translation>変更を確認する</translation>
+    </message>
+    <message>
+        <source>填写完成后点击确认，对话框随之关闭。</source>
+        <translation>入力が終わったら確認をクリックすると、ダイアログが閉じます。</translation>
+    </message>
+    <message>
+        <source>分享资料</source>
+        <translation>プロフィールを共有する</translation>
+    </message>
+    <message>
+        <source>回到页面，把资料分享给其他人。</source>
+        <translation>ページに戻り、プロフィールをほかの人と共有します。</translation>
     </message>
 </context>
 <context>

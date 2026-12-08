@@ -21,13 +21,16 @@ class SHADCN_EXPORT ShadTour : public QObject
     Q_PROPERTY(int spotlightPadding READ getSpotlightPadding WRITE setSpotlightPadding)
 
     public:
-        // 遮罩盖住 host->window()，host 同时是父对象
+        // 遮罩盖住 host->window() 以及步骤目标所在的其他可见窗口，卡片与镂空显示在当前步骤所在的窗口；host 同时是父对象
         explicit ShadTour(QWidget* host);
         ~ShadTour() override;
 
-        // target 为 nullptr 时卡片在窗口居中且不镂空
+        // target 可以位于其他顶层窗口；target 为 nullptr 或其窗口不可见时卡片在当前窗口居中且不镂空
+        // 目标所在的窗口可以在 stepAboutToShow 的槽里用 show 或 open 打开，不要用 exec
         int addStep(QWidget* target, const QString& title, const QString& description, ShadPlacementType::Side side = ShadPlacementType::Bottom, ShadPlacementType::Align align = ShadPlacementType::Center);
         void setStepText(int index, const QString& title, const QString& description);
+        // 修改的是正在显示的步骤时立即按新目标重新定位
+        void setStepTarget(int index, QWidget* target);
         void clearSteps();
         int stepCount() const;
         bool isActive() const;
@@ -53,6 +56,8 @@ class SHADCN_EXPORT ShadTour : public QObject
         void close();
 
     Q_SIGNALS:
+        // 切换到某一步、定位其目标之前发出，包括 start 的第一步；槽里可以打开或关闭窗口、调用 setStepTarget
+        void stepAboutToShow(int index);
         void currentStepChanged(int index);
         void finished();
         void closed();

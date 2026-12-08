@@ -386,7 +386,58 @@
     </message>
 </context>
 <context>
+    <name>ShadHexFindBar</name>
+    <message>
+        <source>十六进制</source>
+        <translation>Hex</translation>
+    </message>
+    <message>
+        <source>文本</source>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <source>查找文本</source>
+        <translation>Find text</translation>
+    </message>
+    <message>
+        <source>十六进制，例如 4D 5A</source>
+        <translation>Hex, e.g. 4D 5A</translation>
+    </message>
+    <message>
+        <source>上一个</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <source>下一个</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>Close</translation>
+    </message>
+</context>
+<context>
     <name>ShadHexView</name>
+    <message>
+        <source>撤销</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
+        <source>剪切</source>
+        <translation>Cut</translation>
+    </message>
+    <message>
+        <source>粘贴</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>Find</translation>
+    </message>
     <message>
         <source>复制十六进制</source>
         <translation>Copy as Hex</translation>
@@ -511,6 +562,14 @@
         <translation>%1 items</translation>
     </message>
     <message>
+        <source>复制</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>已复制</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
         <source>复制值</source>
         <translation>Copy Value</translation>
     </message>
@@ -525,6 +584,34 @@
     <message>
         <source>折叠全部</source>
         <translation>Collapse All</translation>
+    </message>
+    <message>
+        <source>添加成员</source>
+        <translation>Add Member</translation>
+    </message>
+    <message>
+        <source>添加元素</source>
+        <translation>Add Element</translation>
+    </message>
+    <message>
+        <source>添加对象</source>
+        <translation>Add Object</translation>
+    </message>
+    <message>
+        <source>添加数组</source>
+        <translation>Add Array</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>Redo</translation>
     </message>
 </context>
 <context>

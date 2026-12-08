@@ -5480,6 +5480,62 @@ echo &quot;建置完成&quot;
         <source>%1，共 %2 字节</source>
         <translation>%1，共 %2 位元組</translation>
     </message>
+    <message>
+        <source>编辑</source>
+        <translation>編輯</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可以编辑：十六进制栏和 ASCII 栏都可以直接输入，Insert 切换插入模式，Ctrl+Z 撤销</source>
+        <translation>setReadOnly(false) 後可以編輯：十六進位欄和 ASCII 欄都可以直接輸入，Insert 切換插入模式，Ctrl+Z 復原</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <source>覆盖</source>
+        <translation>覆寫</translation>
+    </message>
+    <message>
+        <source>插入</source>
+        <translation>插入</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，已修改</source>
+        <translation>共 %1 位元組，已修改</translation>
+    </message>
+    <message>
+        <source>共 %1 字节，未修改</source>
+        <translation>共 %1 位元組，未修改</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>尋找</translation>
+    </message>
+    <message>
+        <source>find 查找字节序列并选中匹配，到末尾后回绕；组件获得焦点时 Ctrl+F 打开查找栏，F3 查找下一个，Shift+F3 查找上一个</source>
+        <translation>find 尋找位元組序列並選取相符項，到結尾後回繞；元件取得焦點時 Ctrl+F 開啟尋找列，F3 尋找下一個，Shift+F3 尋找上一個</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>開啟尋找列</translation>
+    </message>
+    <message>
+        <source>尚未查找</source>
+        <translation>尚未尋找</translation>
+    </message>
+    <message>
+        <source>未找到</source>
+        <translation>找不到</translation>
+    </message>
+    <message>
+        <source>找到，偏移 0x%1</source>
+        <translation>找到，位移 0x%1</translation>
+    </message>
 </context>
 <context>
     <name>HomePage</name>
@@ -6772,8 +6828,8 @@ echo &quot;建置完成&quot;
         <translation>基本用法</translation>
     </message>
     <message>
-        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数</source>
-        <translation>setJson 載入內容；點擊箭頭或雙擊列展開摺疊，方向鍵移動目前項目，摺疊時顯示子項目數</translation>
+        <source>setJson 载入内容；点击箭头或双击行展开折叠，方向键移动当前项，折叠时显示子项数；右上角按钮复制原文</source>
+        <translation>setJson 載入內容；點擊箭頭或雙擊列展開摺疊，方向鍵移動目前項目，摺疊時顯示子項目數；右上角按鈕複製原文</translation>
     </message>
     <message>
         <source>展开全部</source>
@@ -6818,6 +6874,30 @@ echo &quot;建置完成&quot;
     <message>
         <source>解析成功</source>
         <translation>解析成功</translation>
+    </message>
+    <message>
+        <source>编辑</source>
+        <translation>編輯</translation>
+    </message>
+    <message>
+        <source>setReadOnly(false) 后可编辑：双击值或键名编辑，右键添加和删除，Ctrl+Z 撤销</source>
+        <translation>setReadOnly(false) 後可編輯：雙擊值或鍵名編輯，右鍵新增和刪除，Ctrl+Z 復原</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <source>尚未编辑</source>
+        <translation>尚未編輯</translation>
+    </message>
+    <message>
+        <source>最近编辑：%1</source>
+        <translation>最近編輯：%1</translation>
     </message>
 </context>
 <context>
@@ -13458,6 +13538,62 @@ def fibonacci(count):
     <message>
         <source>最近事件：%1</source>
         <translation>最近事件：%1</translation>
+    </message>
+    <message>
+        <source>跨窗口引导</source>
+        <translation>跨視窗導覽</translation>
+    </message>
+    <message>
+        <source>步骤目标可以在其他窗口里，在 stepAboutToShow 中打开窗口；引导期间相关窗口都盖上遮罩，卡片跟随当前步骤所在的窗口</source>
+        <translation>步驟目標可以在其他視窗裡，在 stepAboutToShow 中開啟視窗；導覽期間相關視窗都蓋上遮罩，卡片跟隨目前步驟所在的視窗</translation>
+    </message>
+    <message>
+        <source>编辑资料</source>
+        <translation>編輯資料</translation>
+    </message>
+    <message>
+        <source>分享</source>
+        <translation>分享</translation>
+    </message>
+    <message>
+        <source>这个对话框是独立窗口，由页面在 stepAboutToShow 中打开。</source>
+        <translation>這個對話框是獨立視窗，由頁面在 stepAboutToShow 中開啟。</translation>
+    </message>
+    <message>
+        <source>输入昵称</source>
+        <translation>輸入暱稱</translation>
+    </message>
+    <message>
+        <source>确认</source>
+        <translation>確認</translation>
+    </message>
+    <message>
+        <source>点击这里打开编辑资料对话框，下一步引导会跟随到对话框里。</source>
+        <translation>點擊這裡開啟編輯資料對話框，下一步導覽會跟隨到對話框裡。</translation>
+    </message>
+    <message>
+        <source>填写昵称</source>
+        <translation>填寫暱稱</translation>
+    </message>
+    <message>
+        <source>对话框是独立的窗口，卡片与镂空随步骤切换到这个窗口上。</source>
+        <translation>對話框是獨立的視窗，卡片與鏤空隨步驟切換到這個視窗上。</translation>
+    </message>
+    <message>
+        <source>确认修改</source>
+        <translation>確認修改</translation>
+    </message>
+    <message>
+        <source>填写完成后点击确认，对话框随之关闭。</source>
+        <translation>填寫完成後點擊確認，對話框隨之關閉。</translation>
+    </message>
+    <message>
+        <source>分享资料</source>
+        <translation>分享資料</translation>
+    </message>
+    <message>
+        <source>回到页面，把资料分享给其他人。</source>
+        <translation>回到頁面，把資料分享給其他人。</translation>
     </message>
 </context>
 <context>

@@ -386,7 +386,58 @@
     </message>
 </context>
 <context>
+    <name>ShadHexFindBar</name>
+    <message>
+        <source>十六进制</source>
+        <translation>16진수</translation>
+    </message>
+    <message>
+        <source>文本</source>
+        <translation>텍스트</translation>
+    </message>
+    <message>
+        <source>查找文本</source>
+        <translation>텍스트 찾기</translation>
+    </message>
+    <message>
+        <source>十六进制，例如 4D 5A</source>
+        <translation>16진수, 예: 4D 5A</translation>
+    </message>
+    <message>
+        <source>上一个</source>
+        <translation>이전</translation>
+    </message>
+    <message>
+        <source>下一个</source>
+        <translation>다음</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>닫기</translation>
+    </message>
+</context>
+<context>
     <name>ShadHexView</name>
+    <message>
+        <source>撤销</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>다시 실행</translation>
+    </message>
+    <message>
+        <source>剪切</source>
+        <translation>잘라내기</translation>
+    </message>
+    <message>
+        <source>粘贴</source>
+        <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>찾기</translation>
+    </message>
     <message>
         <source>复制十六进制</source>
         <translation>16진수로 복사</translation>
@@ -511,6 +562,14 @@
         <translation>%1개</translation>
     </message>
     <message>
+        <source>复制</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <source>已复制</source>
+        <translation>복사됨</translation>
+    </message>
+    <message>
         <source>复制值</source>
         <translation>값 복사</translation>
     </message>
@@ -525,6 +584,34 @@
     <message>
         <source>折叠全部</source>
         <translation>모두 접기</translation>
+    </message>
+    <message>
+        <source>添加成员</source>
+        <translation>멤버 추가</translation>
+    </message>
+    <message>
+        <source>添加元素</source>
+        <translation>요소 추가</translation>
+    </message>
+    <message>
+        <source>添加对象</source>
+        <translation>객체 추가</translation>
+    </message>
+    <message>
+        <source>添加数组</source>
+        <translation>배열 추가</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>다시 실행</translation>
     </message>
 </context>
 <context>

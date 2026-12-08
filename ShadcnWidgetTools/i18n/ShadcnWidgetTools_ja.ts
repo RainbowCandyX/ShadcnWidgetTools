@@ -386,7 +386,58 @@
     </message>
 </context>
 <context>
+    <name>ShadHexFindBar</name>
+    <message>
+        <source>十六进制</source>
+        <translation>16 進数</translation>
+    </message>
+    <message>
+        <source>文本</source>
+        <translation>テキスト</translation>
+    </message>
+    <message>
+        <source>查找文本</source>
+        <translation>テキストを検索</translation>
+    </message>
+    <message>
+        <source>十六进制，例如 4D 5A</source>
+        <translation>16 進数、例：4D 5A</translation>
+    </message>
+    <message>
+        <source>上一个</source>
+        <translation>前へ</translation>
+    </message>
+    <message>
+        <source>下一个</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>閉じる</translation>
+    </message>
+</context>
+<context>
     <name>ShadHexView</name>
+    <message>
+        <source>撤销</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>やり直す</translation>
+    </message>
+    <message>
+        <source>剪切</source>
+        <translation>切り取り</translation>
+    </message>
+    <message>
+        <source>粘贴</source>
+        <translation>貼り付け</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>検索</translation>
+    </message>
     <message>
         <source>复制十六进制</source>
         <translation>16 進数でコピー</translation>
@@ -511,6 +562,14 @@
         <translation>%1 件</translation>
     </message>
     <message>
+        <source>复制</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <source>已复制</source>
+        <translation>コピーしました</translation>
+    </message>
+    <message>
         <source>复制值</source>
         <translation>値をコピー</translation>
     </message>
@@ -525,6 +584,34 @@
     <message>
         <source>折叠全部</source>
         <translation>すべて折りたたむ</translation>
+    </message>
+    <message>
+        <source>添加成员</source>
+        <translation>メンバーを追加</translation>
+    </message>
+    <message>
+        <source>添加元素</source>
+        <translation>要素を追加</translation>
+    </message>
+    <message>
+        <source>添加对象</source>
+        <translation>オブジェクトを追加</translation>
+    </message>
+    <message>
+        <source>添加数组</source>
+        <translation>配列を追加</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>やり直す</translation>
     </message>
 </context>
 <context>

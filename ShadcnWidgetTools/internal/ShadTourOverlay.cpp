@@ -105,6 +105,31 @@ void ShadTourOverlay::bringToFront()
     }
 }
 
+void ShadTourOverlay::setCurrent(bool current)
+{
+    if (_isCurrent == current)
+    {
+        return;
+    }
+    _isCurrent = current;
+    if (current)
+    {
+        _card->show();
+        return;
+    }
+    ShadStyleHelper::clearFocusWithin(this);
+    _card->hide();
+    _animation->stop();
+    unwatchTarget();
+    _target = nullptr;
+    _hasTarget = false;
+    _anchorRect = QRect();
+    _fromRect = QRectF();
+    _toRect = QRectF();
+    _progress = 1.0;
+    update();
+}
+
 bool ShadTourOverlay::eventFilter(QObject* watched, QEvent* event)
 {
     const QEvent::Type type = event->type();
@@ -113,6 +138,10 @@ bool ShadTourOverlay::eventFilter(QObject* watched, QEvent* event)
         if (type == QEvent::Resize)
         {
             setGeometry(_window->rect());
+        }
+        else if (type == QEvent::Hide && !event->spontaneous())
+        {
+            Q_EMIT windowHidden();
         }
         else if (type == QEvent::Move)
         {
@@ -176,7 +205,7 @@ void ShadTourOverlay::mousePressEvent(QMouseEvent* event)
 {
     event->accept();
     const QRect cardRect = _card->cardRect().translated(_card->pos());
-    if (!cardRect.contains(event->position().toPoint()))
+    if (!_isCurrent || !cardRect.contains(event->position().toPoint()))
     {
         Q_EMIT maskPressed();
     }

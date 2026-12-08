@@ -832,27 +832,42 @@ GraphEdge       由 GraphView:addEdge 创建                        sourceId、t
 
 ### JsonView
 
-`shad.JsonView.new([parent])`，树形显示 JSON。`placeholderText`、`indentWidth`、`initialExpandDepth`、`currentPath`（只读）是属性；`expandAll()`、`collapseAll()`、`expandToDepth(depth)`、`clear()`、`copyValue()`、`copyPath()` 是槽。
+`shad.JsonView.new([parent])`，树形显示 JSON。`placeholderText`、`indentWidth`、`initialExpandDepth`、`currentPath`（只读）、`readOnly`、`copyButtonVisible` 是属性；`expandAll()`、`collapseAll()`、`expandToDepth(depth)`、`clear()`、`copyValue()`、`copyPath()`、`copyJson()`、`undo()`、`redo()` 是槽。
 
-信号：`parseFailed(message, offset)`、`currentPathChanged(path)`。
+`copyButtonVisible` 默认为 `false`，设为 `true` 后右上角显示复制按钮，点击执行 `copyJson()`。`copyJson()` 复制全文：内容由 `setJson` 载入且与载入时一致时复制传入的原文，否则复制 `getJson()` 的结果。
+
+`readOnly` 默认为 `true`。设为 `false` 后可以双击值或键名编辑，右键添加成员、添加元素、添加对象、添加数组和删除，`Ctrl+Z` / `Ctrl+Shift+Z` 撤销重做；输入的值按 JSON 字面量解析，解析失败时按字符串保存。
+
+信号：`parseFailed(message, offset)`、`currentPathChanged(path)`、`valueEdited(path)`。`valueEdited` 在用户编辑、撤销、重做之后发出，`path` 是被改节点的路径，新增时是新节点的路径，删除时是父节点的路径，撤销重做时是 `$`。
 
 ```
-setJson(text) -> boolean     顶层必须是对象或数组；解析失败时保留原内容并返回 false
-getJson() -> string
+setJson(text) -> boolean     顶层必须是对象或数组；解析失败时保留原内容并返回 false；会清空撤销记录
+getJson() -> string          返回编辑后的内容
 isEmpty() -> boolean
+canUndo() -> boolean         readOnly 为 true 时总是 false
+canRedo() -> boolean
 ```
 
 ### HexView
 
-`shad.HexView.new([parent])`，以偏移、十六进制和 ASCII 三栏显示二进制数据。`bytesPerRow`、`asciiVisible`、`placeholderText`、`cursorOffset` 是属性；`goTo(offset)`、`selectAll()`、`clearSelection()`、`copyHex()`、`copyText()`、`clear()` 是槽。
+`shad.HexView.new([parent])`，以偏移、十六进制和 ASCII 三栏显示二进制数据。`bytesPerRow`、`asciiVisible`、`placeholderText`、`cursorOffset`、`readOnly`、`overwriteMode`、`modified`（只读）、`findBarVisible` 是属性；`goTo(offset)`、`selectAll()`、`clearSelection()`、`copyHex()`、`copyText()`、`clear()`、`undo()`、`redo()`、`cut()`、`paste()` 是槽。
 
 `bytesPerRow` 范围 1 到 64，用户拖动十六进制栏右侧的分隔线也会改变它。
 
-信号：`bytesPerRowChanged(count)`、`cursorOffsetChanged(offset)`、`selectionChanged(start, length)`。
+`readOnly` 默认为 `true`。设为 `false` 后可以在十六进制栏和 ASCII 栏直接输入：`overwriteMode` 为 `true` 时改写光标处的字节，为 `false` 时插入字节，`Insert` 键切换；`Delete` 和 `Backspace` 删除字节。十六进制栏粘贴按十六进制文本解析，ASCII 栏粘贴按 UTF-8 字节写入。
+
+`Ctrl+F` 打开查找栏，可以按十六进制或文本查找，`F3` / `Shift+F3` 查找下一个和上一个；只读时同样可用。
+
+信号：`bytesPerRowChanged(count)`、`cursorOffsetChanged(offset)`、`selectionChanged(start, length)`、`dataChanged()`、`modifiedChanged(modified)`、`overwriteModeChanged(overwriteMode)`、`findFinished(offset)`。
 
 ```
-setData(bytes)                    bytes 为 Lua 字符串，可包含任意字节
+setData(bytes)                    bytes 为 Lua 字符串，可包含任意字节；会清空撤销记录和 modified
+getData() -> string               返回编辑后的内容
 size() -> number
+canUndo() -> boolean
+canRedo() -> boolean
+writeChanges() -> boolean         清除 modified 并返回 true
+find(bytes, [backward])           从光标处查找并回绕，找到后选中；结果通过 findFinished 得到，未找到时 offset 为 -1
 setSelection(start, length)       length 不大于 0 时清除选区
 selectionStart() -> number        没有选区时为 -1
 selectionLength() -> number
@@ -1230,11 +1245,13 @@ HoverCard       shad.HoverCard.new([parent])
   popup()
 
 Tour            shad.Tour.new(host)                              currentStep、maskVisible、maskClosable、spotlightPadding 是属性，start([index])、next()、previous()、close() 是槽
-  addStep(target, title, description, [side], [align]) -> index      target 为 nil 时卡片在窗口居中
+  addStep(target, title, description, [side], [align]) -> index      target 为 nil 或其所在窗口不可见时卡片在窗口居中；target 可以位于其他窗口
+  setStepTarget(index, target)                                   在 stepAboutToShow 中为延迟创建的窗口绑定目标
   setStepText(index, title, description)
   clearSteps()
   stepCount() -> number
-  isActive() -> boolean                                          信号：currentStepChanged(index)、finished()、closed()
+  isActive() -> boolean                                          信号：stepAboutToShow(index)、currentStepChanged(index)、finished()、closed()
+  stepAboutToShow 在定位目标之前发出，在其中用 show 打开目标所在的窗口；引导期间含有步骤目标的可见窗口都会盖上遮罩
 
 Popconfirm      shad.Popconfirm.new([title, description], [parent])   继承 Popover，结果通过 confirmed 与 cancelled 信号得到
   setShadIcon(icon)            getShadIcon() -> icon

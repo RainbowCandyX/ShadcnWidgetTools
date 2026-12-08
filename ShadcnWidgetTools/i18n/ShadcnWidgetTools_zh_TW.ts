@@ -386,7 +386,58 @@
     </message>
 </context>
 <context>
+    <name>ShadHexFindBar</name>
+    <message>
+        <source>十六进制</source>
+        <translation>十六進位</translation>
+    </message>
+    <message>
+        <source>文本</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <source>查找文本</source>
+        <translation>尋找文字</translation>
+    </message>
+    <message>
+        <source>十六进制，例如 4D 5A</source>
+        <translation>十六進位，例如 4D 5A</translation>
+    </message>
+    <message>
+        <source>上一个</source>
+        <translation>上一個</translation>
+    </message>
+    <message>
+        <source>下一个</source>
+        <translation>下一個</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>關閉</translation>
+    </message>
+</context>
+<context>
     <name>ShadHexView</name>
+    <message>
+        <source>撤销</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <source>剪切</source>
+        <translation>剪下</translation>
+    </message>
+    <message>
+        <source>粘贴</source>
+        <translation>貼上</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>尋找</translation>
+    </message>
     <message>
         <source>复制十六进制</source>
         <translation>複製十六進位</translation>
@@ -511,6 +562,14 @@
         <translation>%1 項</translation>
     </message>
     <message>
+        <source>复制</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <source>已复制</source>
+        <translation>已複製</translation>
+    </message>
+    <message>
         <source>复制值</source>
         <translation>複製值</translation>
     </message>
@@ -525,6 +584,34 @@
     <message>
         <source>折叠全部</source>
         <translation>全部摺疊</translation>
+    </message>
+    <message>
+        <source>添加成员</source>
+        <translation>新增成員</translation>
+    </message>
+    <message>
+        <source>添加元素</source>
+        <translation>新增元素</translation>
+    </message>
+    <message>
+        <source>添加对象</source>
+        <translation>新增物件</translation>
+    </message>
+    <message>
+        <source>添加数组</source>
+        <translation>新增陣列</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>刪除</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>重做</translation>
     </message>
 </context>
 <context>

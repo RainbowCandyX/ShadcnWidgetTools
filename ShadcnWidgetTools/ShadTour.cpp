@@ -1,9 +1,14 @@
 #include "ShadTour.h"
 
 #include <QApplication>
+#include <QList>
+#include <QObject>
+#include <QPointer>
 #include <QWidget>
 #include <QtCore/qnamespace.h>
 #include <QtGlobal>
+
+#include <utility>
 
 #include "ShadTourCard.h"
 #include "ShadTourOverlay.h"
@@ -20,9 +25,17 @@ ShadTour::ShadTour(QWidget* host)
 ShadTour::~ShadTour()
 {
     Q_D(ShadTour);
-    if (!d->_overlay.isNull())
+    const QList<QPointer<ShadTourOverlay>> overlays = d->_overlays;
+    d->_overlays.clear();
+    d->_overlay = nullptr;
+    for (const QPointer<ShadTourOverlay>& overlay : overlays)
     {
-        delete d->_overlay.data();
+        if (!overlay.isNull())
+        {
+            QObject::disconnect(overlay.data(), nullptr, this, nullptr);
+            QObject::disconnect(overlay->card(), nullptr, this, nullptr);
+            delete overlay.data();
+        }
     }
 }
 
@@ -52,6 +65,20 @@ void ShadTour::setStepText(int index, const QString& title, const QString& descr
     if (index == d->_currentStep)
     {
         d->updateCard();
+    }
+}
+
+void ShadTour::setStepTarget(int index, QWidget* target)
+{
+    Q_D(ShadTour);
+    if (index < 0 || index >= d->_steps.size())
+    {
+        return;
+    }
+    d->_steps[index].target = target;
+    if (d->_isActive && index == d->_currentStep && d->_aboutToShowDepth == 0)
+    {
+        d->placeStep(true);
     }
 }
 
@@ -101,9 +128,12 @@ void ShadTour::setMaskVisible(bool visible)
 {
     Q_D(ShadTour);
     d->_isMaskVisible = visible;
-    if (!d->_overlay.isNull())
+    for (const QPointer<ShadTourOverlay>& overlay : std::as_const(d->_overlays))
     {
-        d->_overlay->setMaskVisible(visible);
+        if (!overlay.isNull())
+        {
+            overlay->setMaskVisible(visible);
+        }
     }
 }
 
@@ -134,9 +164,12 @@ void ShadTour::setSpotlightPadding(int padding)
         return;
     }
     d->_spotlightPadding = spotlightPadding;
-    if (!d->_overlay.isNull())
+    for (const QPointer<ShadTourOverlay>& overlay : std::as_const(d->_overlays))
     {
-        d->_overlay->setSpotlightPadding(spotlightPadding);
+        if (!overlay.isNull())
+        {
+            overlay->setSpotlightPadding(spotlightPadding);
+        }
     }
 }
 
@@ -161,10 +194,9 @@ void ShadTour::start(int index)
     }
     d->_previousFocus = QApplication::focusWidget();
     d->_isActive = true;
-    d->createOverlay(window);
-    d->_overlay->show();
-    d->_overlay->bringToFront();
-    d->_overlay->card()->setFocus(Qt::PopupFocusReason);
+    ShadTourOverlay* overlay = d->createOverlay(window, true);
+    d->_overlay = overlay;
+    overlay->card()->setFocus(Qt::PopupFocusReason);
     d->showStep(index, false);
 }
 

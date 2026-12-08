@@ -1,6 +1,7 @@
 #include "ShadJsonViewPrivate.h"
 
 #include <QAction>
+#include <QByteArray>
 #include <QChar>
 #include <QColor>
 #include <QCursor>
@@ -9,13 +10,19 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
+#include <QJsonValue>
 #include <QKeySequence>
+#include <QLineEdit>
+#include <QList>
 #include <QLocale>
 #include <QObject>
 #include <QPainter>
 #include <QPointF>
+#include <QRect>
 #include <QRectF>
 #include <QScrollBar>
+#include <QSet>
 #include <QSize>
 #include <QStringList>
 #include <QWidget>
@@ -24,14 +31,18 @@
 
 #include <limits>
 
+#include "ShadButton.h"
 #include "ShadCodeHighlighter.h"
 #include "ShadDef.h"
 #include "ShadDropdownMenu.h"
 #include "ShadIcon.h"
 #include "ShadIconType.h"
+#include "ShadJsonEditor.h"
 #include "ShadJsonView.h"
 #include "ShadKbd.h"
+#include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTooltip.h"
 
 namespace
 {
@@ -140,6 +151,32 @@ namespace
             }
         }
         return true;
+    }
+
+    QString literalText(const QJsonValue& value)
+    {
+        const QByteArray wrapped = QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact);
+        return QString::fromUtf8(wrapped.mid(1, wrapped.size() - 2));
+    }
+
+    QJsonValue parseLiteral(const QString& text)
+    {
+        QJsonParseError error;
+        const QJsonDocument document = QJsonDocument::fromJson(QByteArray("[") + text.toUtf8() + QByteArray("]"), &error);
+        if (error.error == QJsonParseError::NoError && document.isArray() && document.array().size() == 1)
+        {
+            return document.array().at(0);
+        }
+        return QJsonValue(text);
+    }
+
+    QString stepKey(const QString& key, bool hasKey, int index)
+    {
+        if (hasKey)
+        {
+            return QStringLiteral("/") + QString::number(key.size()) + QStringLiteral(":") + key;
+        }
+        return QStringLiteral("[") + QString::number(index) + QStringLiteral("]");
     }
 } // namespace
 
@@ -278,11 +315,22 @@ void ShadJsonViewPrivate::paintRows(QPainter* painter, const QRect& clipRect)
         x += kCountGap;
         drawSegment(countTemplate.arg(node.childCount), mutedColor);
     }
+    if (_editNode >= 0 && _editor != nullptr && !_editor->isHidden())
+    {
+        const QRectF editorRect(_editor->geometry());
+        fillRoundedRect(painter, editorRect, kRowRadius, shadTheme->getColor(ShadThemeType::Background));
+        strokeRoundedRect(painter, editorRect, kRowRadius, shadTheme->getColor(_isEditError ? ShadThemeType::Destructive : ShadThemeType::Ring));
+    }
 }
 
 void ShadJsonViewPrivate::load(const QJsonValue& value)
 {
     Q_Q(ShadJsonView);
+    closeEditor();
+    _undoStack.clear();
+    _redoStack.clear();
+    _sourceText.clear();
+    _sourceValue = QJsonValue(QJsonValue::Undefined);
     const bool hadCurrent = _currentNode >= 0;
     _nodes.clear();
     _currentNode = -1;
@@ -292,6 +340,7 @@ void ShadJsonViewPrivate::load(const QJsonValue& value)
         applyExpandDepth(_initialExpandDepth);
     }
     refresh();
+    updateCopyButton();
     q->horizontalScrollBar()->setValue(0);
     q->verticalScrollBar()->setValue(0);
     if (hadCurrent)
@@ -421,6 +470,16 @@ void ShadJsonViewPrivate::refresh()
 {
     Q_Q(ShadJsonView);
     const int previous = _currentNode;
+    relayout();
+    if (previous != _currentNode)
+    {
+        Q_EMIT q->currentPathChanged(pathOf(_currentNode));
+    }
+}
+
+void ShadJsonViewPrivate::relayout()
+{
+    Q_Q(ShadJsonView);
     if (_currentNode >= 0)
     {
         for (int ancestor = _nodes.at(_currentNode).parent; ancestor >= 0; ancestor = _nodes.at(ancestor).parent)
@@ -435,10 +494,545 @@ void ShadJsonViewPrivate::refresh()
     updateScrollBars();
     updateHoveredRow();
     q->viewport()->update();
-    if (previous != _currentNode)
+    updateEditorGeometry();
+}
+
+QString ShadJsonViewPrivate::pathKey(int node) const
+{
+    QString key;
+    if (node < 0 || node >= _nodes.size())
     {
-        Q_EMIT q->currentPathChanged(pathOf(_currentNode));
+        return key;
     }
+    for (int index = node; _nodes.at(index).parent >= 0; index = _nodes.at(index).parent)
+    {
+        const Node& current = _nodes.at(index);
+        key.prepend(stepKey(current.key, current.hasKey, current.indexInParent));
+    }
+    return key;
+}
+
+QStringList ShadJsonViewPrivate::pathKeys() const
+{
+    QStringList keys;
+    keys.reserve(_nodes.size());
+    for (const Node& node : _nodes)
+    {
+        if (node.parent < 0)
+        {
+            keys.append(QString());
+        }
+        else
+        {
+            keys.append(keys.at(node.parent) + stepKey(node.key, node.hasKey, node.indexInParent));
+        }
+    }
+    return keys;
+}
+
+ShadJsonViewPrivate::ViewState ShadJsonViewPrivate::captureState(int skipNode) const
+{
+    Q_Q(const ShadJsonView);
+    ViewState state;
+    const QStringList keys = pathKeys();
+    const int skipEnd = skipNode >= 0 ? skipNode + _nodes.at(skipNode).subtreeSize : -1;
+    for (int index = 0; index < int(_nodes.size()); ++index)
+    {
+        if (_nodes.at(index).isExpanded && (index < skipNode || index > skipEnd))
+        {
+            state.expandedKeys.insert(keys.at(index));
+        }
+    }
+    state.hasCurrent = _currentNode >= 0;
+    if (state.hasCurrent)
+    {
+        state.currentKey = keys.at(_currentNode);
+    }
+    state.currentPath = pathOf(_currentNode);
+    state.scrollX = q->horizontalScrollBar()->value();
+    state.scrollY = q->verticalScrollBar()->value();
+    return state;
+}
+
+void ShadJsonViewPrivate::applyRoot(const QJsonValue& root, const ViewState& state)
+{
+    Q_Q(ShadJsonView);
+    closeEditor();
+    _nodes.clear();
+    _currentNode = -1;
+    appendNode(root, -1, 0, QString(), false, 0, true);
+    const QStringList keys = pathKeys();
+    for (int index = 0; index < int(_nodes.size()); ++index)
+    {
+        _nodes[index].isExpanded = state.expandedKeys.contains(keys.at(index));
+        if (state.hasCurrent && keys.at(index) == state.currentKey)
+        {
+            _currentNode = index;
+        }
+    }
+    relayout();
+    q->horizontalScrollBar()->setValue(state.scrollX);
+    q->verticalScrollBar()->setValue(state.scrollY);
+    if (_currentRow >= 0)
+    {
+        ensureRowVisible(_currentRow);
+    }
+    const QString path = pathOf(_currentNode);
+    if (path != state.currentPath)
+    {
+        Q_EMIT q->currentPathChanged(path);
+    }
+}
+
+QJsonValue ShadJsonViewPrivate::replaceNode(int node, const QJsonValue& value) const
+{
+    QJsonValue result = value;
+    for (int index = node; _nodes.at(index).parent >= 0; index = _nodes.at(index).parent)
+    {
+        const Node& child = _nodes.at(index);
+        const QJsonValue& parentValue = _nodes.at(child.parent).value;
+        if (parentValue.isObject())
+        {
+            QJsonObject object = parentValue.toObject();
+            object.insert(child.key, result);
+            result = object;
+        }
+        else
+        {
+            QJsonArray array = parentValue.toArray();
+            array.replace(child.indexInParent, result);
+            result = array;
+        }
+    }
+    return result;
+}
+
+void ShadJsonViewPrivate::pushUndo()
+{
+    if (_nodes.isEmpty())
+    {
+        return;
+    }
+    _undoStack.append(_nodes.first().value);
+    while (_undoStack.size() > kMaxUndoSteps)
+    {
+        _undoStack.removeFirst();
+    }
+    _redoStack.clear();
+}
+
+void ShadJsonViewPrivate::setNodeValue(int node, const QJsonValue& value)
+{
+    Q_Q(ShadJsonView);
+    if (node < 0 || node >= _nodes.size() || _nodes.at(node).value == value)
+    {
+        return;
+    }
+    const QString path = pathOf(node);
+    const QJsonValue root = replaceNode(node, value);
+    const ViewState state = captureState(-1);
+    pushUndo();
+    applyRoot(root, state);
+    Q_EMIT q->valueEdited(path);
+}
+
+void ShadJsonViewPrivate::renameNode(int node, const QString& key)
+{
+    Q_Q(ShadJsonView);
+    if (node < 0 || node >= _nodes.size() || !_nodes.at(node).hasKey)
+    {
+        return;
+    }
+    const QString oldKey = _nodes.at(node).key;
+    const int parent = _nodes.at(node).parent;
+    QJsonObject object = _nodes.at(parent).value.toObject();
+    if (oldKey == key || object.contains(key))
+    {
+        return;
+    }
+    const QJsonValue value = object.take(oldKey);
+    object.insert(key, value);
+    const QJsonValue root = replaceNode(parent, object);
+    const QString previousPath = pathOf(_currentNode);
+    _nodes[node].key = key;
+    const QString path = pathOf(node);
+    ViewState state = captureState(-1);
+    state.currentPath = previousPath;
+    pushUndo();
+    applyRoot(root, state);
+    Q_EMIT q->valueEdited(path);
+}
+
+void ShadJsonViewPrivate::removeNode(int node)
+{
+    Q_Q(ShadJsonView);
+    if (node < 0 || node >= _nodes.size() || _nodes.at(node).parent < 0)
+    {
+        return;
+    }
+    const int parent = _nodes.at(node).parent;
+    const int subtreeEnd = node + _nodes.at(node).subtreeSize;
+    const int parentEnd = parent + _nodes.at(parent).subtreeSize;
+    const bool isArray = _nodes.at(parent).kind == Kind::Array;
+    QJsonValue container;
+    if (isArray)
+    {
+        QJsonArray array = _nodes.at(parent).value.toArray();
+        array.removeAt(_nodes.at(node).indexInParent);
+        container = array;
+    }
+    else
+    {
+        QJsonObject object = _nodes.at(parent).value.toObject();
+        object.remove(_nodes.at(node).key);
+        container = object;
+    }
+    const QJsonValue root = replaceNode(parent, container);
+    const QString previousPath = pathOf(_currentNode);
+    const QString parentPath = pathOf(parent);
+    int replacement = parent;
+    if (subtreeEnd < parentEnd)
+    {
+        replacement = subtreeEnd + 1;
+    }
+    else
+    {
+        for (int child = parent + 1; child < node; child += _nodes.at(child).subtreeSize + 1)
+        {
+            replacement = child;
+        }
+    }
+    if (_currentNode >= node && _currentNode <= subtreeEnd)
+    {
+        _currentNode = replacement;
+    }
+    if (isArray)
+    {
+        for (int child = subtreeEnd + 1; child <= parentEnd; child += _nodes.at(child).subtreeSize + 1)
+        {
+            --_nodes[child].indexInParent;
+        }
+    }
+    ViewState state = captureState(node);
+    state.currentPath = previousPath;
+    pushUndo();
+    applyRoot(root, state);
+    Q_EMIT q->valueEdited(parentPath);
+}
+
+int ShadJsonViewPrivate::insertTarget() const
+{
+    if (_nodes.isEmpty())
+    {
+        return -1;
+    }
+    const int node = _currentNode >= 0 ? _currentNode : 0;
+    return isContainerNode(node) ? node : _nodes.at(node).parent;
+}
+
+void ShadJsonViewPrivate::addChild(const QJsonValue& initial)
+{
+    Q_Q(ShadJsonView);
+    const int container = insertTarget();
+    if (_isReadOnly || container < 0)
+    {
+        return;
+    }
+    const bool isObject = _nodes.at(container).kind == Kind::Object;
+    QJsonValue value;
+    QString step;
+    if (isObject)
+    {
+        QJsonObject object = _nodes.at(container).value.toObject();
+        QString key = QStringLiteral("key");
+        for (int suffix = 1; object.contains(key); ++suffix)
+        {
+            key = QStringLiteral("key%1").arg(suffix);
+        }
+        object.insert(key, initial);
+        step = stepKey(key, true, 0);
+        value = object;
+    }
+    else
+    {
+        QJsonArray array = _nodes.at(container).value.toArray();
+        step = stepKey(QString(), false, int(array.size()));
+        array.append(initial);
+        value = array;
+    }
+    const QJsonValue root = replaceNode(container, value);
+    const QString containerKey = pathKey(container);
+    ViewState state = captureState(-1);
+    state.expandedKeys.insert(containerKey);
+    state.currentKey = containerKey + step;
+    state.hasCurrent = true;
+    pushUndo();
+    applyRoot(root, state);
+    Q_EMIT q->valueEdited(pathOf(_currentNode));
+    beginEdit(_currentNode, isObject ? EditField::Key : EditField::Value);
+}
+
+void ShadJsonViewPrivate::restoreHistory(bool isUndo)
+{
+    Q_Q(ShadJsonView);
+    QList<QJsonValue>& source = isUndo ? _undoStack : _redoStack;
+    QList<QJsonValue>& target = isUndo ? _redoStack : _undoStack;
+    if (_isReadOnly || source.isEmpty() || _nodes.isEmpty())
+    {
+        return;
+    }
+    closeEditor();
+    target.append(_nodes.first().value);
+    while (target.size() > kMaxUndoSteps)
+    {
+        target.removeFirst();
+    }
+    const QJsonValue root = source.takeLast();
+    applyRoot(root, captureState(-1));
+    Q_EMIT q->valueEdited(QStringLiteral("$"));
+}
+
+ShadJsonViewPrivate::EditField ShadJsonViewPrivate::editFieldAt(int row, const QPoint& viewportPos) const
+{
+    Q_Q(const ShadJsonView);
+    if (row < 0 || row >= _rows.size() || _rows.at(row).isClosing)
+    {
+        return EditField::None;
+    }
+    const int node = _rows.at(row).node;
+    const qreal x = viewportPos.x() + q->horizontalScrollBar()->value();
+    const qreal keyX = segmentX(node, EditField::Key);
+    const qreal valueX = segmentX(node, EditField::Value);
+    if (_nodes.at(node).hasKey && x >= keyX && x < valueX)
+    {
+        return EditField::Key;
+    }
+    if (!isContainerNode(node) && x >= valueX)
+    {
+        return EditField::Value;
+    }
+    return EditField::None;
+}
+
+qreal ShadJsonViewPrivate::segmentX(int node, EditField field) const
+{
+    Q_Q(const ShadJsonView);
+    const Node& target = _nodes.at(node);
+    qreal x = indentOf(target) + kChevronWidth;
+    if (field == EditField::Value && target.hasKey)
+    {
+        x += QFontMetricsF(q->font()).horizontalAdvance(quoted(target.key) + QStringLiteral(": "));
+    }
+    return x;
+}
+
+int ShadJsonViewPrivate::rowOfNode(int node) const
+{
+    for (int row = 0; row < int(_rows.size()); ++row)
+    {
+        if (_rows.at(row).node == node && !_rows.at(row).isClosing)
+        {
+            return row;
+        }
+    }
+    return -1;
+}
+
+void ShadJsonViewPrivate::beginEdit(int node, EditField field)
+{
+    Q_Q(ShadJsonView);
+    if (_isReadOnly || node < 0 || node >= _nodes.size())
+    {
+        return;
+    }
+    const bool isEditable = field == EditField::Key ? _nodes.at(node).hasKey : (field == EditField::Value && !isContainerNode(node));
+    if (!isEditable)
+    {
+        return;
+    }
+    closeEditor();
+    const int row = rowOfNode(node);
+    if (row < 0)
+    {
+        return;
+    }
+    ensureRowVisible(row);
+    if (_editor == nullptr)
+    {
+        _editor = new ShadJsonEditor(q->viewport());
+        _editor->hide();
+        _editor->setFont(q->font());
+        applyEditorStyle();
+        QObject::connect(_editor, &ShadJsonEditor::submitted, q, [this]() { commitEdit(); });
+        QObject::connect(_editor, &ShadJsonEditor::focusLost, q, [this]() { commitEdit(); });
+        QObject::connect(_editor, &ShadJsonEditor::cancelled, q, [this]() { closeEditor(); });
+        QObject::connect(_editor, &QLineEdit::textEdited, q, [this]() { setEditError(false); });
+    }
+    QScrollBar* horizontalBar = q->horizontalScrollBar();
+    const qreal left = segmentX(node, field) - kEditorInset - horizontalBar->value();
+    const qreal overflow = left + kEditorMinChars * _charWidth - q->viewport()->width();
+    if (left < 0.0 || overflow > 0.0)
+    {
+        horizontalBar->setValue(horizontalBar->value() + qFloor(left < 0.0 ? left : qMin(left, overflow)));
+    }
+    _editNode = node;
+    _editField = field;
+    _isEditError = false;
+    _editor->setText(field == EditField::Key ? _nodes.at(node).key : literalText(_nodes.at(node).value));
+    _editor->selectAll();
+    updateEditorGeometry();
+    _editor->show();
+    _editor->setFocus(Qt::OtherFocusReason);
+}
+
+void ShadJsonViewPrivate::commitEdit()
+{
+    if (_editNode < 0 || _editor == nullptr)
+    {
+        return;
+    }
+    const int node = _editNode;
+    const QString text = _editor->text();
+    if (_editField == EditField::Key)
+    {
+        const Node& target = _nodes.at(node);
+        if (text != target.key && _nodes.at(target.parent).value.toObject().contains(text))
+        {
+            setEditError(true);
+            return;
+        }
+        closeEditor();
+        renameNode(node, text);
+        return;
+    }
+    closeEditor();
+    setNodeValue(node, parseLiteral(text));
+}
+
+void ShadJsonViewPrivate::closeEditor()
+{
+    Q_Q(ShadJsonView);
+    if (_editNode < 0)
+    {
+        return;
+    }
+    _editNode = -1;
+    _editField = EditField::None;
+    _isEditError = false;
+    if (_editor != nullptr)
+    {
+        if (_editor->hasFocus())
+        {
+            q->setFocus(Qt::OtherFocusReason);
+        }
+        _editor->hide();
+    }
+    q->viewport()->update();
+}
+
+void ShadJsonViewPrivate::setEditError(bool error)
+{
+    Q_Q(ShadJsonView);
+    if (_isEditError == error)
+    {
+        return;
+    }
+    _isEditError = error;
+    q->viewport()->update();
+}
+
+void ShadJsonViewPrivate::updateEditorGeometry()
+{
+    Q_Q(ShadJsonView);
+    if (_editNode < 0 || _editor == nullptr)
+    {
+        return;
+    }
+    const int row = _editNode < _nodes.size() ? rowOfNode(_editNode) : -1;
+    if (row < 0)
+    {
+        closeEditor();
+        return;
+    }
+    const int left = qFloor(segmentX(_editNode, _editField)) - kEditorInset - q->horizontalScrollBar()->value();
+    const int top = row * _rowHeight - q->verticalScrollBar()->value();
+    const int width = qMax(q->viewport()->width() - left, qCeil(kEditorMinChars * _charWidth));
+    _editor->setGeometry(left, top, width, _rowHeight);
+    q->viewport()->update();
+}
+
+void ShadJsonViewPrivate::applyEditorStyle()
+{
+    if (_editor == nullptr)
+    {
+        return;
+    }
+    const QColor foreground = shadTheme->getColor(ShadThemeType::Foreground);
+    const QColor selection = shadTheme->getColor(ShadThemeType::Primary);
+    const QColor selectionText = shadTheme->getColor(ShadThemeType::PrimaryForeground);
+    const QString styleSheet = QStringLiteral("QLineEdit{background-color:transparent;border:none;padding:0px %1px;color:%2;selection-background-color:%3;selection-color:%4;}").arg(QString::number(kEditorInset - kLineEditMargin), foreground.name(QColor::HexArgb), selection.name(QColor::HexArgb), selectionText.name(QColor::HexArgb));
+    _editor->setStyleSheet(styleSheet);
+}
+
+void ShadJsonViewPrivate::resetContextMenu()
+{
+    Q_Q(ShadJsonView);
+    if (_contextMenu == nullptr)
+    {
+        return;
+    }
+    if (_addAction != nullptr)
+    {
+        QObject::disconnect(_addAction, nullptr, q, nullptr);
+        QObject::disconnect(_addObjectAction, nullptr, q, nullptr);
+        QObject::disconnect(_addArrayAction, nullptr, q, nullptr);
+        QObject::disconnect(_deleteAction, nullptr, q, nullptr);
+    }
+    _contextMenu->deleteLater();
+    _contextMenu = nullptr;
+    _copyValueAction = nullptr;
+    _copyPathAction = nullptr;
+    _expandAllAction = nullptr;
+    _collapseAllAction = nullptr;
+    _addAction = nullptr;
+    _addObjectAction = nullptr;
+    _addArrayAction = nullptr;
+    _deleteAction = nullptr;
+    _undoAction = nullptr;
+    _redoAction = nullptr;
+}
+
+void ShadJsonViewPrivate::updateCopyButton()
+{
+    Q_Q(ShadJsonView);
+    const QRect area = q->viewport()->geometry();
+    const QSize size = _copyButton->sizeHint();
+    const int offset = kCopyButtonOutset + ShadStyleHelper::kFocusRingWidth;
+    _copyButton->setGeometry(area.x() + area.width() + offset - size.width(), area.y() - offset, size.width(), size.height());
+    _copyButton->setVisible(_isCopyButtonVisible && !_nodes.isEmpty());
+    _copyButton->raise();
+}
+
+void ShadJsonViewPrivate::setCopyFeedback(bool copied)
+{
+    const QString text = copied ? ShadJsonView::tr("已复制") : ShadJsonView::tr("复制");
+    _copyButton->setShadIcon(copied ? ShadIconType::Check : ShadIconType::Copy);
+    _copyButton->setToolTip(text);
+    if (_copyButton->underMouse() && _copyButton->isVisible())
+    {
+        const int margin = ShadStyleHelper::kFocusRingWidth;
+        shadTooltip->showText(_copyButton, _copyButton->rect().adjusted(margin, margin, -margin, -margin), text);
+    }
+}
+
+bool ShadJsonViewPrivate::isContainerNode(int node) const
+{
+    if (node < 0 || node >= _nodes.size())
+    {
+        return false;
+    }
+    const Kind kind = _nodes.at(node).kind;
+    return kind == Kind::Object || kind == Kind::Array;
 }
 
 bool ShadJsonViewPrivate::isOpen(const Node& node) const
@@ -633,10 +1227,39 @@ void ShadJsonViewPrivate::showContextMenu(const QPoint& globalPos)
         QObject::connect(_copyPathAction, &QAction::triggered, q, &ShadJsonView::copyPath);
         QObject::connect(_expandAllAction, &QAction::triggered, q, &ShadJsonView::expandAll);
         QObject::connect(_collapseAllAction, &QAction::triggered, q, &ShadJsonView::collapseAll);
+        if (!_isReadOnly)
+        {
+            _contextMenu->addSeparator();
+            _addAction = _contextMenu->addItem(ShadJsonView::tr("添加成员"), ShadIconType::Plus);
+            _addObjectAction = _contextMenu->addItem(ShadJsonView::tr("添加对象"), ShadIconType::Braces);
+            _addArrayAction = _contextMenu->addItem(ShadJsonView::tr("添加数组"), ShadIconType::Brackets);
+            _deleteAction = _contextMenu->addItem(ShadJsonView::tr("删除"), ShadIconType::Trash2, ShadKbdGroup::shortcutText(QKeySequence(QKeySequence::Delete)));
+            _contextMenu->setItemDestructive(_deleteAction, true);
+            _contextMenu->addSeparator();
+            _undoAction = _contextMenu->addItem(ShadJsonView::tr("撤销"), ShadIconType::Undo2, ShadKbdGroup::shortcutText(QKeySequence(QKeySequence::Undo)));
+            _redoAction = _contextMenu->addItem(ShadJsonView::tr("重做"), ShadIconType::Redo2, ShadKbdGroup::shortcutText(QKeySequence(QKeySequence::Redo)));
+            QObject::connect(_addAction, &QAction::triggered, q, [this]() { addChild(QJsonValue(QJsonValue::Null)); });
+            QObject::connect(_addObjectAction, &QAction::triggered, q, [this]() { addChild(QJsonObject()); });
+            QObject::connect(_addArrayAction, &QAction::triggered, q, [this]() { addChild(QJsonArray()); });
+            QObject::connect(_deleteAction, &QAction::triggered, q, [this]() { removeNode(_currentNode); });
+            QObject::connect(_undoAction, &QAction::triggered, q, &ShadJsonView::undo);
+            QObject::connect(_redoAction, &QAction::triggered, q, &ShadJsonView::redo);
+        }
     }
     _copyValueAction->setEnabled(_currentNode >= 0);
     _copyPathAction->setEnabled(_currentNode >= 0);
     _expandAllAction->setEnabled(!_nodes.isEmpty());
     _collapseAllAction->setEnabled(!_nodes.isEmpty());
+    if (_addAction != nullptr)
+    {
+        const int target = insertTarget();
+        _addAction->setText(target >= 0 && _nodes.at(target).kind == Kind::Array ? ShadJsonView::tr("添加元素") : ShadJsonView::tr("添加成员"));
+        _addAction->setEnabled(target >= 0);
+        _addObjectAction->setEnabled(target >= 0);
+        _addArrayAction->setEnabled(target >= 0);
+        _deleteAction->setEnabled(_currentNode >= 0 && _nodes.at(_currentNode).parent >= 0);
+        _undoAction->setEnabled(q->canUndo());
+        _redoAction->setEnabled(q->canRedo());
+    }
     _contextMenu->popupAt(globalPos);
 }

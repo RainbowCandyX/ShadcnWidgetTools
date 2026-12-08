@@ -4,6 +4,7 @@
 #include "ExampleBasePage.h"
 
 class QWidget;
+class ShadDialog;
 
 class TourPage : public ExampleBasePage
 {
@@ -12,6 +13,9 @@ class TourPage : public ExampleBasePage
     public:
         explicit TourPage(QWidget* parent = nullptr);
         ~TourPage() override;
+
+    private:
+        ShadDialog* _crossDialog{nullptr};
 };
 
 #endif // TOURPAGE_H

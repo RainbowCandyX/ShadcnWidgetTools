@@ -689,6 +689,8 @@ namespace
         jsonView.method("setJson", &ShadJsonView::setJson);
         jsonView.method("getJson", &ShadJsonView::getJson);
         jsonView.method("isEmpty", &ShadJsonView::isEmpty);
+        jsonView.method("canUndo", &ShadJsonView::canUndo);
+        jsonView.method("canRedo", &ShadJsonView::canRedo);
 
         ShadLuaClass<ShadHexView> hexView("HexView");
         hexView.constructor(&ShadLuaBind::newWithParent<ShadHexView>);
@@ -703,7 +705,27 @@ namespace
             self->setData(QByteArray(bytes, qsizetype(length)));
             return 0;
         });
+        hexView.rawMethod("getData", [](lua_State* L, ShadHexView* self) -> int
+        {
+            const QByteArray bytes = self->getData();
+            lua_pushlstring(L, bytes.constData(), size_t(bytes.size()));
+            return 1;
+        });
         hexView.method("size", &ShadHexView::size);
+        hexView.method("canUndo", &ShadHexView::canUndo);
+        hexView.method("canRedo", &ShadHexView::canRedo);
+        hexView.method("writeChanges", &ShadHexView::writeChanges);
+        hexView.rawMethod("find", [](lua_State* L, ShadHexView* self) -> int
+        {
+            if (lua_type(L, 2) != LUA_TSTRING)
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            size_t length = 0;
+            const char* bytes = lua_tolstring(L, 2, &length);
+            self->find(QByteArray(bytes, qsizetype(length)), lua_toboolean(L, 3) != 0);
+            return 0;
+        });
         hexView.method("setSelection", &ShadHexView::setSelection);
         hexView.method("selectionStart", &ShadHexView::selectionStart);
         hexView.method("selectionLength", &ShadHexView::selectionLength);

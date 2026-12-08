@@ -37,10 +37,14 @@ class ShadTourOverlay : public QWidget
         void setTarget(QWidget* target, ShadPlacementType::Side side, ShadPlacementType::Align align, bool animated);
         // 窗口圆角除外
         void bringToFront();
+        // 非当前遮罩只有蒙层：隐藏卡片、不镂空、不跟踪目标；默认为当前遮罩
+        void setCurrent(bool current);
 
     Q_SIGNALS:
         // 按下卡片之外的区域
         void maskPressed();
+        // 所在窗口被隐藏或关闭，不含最小化等由系统发起的隐藏
+        void windowHidden();
 
     protected:
         bool event(QEvent* event) override;
@@ -77,6 +81,7 @@ class ShadTourOverlay : public QWidget
         int _padding{4};
         bool _hasTarget{false};
         bool _isMaskVisible{true};
+        bool _isCurrent{true};
 };
 
 #endif // SHADTOUROVERLAY_H
