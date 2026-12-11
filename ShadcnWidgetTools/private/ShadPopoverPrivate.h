@@ -13,6 +13,7 @@ class QVariantAnimation;
 class QWidget;
 class ShadLabel;
 class ShadPopover;
+class ShadPopupEffect;
 
 class ShadPopoverPrivate
 {
@@ -58,6 +59,7 @@ class ShadPopoverPrivate
         // 实际使用的物理方向，决定滑入方向
         ShadPlacementType::Side _actualSide{ShadPlacementType::Bottom};
         QVariantAnimation* _openAnimation{nullptr};
+        ShadPopupEffect* _popupEffect{nullptr};
         qreal _openProgress{1.0};
 };
 

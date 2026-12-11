@@ -20,6 +20,7 @@ class QObject;
 class QPaintEvent;
 class QVariantAnimation;
 class ShadComboBox;
+class ShadPopupEffect;
 class ShadScrollArea;
 
 // 下拉列表中的一项，row 为 QComboBox 模型中的行号
@@ -162,6 +163,7 @@ class ShadComboBoxPopup : public QWidget
         ShadScrollArea* _scrollArea{nullptr};
         ShadComboBoxList* _list{nullptr};
         QVariantAnimation* _openAnimation{nullptr};
+        ShadPopupEffect* _popupEffect{nullptr};
         QList<ShadComboBoxPopupItem> _allItems;
         QList<QMetaObject::Connection> _modelConnections;
         qreal _openProgress{1.0};

@@ -368,7 +368,7 @@ ShadComboBoxPopup::ShadComboBoxPopup(ShadComboBox* comboBox)
     setAttribute(Qt::WA_TranslucentBackground);
     setFocusPolicy(Qt::StrongFocus);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
-    new ShadPopupEffect(this, [this]() { return cardRect(); });
+    _popupEffect = new ShadPopupEffect(this, [this]() { return cardRect(); });
 
     _content = new QWidget(this);
     _searchEdit = new QLineEdit(_content);
@@ -400,6 +400,7 @@ ShadComboBoxPopup::ShadComboBoxPopup(ShadComboBox* comboBox)
         _openProgress = value.toReal();
         setWindowOpacity(_openProgress);
         layoutContent();
+        _popupEffect->updateArea();
         update();
     });
 

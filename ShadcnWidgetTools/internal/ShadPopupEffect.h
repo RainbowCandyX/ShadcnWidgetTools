@@ -22,6 +22,9 @@ class ShadPopupEffect : public QObject
         // 在绘制卡片底色之前调用
         static void paintBackdrop(QPainter* painter, const QWidget* popup, const QRectF& card, qreal radius);
 
+        // 卡片区域在窗口尺寸不变的情况下移动后调用
+        void updateArea();
+
     protected:
         bool eventFilter(QObject* watched, QEvent* event) override;
 

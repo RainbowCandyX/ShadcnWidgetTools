@@ -50,6 +50,17 @@ void ShadPopupEffect::paintBackdrop(QPainter* painter, const QWidget* popup, con
     fillRoundedRect(painter, card, radius, shadTheme->getColor(shadTheme->getThemeMode(), ShadThemeType::Popover));
 }
 
+void ShadPopupEffect::updateArea()
+{
+#ifdef Q_OS_MACOS
+    if (_popup->internalWinId() == 0)
+    {
+        return;
+    }
+    ShadWindowEffect::moveArea(_popup, _cardRect());
+#endif
+}
+
 bool ShadPopupEffect::eventFilter(QObject* watched, QEvent* event)
 {
     if (watched == _popup && (event->type() == QEvent::Show || event->type() == QEvent::Resize))

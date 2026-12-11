@@ -46,7 +46,7 @@ ShadDropdownMenu::ShadDropdownMenu(QWidget* parent)
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
-    new ShadPopupEffect(this, [this]()
+    d->_popupEffect = new ShadPopupEffect(this, [this]()
     {
         Q_D(ShadDropdownMenu);
         return d->cardRect();
@@ -65,6 +65,7 @@ ShadDropdownMenu::ShadDropdownMenu(QWidget* parent)
         d->_openProgress = value.toReal();
         setWindowOpacity(d->_openProgress);
         d->layoutWidgets();
+        d->_popupEffect->updateArea();
         update();
     });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });

@@ -39,7 +39,7 @@ ShadAutoCompletePopup::ShadAutoCompletePopup(QWidget* anchor)
     setAttribute(Qt::WA_ShowWithoutActivating);
     setFocusPolicy(Qt::NoFocus);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
-    new ShadPopupEffect(this, [this]() { return cardRect(); });
+    _popupEffect = new ShadPopupEffect(this, [this]() { return cardRect(); });
 
     _scrollArea = new ShadScrollArea(this);
     _scrollArea->setFocusPolicy(Qt::NoFocus);
@@ -60,6 +60,7 @@ ShadAutoCompletePopup::ShadAutoCompletePopup(QWidget* anchor)
         _openProgress = value.toReal();
         setWindowOpacity(_openProgress);
         layoutContent();
+        _popupEffect->updateArea();
         update();
     });
     connect(_list, &ShadComboBoxList::itemClicked, this, [this](int index)

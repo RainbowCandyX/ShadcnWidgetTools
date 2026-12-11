@@ -14,6 +14,7 @@ class QVBoxLayout;
 class QVariantAnimation;
 class QWidget;
 class ShadHoverCard;
+class ShadPopupEffect;
 
 class ShadHoverCardPrivate
 {
@@ -53,6 +54,7 @@ class ShadHoverCardPrivate
         QTimer* _openTimer{nullptr};
         QTimer* _closeTimer{nullptr};
         QVariantAnimation* _openAnimation{nullptr};
+        ShadPopupEffect* _popupEffect{nullptr};
         qreal _openProgress{1.0};
 };
 

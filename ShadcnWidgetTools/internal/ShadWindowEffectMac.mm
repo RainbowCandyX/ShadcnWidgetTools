@@ -251,6 +251,22 @@ void apply(QWidget* window, ShadWindowType::Effect effect, int cornerRadius, con
     effectView.needsDisplay = YES;
 }
 
+void moveArea(QWidget* window, const QRect& area)
+{
+    NSView* view = (__bridge NSView*)reinterpret_cast<void*>(window->winId());
+    NSView* container = view.superview;
+    if (container == nil)
+    {
+        return;
+    }
+    const NSRect frame = [view convertRect:NSMakeRect(area.x(), area.y(), area.width(), area.height()) toView:container];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    findEffectView(container, kEffectViewIdentifier).frame = frame;
+    findEffectView(container, kGlassViewIdentifier).frame = frame;
+    [CATransaction commit];
+}
+
 QString systemWallpaperPath()
 {
     NSScreen* screen = [NSScreen mainScreen];

@@ -18,6 +18,8 @@ namespace ShadWindowEffect
     bool isSupported(ShadWindowType::Effect effect);
 #ifdef Q_OS_MACOS
     bool isLiquidGlassAvailable();
+    // 只移动 apply 已创建的特效视图
+    void moveArea(QWidget* window, const QRect& area);
 #endif
     // area 为空时为整个窗口，只有 macOS 使用
     void apply(QWidget* window, ShadWindowType::Effect effect, int cornerRadius, const QRect& area = QRect());

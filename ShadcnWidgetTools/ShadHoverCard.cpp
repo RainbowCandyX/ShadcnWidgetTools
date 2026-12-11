@@ -132,7 +132,7 @@ ShadHoverCard::ShadHoverCard(QWidget* parent)
     setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_ShowWithoutActivating);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
-    new ShadPopupEffect(this, [this]()
+    d->_popupEffect = new ShadPopupEffect(this, [this]()
     {
         Q_D(ShadHoverCard);
         return d->cardRect();
@@ -162,6 +162,7 @@ ShadHoverCard::ShadHoverCard(QWidget* parent)
         d->_openProgress = value.toReal();
         setWindowOpacity(d->_openProgress);
         d->layoutCard();
+        d->_popupEffect->updateArea();
         update();
     });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });

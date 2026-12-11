@@ -11,6 +11,7 @@
 class QHideEvent;
 class QPaintEvent;
 class QVariantAnimation;
+class ShadPopupEffect;
 class ShadScrollArea;
 
 class ShadAutoCompletePopup : public QWidget
@@ -49,6 +50,7 @@ class ShadAutoCompletePopup : public QWidget
         ShadScrollArea* _scrollArea{nullptr};
         ShadComboBoxList* _list{nullptr};
         QVariantAnimation* _openAnimation{nullptr};
+        ShadPopupEffect* _popupEffect{nullptr};
         qreal _openProgress{1.0};
         bool _isAbove{false};
         int _maxVisibleItems{8};

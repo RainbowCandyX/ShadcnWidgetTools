@@ -21,6 +21,7 @@ class QTimer;
 class QVariantAnimation;
 class QWidget;
 class ShadDropdownMenu;
+class ShadPopupEffect;
 
 class ShadDropdownMenuPrivate
 {
@@ -103,6 +104,7 @@ class ShadDropdownMenuPrivate
         // 本次弹出时锚点的可视宽度，popupAt 弹出时为 0
         int _anchorWidth{0};
         QVariantAnimation* _openAnimation{nullptr};
+        ShadPopupEffect* _popupEffect{nullptr};
         qreal _openProgress{1.0};
         ShadPlacementType::Side _side{ShadPlacementType::Bottom};
         int _highlightIndex{-1};
