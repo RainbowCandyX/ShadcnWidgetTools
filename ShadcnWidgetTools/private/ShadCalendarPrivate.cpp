@@ -48,7 +48,24 @@ int ShadCalendarPrivate::maximumWeekCount() const
 
 int ShadCalendarPrivate::monthWidth() const
 {
-    return kDaysPerWeek * kCellSize;
+    return kDaysPerWeek * kCellSize + weekNumberWidth();
+}
+
+int ShadCalendarPrivate::weekNumberWidth() const
+{
+    return _isWeekNumbersVisible ? kCellSize : 0;
+}
+
+int ShadCalendarPrivate::gridLeft(int index) const
+{
+    return monthLeft(index) + weekNumberWidth();
+}
+
+QString ShadCalendarPrivate::weekNumberText(const QDate& month, int week) const
+{
+    // 一行跨两个 ISO 周时取中间一天所在的周
+    const QDate middle = gridStart(month).addDays(week * kDaysPerWeek + kDaysPerWeek / 2);
+    return numberLocale().toString(middle.weekNumber());
 }
 
 int ShadCalendarPrivate::monthLeft(int index) const
@@ -68,7 +85,7 @@ int ShadCalendarPrivate::weekTop(int week) const
 
 QRect ShadCalendarPrivate::cellRect(int monthIndex, int week, int column) const
 {
-    return QRect(monthLeft(monthIndex) + column * kCellSize, weekTop(week), kCellSize, kCellSize);
+    return QRect(gridLeft(monthIndex) + column * kCellSize, weekTop(week), kCellSize, kCellSize);
 }
 
 QRect ShadCalendarPrivate::visualRect(const QRect& logicalRect) const
@@ -85,8 +102,8 @@ QDate ShadCalendarPrivate::dateAt(const QPoint& pos, int* monthIndex) const
     const int y = pos.y();
     for (int index = 0; index < _monthCount; ++index)
     {
-        const int left = monthLeft(index);
-        if (x < left || x >= left + monthWidth())
+        const int left = gridLeft(index);
+        if (x < left || x >= left + kDaysPerWeek * kCellSize)
         {
             continue;
         }
@@ -144,7 +161,11 @@ bool ShadCalendarPrivate::isVisible(const QDate& date) const
 
 bool ShadCalendarPrivate::isSelectable(const QDate& date) const
 {
-    return date.isValid() && date >= _minimumDate && date <= _maximumDate;
+    if (!date.isValid() || date < _minimumDate || date > _maximumDate)
+    {
+        return false;
+    }
+    return !_disabledDates.contains(date) && !_disabledDaysOfWeek.contains(static_cast<Qt::DayOfWeek>(date.dayOfWeek()));
 }
 
 int ShadCalendarPrivate::dayOfWeekAt(int column) const
@@ -225,8 +246,23 @@ void ShadCalendarPrivate::ensureVisible(const QDate& date)
 void ShadCalendarPrivate::moveFocus(const QDate& date)
 {
     Q_Q(ShadCalendar);
-    _focusDate = clampDate(date);
-    ensureVisible(_focusDate);
+    constexpr int kMaximumSkip = 366;
+    QDate target = clampDate(date);
+    const int step = target >= _focusDate ? 1 : -1;
+    for (int attempt = 0; attempt < kMaximumSkip && !isSelectable(target); ++attempt)
+    {
+        const QDate next = target.addDays(step);
+        if (next < _minimumDate || next > _maximumDate)
+        {
+            break;
+        }
+        target = next;
+    }
+    if (isSelectable(target))
+    {
+        _focusDate = target;
+        ensureVisible(_focusDate);
+    }
     q->update();
 }
 

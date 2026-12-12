@@ -2,16 +2,18 @@
 #define SHADTABLEHEADER_H
 
 #include <QHeaderView>
+#include <QList>
+#include <QPoint>
 #include <QRect>
 #include <QSet>
 #include <QSize>
 #include <QString>
+#include <QtCore/qnamespace.h>
 
 class QEvent;
 class QMouseEvent;
 class QPaintEvent;
 class QPainter;
-class QPoint;
 
 // ShadTable 的表头，对应 TableHead：h-10 px-2 font-medium，下方 1px 边框，不对外导出
 // 可排序列显示 ghost 按钮（文字 + 排序图标），行选择列显示全选复选框
@@ -48,6 +50,13 @@ class ShadTableHeader : public QHeaderView
         bool isResizeEnabled() const;
         // 不能拖动的列（例如行选择列、行操作列、固定宽度的列）
         void setNonResizableColumns(const QSet<int>& columns);
+        // 视图开启排序时取 QHeaderView 自身的排序指示，否则取 setSortState 设置的值
+        int sortStateColumn() const;
+        Qt::SortOrder sortStateOrder() const;
+        // 拖动表头换列，默认关闭
+        void setMoveEnabled(bool enabled);
+        bool isMoveEnabled() const;
+        void setNonMovableColumns(const QSet<int>& columns);
 
         QSize sizeHint() const override;
 
@@ -84,6 +93,11 @@ class ShadTableHeader : public QHeaderView
         // pos 处的拖动把手所属的列，没有时为 -1
         int resizeHandleAt(const QPoint& pos) const;
         void setHoveredResizeColumn(int column);
+        QList<int> visibleColumns() const;
+        // 插入位置：0 到可见列数
+        int moveSlotAt(const QPoint& pos) const;
+        int moveSlotEdge(int slot) const;
+        void finishMove(bool apply);
 
         QSet<int> _sortableColumns;
         QSet<int> _nonResizableColumns;
@@ -99,6 +113,12 @@ class ShadTableHeader : public QHeaderView
         int _hoveredSortColumn{-1};
         int _pressedSortColumn{-1};
         bool _isCheckboxPressed{false};
+        bool _isMoveEnabled{false};
+        QSet<int> _nonMovableColumns;
+        int _movePressColumn{-1};
+        QPoint _movePressPos;
+        int _movingColumn{-1};
+        int _moveSlot{-1};
 };
 
 #endif // SHADTABLEHEADER_H

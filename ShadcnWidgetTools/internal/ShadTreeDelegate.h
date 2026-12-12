@@ -10,6 +10,7 @@ class QAbstractItemModel;
 class QEvent;
 class QPainter;
 class QStyleOptionViewItem;
+class QWidget;
 
 // ShadTreeView 的单元格绘制，组件库内部使用：只绘制内容（复选框、图标、文字），行背景与展开箭头由 ShadTreeView 绘制
 // 第一列内容紧跟展开箭头（左侧 4px），其余列左右 8px；复选框与图标 16px，元素间距 8px
@@ -30,6 +31,8 @@ class ShadTreeDelegate : public QStyledItemDelegate
 
         void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
         QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+        QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+        void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
         bool editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index) override;
 
     private:

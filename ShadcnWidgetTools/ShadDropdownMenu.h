@@ -1,11 +1,13 @@
 #ifndef SHADDROPDOWNMENU_H
 #define SHADDROPDOWNMENU_H
 
+#include <QKeySequence>
 #include <QPoint>
 #include <QRect>
 #include <QSize>
 #include <QString>
 #include <QWidget>
+#include <QtCore/qnamespace.h>
 
 #include "ShadDef.h"
 #include "ShadIconType.h"
@@ -35,6 +37,14 @@ class SHADCN_EXPORT ShadDropdownMenu : public QWidget
 
         // 普通菜单项，返回的 QAction 归菜单所有；shortcutText 只用于显示，不会注册快捷键
         QAction* addItem(const QString& text, ShadIconType::IconName icon = ShadIconType::None, const QString& shortcutText = QString());
+        // 带快捷键的菜单项：显示 shortcut，并把 QAction 加到根菜单的父组件上使快捷键生效
+        QAction* addItem(const QString& text, ShadIconType::IconName icon, const QKeySequence& shortcut);
+        // 加入已有的 QAction，不接管所有权；样式按 isSeparator()、isCheckable() 与所属的互斥 QActionGroup 决定
+        void addAction(QAction* action, ShadIconType::IconName icon = ShadIconType::None);
+        // before 为 nullptr 或不在菜单中时加到末尾
+        void insertAction(QAction* before, QAction* action, ShadIconType::IconName icon = ShadIconType::None);
+        // 移除条目：菜单创建的 QAction 与子菜单（传 menuAction()）随之删除
+        void removeAction(QAction* action);
         QAction* addCheckableItem(const QString& text, bool checked = false);
         // group 不归菜单所有，为 nullptr 时不互斥
         QAction* addRadioItem(const QString& text, QActionGroup* group, bool checked = false);
@@ -60,6 +70,10 @@ class SHADCN_EXPORT ShadDropdownMenu : public QWidget
         void setMatchAnchorWidth(bool match);
         bool isMatchAnchorWidth() const;
 
+        // 悬停时显示 QAction::toolTip()，默认 false
+        void setToolTipsVisible(bool visible);
+        bool isToolTipsVisible() const;
+
         // 在 anchor 下方弹出，空间不足时在上方；alignment 为 Qt::AlignRight 时与 anchor 结束侧对齐（对应 align="end"），否则与起始侧对齐
         // 与 Qt 的对齐规则一致：RTL 下 AlignLeft / AlignRight 左右互换，带 Qt::AlignAbsolute 时按物理方向对齐
         // 菜单使用 anchor 的布局方向；菜单打开时再次点击 anchor 会关闭菜单
@@ -72,6 +86,10 @@ class SHADCN_EXPORT ShadDropdownMenu : public QWidget
         // 以屏幕坐标 globalPos 为菜单起始侧顶角弹出：LTR 时为左上角，RTL 时为右上角
         void popupAt(const QPoint& globalPos);
 
+        // 同步弹出：阻塞到菜单关闭，返回被点击的普通菜单项，没有点击时返回 nullptr
+        QAction* exec(QWidget* anchor, Qt::Alignment alignment = Qt::AlignLeft);
+        QAction* execAt(const QPoint& globalPos);
+
         QSize sizeHint() const override;
 
     Q_SIGNALS:
@@ -80,6 +98,7 @@ class SHADCN_EXPORT ShadDropdownMenu : public QWidget
         void aboutToHide();
 
     protected:
+        bool event(QEvent* event) override;
         void keyPressEvent(QKeyEvent* event) override;
         void mouseMoveEvent(QMouseEvent* event) override;
         void mousePressEvent(QMouseEvent* event) override;

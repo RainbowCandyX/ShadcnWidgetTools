@@ -119,6 +119,20 @@ ComboBoxPage::ComboBoxPage(QWidget* parent)
     disabledComboBox->setCurrentIndex(0);
     disabledComboBox->setEnabled(false);
     addRow(stateCard, {invalidComboBox, disabledComboBox});
+
+    ShadCard* editableCard = addSection([] { return tr("可编辑"); }, [] { return tr("setEditable(true)：直接键入文字，回车后把新的文字加入选项；上下方向键或点击箭头打开列表"); });
+    ShadComboBox* editableComboBox = createComboBox([] { return tr("输入或选择水果"); }, fruits, this);
+    editableComboBox->setEditable(true);
+    ShadLabel* editableLabel = new ShadLabel(this);
+    editableLabel->setColorRole(ShadThemeType::MutedForeground);
+    const auto updateEditableLabel = [editableLabel, editableComboBox]()
+    {
+        const QString text = editableComboBox->currentText();
+        editableLabel->setText(text.isEmpty() ? tr("当前文字: 无") : tr("当前文字: %1").arg(text));
+    };
+    connect(editableComboBox, &ShadComboBox::currentTextChanged, editableLabel, updateEditableLabel);
+    ExampleI18n::bind(editableLabel, updateEditableLabel);
+    addRow(editableCard, {editableComboBox, editableLabel});
 }
 
 ComboBoxPage::~ComboBoxPage()

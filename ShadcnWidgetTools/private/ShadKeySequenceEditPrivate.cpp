@@ -1,6 +1,8 @@
 #include "ShadKeySequenceEditPrivate.h"
 
 #include <QKeyCombination>
+#include <QTimer>
+#include <QtGlobal>
 
 #include "ShadKbd.h"
 #include "ShadKeySequenceEdit.h"
@@ -62,31 +64,90 @@ bool ShadKeySequenceEditPrivate::isClearVisible() const
     return !_sequence.isEmpty() && q->isEnabled();
 }
 
-QStringList ShadKeySequenceEditPrivate::displayKeys() const
+QList<QStringList> ShadKeySequenceEditPrivate::displayChords() const
 {
     Q_Q(const ShadKeySequenceEdit);
+    QList<QStringList> chords;
     // 录制中按住修饰键时先显示修饰键，松开前还没有主键
-    if (q->hasFocus() && _pendingModifiers != Qt::NoModifier)
+    const bool hasPending = q->hasFocus() && _pendingModifiers != Qt::NoModifier;
+    if (!hasPending || _recordedCount > 0)
     {
-        return ShadKbdGroup::keyTexts(QKeyCombination(_pendingModifiers, Qt::Key(0)));
+        for (int index = 0; index < _sequence.count(); ++index)
+        {
+            chords.append(ShadKbdGroup::keyTexts(_sequence[index]));
+        }
     }
-    return ShadKbdGroup::keyTexts(_sequence);
+    if (hasPending)
+    {
+        chords.append(ShadKbdGroup::keyTexts(QKeyCombination(_pendingModifiers, Qt::Key(0))));
+    }
+    return chords;
+}
+
+QKeySequence ShadKeySequenceEditPrivate::truncated(const QKeySequence& sequence, int count)
+{
+    const QKeyCombination none = QKeyCombination::fromCombined(0);
+    QKeyCombination chords[kMaximumLength] = {none, none, none, none};
+    const int kept = qBound(0, count, qMin(kMaximumLength, sequence.count()));
+    for (int index = 0; index < kept; ++index)
+    {
+        chords[index] = sequence[index];
+    }
+    return QKeySequence(chords[0], chords[1], chords[2], chords[3]);
 }
 
 void ShadKeySequenceEditPrivate::applySequence(const QKeySequence& sequence)
 {
     Q_Q(ShadKeySequenceEdit);
-    // 只保留第一段组合键
-    const QKeySequence single = sequence.isEmpty() ? QKeySequence() : QKeySequence(sequence[0]);
-    if (single == _sequence)
+    const QKeySequence limited = truncated(sequence, _maximumLength);
+    if (limited == _sequence)
     {
         q->update();
         return;
     }
-    _sequence = single;
+    _sequence = limited;
     _isClearHovered = false;
     q->update();
     Q_EMIT q->keySequenceChanged(_sequence);
+}
+
+void ShadKeySequenceEditPrivate::recordChord(QKeyCombination chord)
+{
+    const QKeyCombination none = QKeyCombination::fromCombined(0);
+    QKeyCombination chords[kMaximumLength] = {none, none, none, none};
+    const int kept = qMin(_recordedCount, qMin(_sequence.count(), kMaximumLength - 1));
+    for (int index = 0; index < kept; ++index)
+    {
+        chords[index] = _sequence[index];
+    }
+    chords[kept] = chord;
+    _recordedCount = kept + 1;
+    applySequence(QKeySequence(chords[0], chords[1], chords[2], chords[3]));
+    if (_recordedCount >= _maximumLength)
+    {
+        finishRecording();
+        return;
+    }
+    _finishTimer->start();
+}
+
+void ShadKeySequenceEditPrivate::finishRecording()
+{
+    Q_Q(ShadKeySequenceEdit);
+    if (_recordedCount == 0)
+    {
+        return;
+    }
+    cancelRecording();
+    _sequenceBeforeEdit = _sequence;
+    q->update();
+    Q_EMIT q->editingFinished();
+}
+
+void ShadKeySequenceEditPrivate::cancelRecording()
+{
+    _finishTimer->stop();
+    _recordedCount = 0;
 }
 
 void ShadKeySequenceEditPrivate::updateClearHover(const QPoint& pos)

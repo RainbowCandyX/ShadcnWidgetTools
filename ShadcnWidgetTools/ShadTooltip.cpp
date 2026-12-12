@@ -52,11 +52,21 @@ void ShadTooltipPrivate::showFor(QWidget* widget, const QRect& rect, const QStri
     _targetRect = rect;
     const QRect anchor(widget->mapToGlobal(rect.topLeft()), rect.size());
     window()->showFor(anchor, text, keys, ShadTooltip::getSide(widget), widget->layoutDirection());
+    const int duration = widget->toolTipDuration();
+    if (duration > 0)
+    {
+        _durationTimer->start(duration);
+    }
+    else
+    {
+        _durationTimer->stop();
+    }
 }
 
 void ShadTooltipPrivate::hide()
 {
     _showTimer->stop();
+    _durationTimer->stop();
     _pendingWidget = nullptr;
     _target = nullptr;
     if (!_window.isNull())
@@ -97,6 +107,9 @@ ShadTooltip::ShadTooltip(QObject* parent)
         d->_pendingWidget = nullptr;
         d->requestAt(QCursor::pos());
     });
+    d->_durationTimer = new QTimer(this);
+    d->_durationTimer->setSingleShot(true);
+    connect(d->_durationTimer, &QTimer::timeout, this, [d]() { d->hide(); });
 }
 
 ShadTooltip::~ShadTooltip()
@@ -128,6 +141,7 @@ void ShadTooltip::install()
     connect(qApp, &QCoreApplication::aboutToQuit, this, [d]()
     {
         d->_showTimer->stop();
+        d->_durationTimer->stop();
         delete d->_window.data();
     });
 }

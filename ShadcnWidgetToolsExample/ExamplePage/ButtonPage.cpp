@@ -1,6 +1,7 @@
 #include "ButtonPage.h"
 
 #include <QAction>
+#include <QColor>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -130,6 +131,15 @@ ButtonPage::ButtonPage(ShadToaster* toaster, QWidget* parent)
         });
     }
     addRow(stateCard, {submitButton, saveButton, refreshButton});
+
+    ShadCard* colorCard = addSection([] { return tr("自定义颜色"); }, [] { return tr("setTextColor / setBackgroundColor：覆盖变体的文字与背景颜色"); });
+    ShadButton* redTextButton = createTextButton([] { return tr("红色文字"); }, ShadButtonType::Outline, this);
+    redTextButton->setShadIcon(ShadIconType::Trash2);
+    redTextButton->setTextColor(QColor(0xdc, 0x26, 0x26));
+    ShadButton* greenButton = createTextButton([] { return tr("绿色背景"); }, ShadButtonType::Default, this);
+    greenButton->setBackgroundColor(QColor(0x16, 0xa3, 0x4a));
+    greenButton->setTextColor(QColor(Qt::white));
+    addRow(colorCard, {redTextButton, greenButton});
 
     addButtonGroupSections(toaster);
 }

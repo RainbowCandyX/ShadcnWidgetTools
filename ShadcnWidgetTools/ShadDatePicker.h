@@ -15,6 +15,7 @@ class QFocusEvent;
 class QKeyEvent;
 class QMouseEvent;
 class QPaintEvent;
+class QResizeEvent;
 class ShadCalendar;
 
 // 日期选择，对应 shadcn Date Picker：outline 按钮样式的触发框，点击后在下方弹出 ShadCalendar（PopoverContent p-0，与触发框起始侧对齐）
@@ -35,6 +36,9 @@ class SHADCN_EXPORT ShadDatePicker : public QWidget
     Q_PROPERTY(bool calendarIconVisible READ isCalendarIconVisible WRITE setCalendarIconVisible)
     Q_PROPERTY(bool chevronVisible READ isChevronVisible WRITE setChevronVisible)
     Q_PROPERTY(bool closeOnSelect READ isCloseOnSelect WRITE setCloseOnSelect)
+    Q_PROPERTY(bool editable READ isEditable WRITE setEditable)
+    Q_PROPERTY(QDate minimumDate READ getMinimumDate WRITE setMinimumDate)
+    Q_PROPERTY(QDate maximumDate READ getMaximumDate WRITE setMaximumDate)
 
     public:
         explicit ShadDatePicker(QWidget* parent = nullptr);
@@ -75,6 +79,16 @@ class SHADCN_EXPORT ShadDatePicker : public QWidget
         void setCloseOnSelect(bool closeOnSelect);
         bool isCloseOnSelect() const;
 
+        // 可键入：单日模式下可以直接键入日期，回车或失去焦点时按 displayFormat 解析，无法解析时恢复原值；默认关闭
+        void setEditable(bool editable);
+        bool isEditable() const;
+
+        // 可选择的日期范围，转发给 calendar()；不约束 setDate
+        void setMinimumDate(const QDate& date);
+        QDate getMinimumDate() const;
+        void setMaximumDate(const QDate& date);
+        QDate getMaximumDate() const;
+
         // 浮层中的日历，可设置最小 / 最大日期、标题样式、月份数等；选择模式由 setMode 决定，不要直接修改
         ShadCalendar* calendar() const;
 
@@ -97,6 +111,7 @@ class SHADCN_EXPORT ShadDatePicker : public QWidget
         void focusOutEvent(QFocusEvent* event) override;
         void keyPressEvent(QKeyEvent* event) override;
         void mousePressEvent(QMouseEvent* event) override;
+        void resizeEvent(QResizeEvent* event) override;
         void paintEvent(QPaintEvent* event) override;
 };
 

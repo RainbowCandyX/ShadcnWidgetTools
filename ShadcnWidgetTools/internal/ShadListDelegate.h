@@ -13,8 +13,10 @@ class QAbstractItemModel;
 class QEvent;
 class QPainter;
 class QStyleOptionViewItem;
+class QWidget;
 
 // ShadListView 的行绘制委托，组件库内部使用
+// QListView::IconMode 下每格 96×92，图片或图标在上，标题在下
 class ShadListDelegate : public QStyledItemDelegate
 {
     Q_OBJECT
@@ -41,8 +43,12 @@ class ShadListDelegate : public QStyledItemDelegate
         void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
         QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
         bool editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index) override;
+        QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+        void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
     private:
+        static bool isIconMode(const QStyleOptionViewItem& option);
+        void paintIconCell(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const;
         static bool hasCheckbox(const QModelIndex& index);
         // 结合行尺寸判断是否显示描述
         bool showsDescription() const;

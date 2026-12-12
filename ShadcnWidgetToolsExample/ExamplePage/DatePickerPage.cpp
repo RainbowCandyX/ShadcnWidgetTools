@@ -1,10 +1,13 @@
 #include "DatePickerPage.h"
 
+#include <QColor>
 #include <QDate>
+#include <QFont>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QShortcut>
 #include <QString>
+#include <QTextCharFormat>
 #include <QTime>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -223,6 +226,50 @@ DatePickerPage::DatePickerPage(QWidget* parent)
     timePickerLayout->addWidget(timePickerInfo, 0, Qt::AlignBottom);
     timePickerLayout->addStretch(1);
     addItem(timePickerCard, timePickerRow);
+
+    ShadCard* markCard = addSection([] { return tr("周数与禁用日期"); }, [] { return tr("setWeekNumbersVisible 显示周数，setDisabledDaysOfWeek 禁用周末，setDateTextFormat 标记日期"); });
+    ShadCalendar* markCalendar = new ShadCalendar(this);
+    markCalendar->setWeekNumbersVisible(true);
+    markCalendar->setDisabledDaysOfWeek({Qt::Saturday, Qt::Sunday});
+    const QDate today = QDate::currentDate();
+    const QDate markedDate(today.year(), today.month(), 15);
+    ExampleI18n::bind(markCalendar, [markCalendar, markedDate]()
+    {
+        QTextCharFormat format;
+        format.setForeground(QColor(0xdc, 0x26, 0x26));
+        format.setFontWeight(QFont::Bold);
+        format.setToolTip(tr("发薪日"));
+        markCalendar->setDateTextFormat(markedDate, format);
+    });
+    addItem(markCard, markCalendar);
+
+    ShadCard* editableCard = addSection([] { return tr("可键入"); }, [] { return tr("setEditable(true)：直接键入日期或时间，回车或失去焦点时生效，格式不对时恢复原值"); });
+    ShadDatePicker* editableDatePicker = new ShadDatePicker(this);
+    editableDatePicker->setEditable(true);
+    editableDatePicker->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+    editableDatePicker->setDate(today);
+    editableDatePicker->setFixedWidth(kBasicWidth);
+    ShadTimePicker* editableTimePicker = new ShadTimePicker(this);
+    editableTimePicker->setEditable(true);
+    editableTimePicker->setSecondsVisible(false);
+    editableTimePicker->setTime(QTime(9, 30));
+    editableTimePicker->setFixedWidth(kTimeWidth);
+    addRow(editableCard, {editableDatePicker, editableTimePicker});
+
+    ShadCard* constraintCard = addSection([] { return tr("时间范围与步长"); }, [] { return tr("09:00 到 18:00 之间每 15 分钟一档；setHour12(true) 使用 12 小时制"); });
+    ShadTimePicker* workTimePicker = new ShadTimePicker(this);
+    workTimePicker->setSecondsVisible(false);
+    workTimePicker->setMinimumTime(QTime(9, 0));
+    workTimePicker->setMaximumTime(QTime(18, 0));
+    workTimePicker->setMinuteStep(15);
+    workTimePicker->setClockIconVisible(true);
+    workTimePicker->setFixedWidth(kTimeWidth);
+    ShadTimePicker* hour12Picker = new ShadTimePicker(this);
+    hour12Picker->setSecondsVisible(false);
+    hour12Picker->setHour12(true);
+    hour12Picker->setClockIconVisible(true);
+    hour12Picker->setFixedWidth(kTimeWidth);
+    addRow(constraintCard, {workTimePicker, hour12Picker});
 }
 
 DatePickerPage::~DatePickerPage()

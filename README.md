@@ -35,12 +35,12 @@
 
 | 类 | 名称 | 要点 |
 |---|---|---|
-| ShadButton | 按钮 | Default / Destructive / Outline / Secondary / Ghost / Link 六种变体，多种尺寸，支持图标与加载状态 |
+| ShadButton | 按钮 | Default / Destructive / Outline / Secondary / Ghost / Link 六种变体，多种尺寸，支持图标、加载状态与自定义文字和背景颜色 |
 | ShadButtonGroup | 按钮组 | 相邻按钮拼接，可插入文字块 |
 | ShadToggle | 切换按钮 | 双态，选中时为 accent 背景 |
 | ShadToggleGroup | 切换按钮组 | 单选 / 多选，按钮横向拼接 |
 | ShadSegmented | 分段控制器 | 选中块滑动动画，图标与文字，三种尺寸，可撑满宽度 |
-| ShadDropdownMenu | 下拉菜单 | 图标、快捷键提示、复选项、单选项、子菜单、分组标题、危险操作样式 |
+| ShadDropdownMenu | 下拉菜单 | 图标、快捷键、复选项、单选项、子菜单、分组标题、危险操作样式，可加入已有的 QAction，支持同步弹出与菜单项提示 |
 | ShadMenubar | 菜单栏 | 悬停切换菜单，方向键在菜单间切换，macOS 上可显示在系统菜单栏 |
 | ShadToolbar | 工具栏 | 按钮、勾选、下拉菜单与任意组件，横向或纵向，放不下的收进更多菜单 |
 | ShadStatusBar | 状态栏 | 开始侧状态与临时消息，结束侧常驻组件，自动分隔线 |
@@ -48,7 +48,7 @@
 | ShadCommand | 命令面板 | 模糊搜索、分组、快捷键提示 |
 | ShadCommandDialog | 命令面板对话框 | 程序内快捷键打开，点击外部关闭 |
 | ShadKbd | 按键 | 键盘按键标识 |
-| ShadKeySequenceEdit | 快捷键录制 | 实时显示修饰键，Esc 取消，可清除 |
+| ShadKeySequenceEdit | 快捷键录制 | 实时显示修饰键，Esc 取消，可清除，可录制多段组合键 |
 
 ### 数据录入
 
@@ -65,7 +65,7 @@
 | ShadBiometric | 身份验证 | Touch ID / Windows Hello 确认本人，可改用密码或 PIN |
 | ShadSpinBox | 整数输入 | 聚焦后滚轮调节 |
 | ShadDoubleSpinBox | 小数输入 | 聚焦后滚轮调节 |
-| ShadComboBox | 下拉选择 | 单选 / 多选，搜索过滤，保留 QComboBox 接口 |
+| ShadComboBox | 下拉选择 | 单选 / 多选，搜索过滤，可编辑 |
 | ShadAutoComplete | 自动补全 | 输入时弹出建议，模糊 / 前缀匹配，支持远程搜索 |
 | ShadTreeSelect | 树形选择 | 单选 / 多选，父子勾选联动，搜索过滤，完整路径显示 |
 | ShadTransfer | 穿梭框 | 两个列表之间移动勾选的项，全选，搜索过滤，禁用项 |
@@ -73,13 +73,13 @@
 | ShadSwitch | 开关 | 可带文字 |
 | ShadRadioGroup | 单选组 | 布局与互斥选择 |
 | ShadRadioButton | 单选项 | 由单选组创建和管理 |
-| ShadSlider | 滑块 | 水平 / 垂直，范围模式 |
+| ShadSlider | 滑块 | 水平 / 垂直，范围模式，刻度 |
 | ShadRating | 评分 | 支持只读 |
 | ShadColorPicker | 颜色选择器 | HSV 选取，基本与自定义颜色，屏幕取色 |
-| ShadCalendar | 日历 | 键盘导航，跟随 locale |
-| ShadDatePicker | 日期选择 | 单日与范围模式 |
-| ShadTimePicker | 时间选择 | 时、分、秒滚动列 |
-| ShadDateTimePicker | 日期时间选择 | 日历与时间列在同一个浮层，此刻按钮，可隐藏秒，自定义显示格式 |
+| ShadCalendar | 日历 | 键盘导航，跟随 locale，周数列，禁用日期与星期，单日格式 |
+| ShadDatePicker | 日期选择 | 单日与范围模式，可键入，日期范围 |
+| ShadTimePicker | 时间选择 | 时、分、秒滚动列，可键入，时间范围，分秒步长，12 小时制 |
+| ShadDateTimePicker | 日期时间选择 | 日历与时间列在同一个浮层，此刻按钮，可隐藏秒，自定义显示格式，可键入，日期与时间范围，分秒步长，12 小时制 |
 | ShadField | 表单项 | 标签、说明、错误态，选择卡片样式 |
 | ShadFieldGroup | 表单项组 | 纵向排列表单项，可插入分隔线 |
 | ShadFieldSet | 表单分组 | 标题、说明与一组表单项 |
@@ -102,7 +102,7 @@
 | ShadExpander | 抽屉面板 | 标题行展开分隔排列的内容行 |
 | ShadItem | 列表项 | 可点击，多种尺寸 |
 | ShadItemGroup | 列表项组 | 纵向排列，可插入分隔线 |
-| ShadListView | 虚拟列表 | 基于 QListView 只绘制可见行，三种尺寸，复选框，空状态，滚动加载更多 |
+| ShadListView | 虚拟列表 | 基于 QListView 只绘制可见行，三种尺寸，复选框，空状态，滚动加载更多，图标模式，就地编辑 |
 | ShadCarousel | 轮播 | 横向 / 纵向，拖动与键盘切换，按钮可放在内容区外侧（默认）或内侧 |
 | ShadCarouselDots | 轮播圆点 | 绑定轮播的分页圆点，当前项带过渡动画，点击与方向键跳转 |
 | ShadCarouselThumbnails | 轮播缩略图 | 绑定轮播的缩略图条，当前项描边，放不下时自动滚动，可在两端显示翻页按钮 |
@@ -110,11 +110,11 @@
 | ShadAvatar | 头像 | 图片失败时显示文字或图标 |
 | ShadAvatarGroup | 头像组 | 头像重叠排列，末尾可显示计数 |
 | ShadBadge | 徽章 | Default / Secondary / Destructive / Outline |
-| ShadTable | 表格 | 自动高度，图片列，选中单元格复制 |
+| ShadTable | 表格 | 自动高度，图片列，选中单元格复制，单元格编辑，表头排序，拖动换列，行表头，拖动行排序 |
 | ShadDataTable | 数据表格 | 筛选、排序、列显示、行选择、分页，选中单元格复制 |
 | ShadDescriptions | 描述列表 | 键值对按列网格排列，跨列，带边框与纵向排列，内容可为任意组件 |
 | ShadPropertyGrid | 属性面板 | 分组折叠，按类型自动选择编辑器，可自定义 |
-| ShadTreeView | 树形视图 | 勾选联动，Lucide 图标 |
+| ShadTreeView | 树形视图 | 勾选联动，Lucide 图标，就地编辑 |
 | ShadAreaChart | 面积图 | GPU 绘制，可堆叠 |
 | ShadLineChart | 折线图 | GPU 绘制 |
 | ShadBarChart | 柱状图 | GPU 绘制，可堆叠 |
@@ -147,7 +147,7 @@
 | ShadAlert | 提示 | Default / Destructive，图标与操作按钮，文字可设为可选中 |
 | ShadEmpty | 空状态 | 图标或自定义媒体、标题、描述与操作区，可选虚线边框 |
 | ShadResult | 结果页 | 成功、失败、警告、信息与 403 / 404 / 500 七种内置状态，可用自定义图标、颜色或媒体组件表达任意状态，标题、说明、自定义内容与操作按钮 |
-| ShadProgress | 进度条 | 数值过渡动画 |
+| ShadProgress | 进度条 | 数值过渡动画，自定义范围，不确定态，进度文字，横向 / 纵向 |
 | ShadRadialProgress | 环形进度 | 整圆或仪表盘，四种状态，数值过渡动画 |
 | ShadSpinner | 加载指示 | 匀速旋转 |
 | ShadLoadingOverlay | 加载遮罩 | 盖在任意组件上，转圈与文字，延迟显示，加载期间拦截鼠标与键盘 |
@@ -161,7 +161,7 @@
 |---|---|---|
 | ShadPopover | 浮层 | 锚定显示，点击外部或 Esc 关闭 |
 | ShadPopconfirm | 气泡确认 | 在按钮旁弹出确认与取消，可选危险样式与图标 |
-| ShadTooltip | 悬停提示 | 接管全部 toolTip，带箭头 |
+| ShadTooltip | 悬停提示 | 接管全部 toolTip，带箭头，支持富文本与显示时长 |
 | ShadHoverCard | 悬停卡片 | 悬停延迟显示，可放任意组件，不抢占焦点 |
 | ShadTour | 分步引导 | 遮罩在目标组件处镂空并在步骤间过渡，步骤卡片带步数与上一步、下一步，键盘切换，跟随目标移动，步骤目标可以位于其他窗口 |
 | ShadDialog | 对话框 | 模态遮罩，标题栏按钮可配置 |
@@ -184,7 +184,7 @@
 | ShadSteps | 步骤条 | 横向 / 纵向，完成、进行中、出错状态，自定义图标，可点击切换 |
 | ShadAnchor | 锚点 | 页内目录，点击平滑滚动，滚动时自动高亮当前链接，多级缩进 |
 | ShadBackTop | 回到顶部 | 滚动一段距离后淡入，点击平滑滚动到顶部，可绑定任意滚动区域 |
-| ShadTabs | 标签页 | 横向 / 纵向，Line 变体 |
+| ShadTabs | 标签页 | 横向 / 纵向，Line 变体，标签溢出时可滚动 |
 | ShadTabView | 标签视图 | 关闭、新建、拖动排序，拆分与合并窗口 |
 | ShadStackedWidget | 页面栈 | 切换动画跟随 ShadTheme |
 | ShadDockManager | 停靠布局 | 分组拆分、停靠指引、浮动窗口、保存与恢复布局 |
@@ -249,7 +249,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.8.1
+    GIT_TAG v1.8.2
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

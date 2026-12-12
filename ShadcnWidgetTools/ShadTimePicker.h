@@ -14,6 +14,7 @@ class QFocusEvent;
 class QKeyEvent;
 class QMouseEvent;
 class QPaintEvent;
+class QResizeEvent;
 
 // 时间选择：触发框与 ShadDatePicker 相同（outline 样式、muted 占位文字、可选的时钟图标与下拉箭头），
 // 点击后在下方弹出面板：时、分、秒三列可滚动选择（秒可隐藏），底部"确定"按钮写入时间并关闭；按 Esc 或点击外部关闭时不保存修改
@@ -30,6 +31,12 @@ class SHADCN_EXPORT ShadTimePicker : public QWidget
     Q_PROPERTY(QString displayFormat READ getDisplayFormat WRITE setDisplayFormat)
     Q_PROPERTY(bool clockIconVisible READ isClockIconVisible WRITE setClockIconVisible)
     Q_PROPERTY(bool chevronVisible READ isChevronVisible WRITE setChevronVisible)
+    Q_PROPERTY(bool editable READ isEditable WRITE setEditable)
+    Q_PROPERTY(QTime minimumTime READ getMinimumTime WRITE setMinimumTime)
+    Q_PROPERTY(QTime maximumTime READ getMaximumTime WRITE setMaximumTime)
+    Q_PROPERTY(int minuteStep READ getMinuteStep WRITE setMinuteStep)
+    Q_PROPERTY(int secondStep READ getSecondStep WRITE setSecondStep)
+    Q_PROPERTY(bool hour12 READ isHour12 WRITE setHour12)
 
     public:
         explicit ShadTimePicker(QWidget* parent = nullptr);
@@ -61,6 +68,26 @@ class SHADCN_EXPORT ShadTimePicker : public QWidget
         void setChevronVisible(bool visible);
         bool isChevronVisible() const;
 
+        // 可键入：可以直接键入时间，回车或失去焦点时按 displayFormat 解析，无法解析时恢复原值；默认关闭
+        void setEditable(bool editable);
+        bool isEditable() const;
+
+        // 允许的时间范围，默认全天；不约束 setTime
+        void setMinimumTime(const QTime& time);
+        QTime getMinimumTime() const;
+        void setMaximumTime(const QTime& time);
+        QTime getMaximumTime() const;
+
+        // 分与秒的步长，取值 1 到 60，默认 1
+        void setMinuteStep(int step);
+        int getMinuteStep() const;
+        void setSecondStep(int step);
+        int getSecondStep() const;
+
+        // 12 小时制，默认关闭
+        void setHour12(bool hour12);
+        bool isHour12() const;
+
         void showPopup();
         void hidePopup();
         bool isPopupVisible() const;
@@ -79,6 +106,7 @@ class SHADCN_EXPORT ShadTimePicker : public QWidget
         void focusOutEvent(QFocusEvent* event) override;
         void keyPressEvent(QKeyEvent* event) override;
         void mousePressEvent(QMouseEvent* event) override;
+        void resizeEvent(QResizeEvent* event) override;
         void paintEvent(QPaintEvent* event) override;
 };
 

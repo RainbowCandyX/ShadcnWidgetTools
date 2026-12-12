@@ -2,6 +2,7 @@
 #define SHADPICKERTRIGGER_H
 
 #include <QFont>
+#include <QRect>
 #include <QSize>
 #include <QString>
 #include <QStringList>
@@ -23,11 +24,15 @@ namespace ShadPickerTrigger
         QString placeholderText;
         ShadIconType::IconName leadingIcon{ShadIconType::None};
         bool hasChevron{false};
+        // 结束侧的图标，hasChevron 为 true 时绘制
+        ShadIconType::IconName trailingIcon{ShadIconType::ChevronDown};
         qreal hoverProgress{0.0};
         bool showFocusRing{false};
     };
 
     void paint(QPainter* painter, const QWidget* widget, const Options& options);
+    // 文字区域在组件中的位置
+    QRect textRect(const QWidget* widget, bool hasLeadingIcon, bool hasChevron);
     // 理想尺寸：文字宽度取 texts 中最宽的一个，包含焦点环边距
     QSize sizeHint(const QFont& font, const QStringList& texts, bool hasLeadingIcon, bool hasChevron);
     QSize minimumSizeHint();

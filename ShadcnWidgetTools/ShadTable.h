@@ -17,6 +17,7 @@ class QContextMenuEvent;
 class QEvent;
 class QKeyEvent;
 class QMouseEvent;
+class QObject;
 class QPaintEvent;
 class QResizeEvent;
 
@@ -37,6 +38,10 @@ class SHADCN_EXPORT ShadTable : public QTableView
     Q_PROPERTY(QString emptyText READ getEmptyText WRITE setEmptyText)
     Q_PROPERTY(int defaultRowHeight READ getDefaultRowHeight WRITE setDefaultRowHeight)
     Q_PROPERTY(bool textSelectable READ isTextSelectable WRITE setTextSelectable)
+    Q_PROPERTY(bool editable READ isEditable WRITE setEditable)
+    Q_PROPERTY(bool columnsMovable READ isColumnsMovable WRITE setColumnsMovable)
+    Q_PROPERTY(bool rowHeaderVisible READ isRowHeaderVisible WRITE setRowHeaderVisible)
+    Q_PROPERTY(bool rowDragEnabled READ isRowDragEnabled WRITE setRowDragEnabled)
 
     public:
         // 单元格第二行说明文字的数据角色（QString）：有内容时文字下方显示一行 muted-foreground 色的说明，例如头像列中姓名下方的邮箱
@@ -103,6 +108,22 @@ class SHADCN_EXPORT ShadTable : public QTableView
         // 同一行的单元格用制表符分隔，行之间换行；不含行选择列与行操作列
         QString selectedText() const;
 
+        // 单元格编辑：双击编辑，要求单元格带 Qt::ItemIsEditable；默认关闭
+        void setEditable(bool editable);
+        bool isEditable() const;
+
+        // 拖动表头换列，默认关闭
+        void setColumnsMovable(bool movable);
+        bool isColumnsMovable() const;
+
+        // 行表头：显示模型的纵向表头文字，默认不显示
+        void setRowHeaderVisible(bool visible);
+        bool isRowHeaderVisible() const;
+
+        // 拖动行调整顺序，默认关闭；要求模型实现 moveRows 或为 QStandardItemModel，开启 textSelectable 时不生效
+        void setRowDragEnabled(bool enabled);
+        bool isRowDragEnabled() const;
+
         QSize sizeHint() const override;
         QSize minimumSizeHint() const override;
 
@@ -115,12 +136,16 @@ class SHADCN_EXPORT ShadTable : public QTableView
         void actionRequested(int row, const QRect& buttonRect);
         // 用户拖动结束或双击恢复时发出，恢复自动宽度时 width 为 -1
         void columnResized(int column, int width);
+        // 拖动行调整顺序后发出
+        void rowMoved(int from, int to);
 
     protected:
         QItemSelectionModel::SelectionFlags selectionCommand(const QModelIndex& index, const QEvent* event = nullptr) const override;
+        bool eventFilter(QObject* watched, QEvent* event) override;
         void keyPressEvent(QKeyEvent* event) override;
         void contextMenuEvent(QContextMenuEvent* event) override;
         bool viewportEvent(QEvent* event) override;
+        void mousePressEvent(QMouseEvent* event) override;
         void mouseMoveEvent(QMouseEvent* event) override;
         void mouseReleaseEvent(QMouseEvent* event) override;
         void mouseDoubleClickEvent(QMouseEvent* event) override;

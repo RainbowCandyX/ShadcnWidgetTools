@@ -1374,6 +1374,22 @@
         <translation>setLoading(true): 로딩 아이콘을 표시하며 그동안 클릭에 반응하지 않습니다</translation>
     </message>
     <message>
+        <source>自定义颜色</source>
+        <translation>사용자 지정 색상</translation>
+    </message>
+    <message>
+        <source>setTextColor / setBackgroundColor：覆盖变体的文字与背景颜色</source>
+        <translation>setTextColor / setBackgroundColor: 변형의 글자색과 배경색을 덮어씁니다</translation>
+    </message>
+    <message>
+        <source>红色文字</source>
+        <translation>빨간색 글자</translation>
+    </message>
+    <message>
+        <source>绿色背景</source>
+        <translation>초록색 배경</translation>
+    </message>
+    <message>
         <source>提交</source>
         <translation>제출</translation>
     </message>
@@ -3214,6 +3230,26 @@ echo &quot;빌드 완료&quot;
         <translation>오류 상태에서는 테두리가 위험 색상이 되고 비활성화하면 반투명해집니다</translation>
     </message>
     <message>
+        <source>可编辑</source>
+        <translation>편집 가능</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入文字，回车后把新的文字加入选项；上下方向键或点击箭头打开列表</source>
+        <translation>setEditable(true): 글자를 직접 입력합니다. Enter를 누르면 새 글자가 옵션에 추가되고, 위아래 방향 키나 화살표 클릭으로 목록을 엽니다</translation>
+    </message>
+    <message>
+        <source>输入或选择水果</source>
+        <translation>과일을 입력하거나 선택</translation>
+    </message>
+    <message>
+        <source>当前文字: 无</source>
+        <translation>현재 글자: 없음</translation>
+    </message>
+    <message>
+        <source>当前文字: %1</source>
+        <translation>현재 글자: %1</translation>
+    </message>
+    <message>
         <source>必填项</source>
         <translation>필수 항목</translation>
     </message>
@@ -3637,6 +3673,34 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>ShadTimePicker 滚动或点击选择时间，可只选时与分</source>
         <translation>ShadTimePicker: 스크롤하거나 클릭하여 시간을 선택하며 시와 분만 선택할 수도 있습니다</translation>
+    </message>
+    <message>
+        <source>周数与禁用日期</source>
+        <translation>주 번호와 비활성 날짜</translation>
+    </message>
+    <message>
+        <source>setWeekNumbersVisible 显示周数，setDisabledDaysOfWeek 禁用周末，setDateTextFormat 标记日期</source>
+        <translation>setWeekNumbersVisible로 주 번호를 표시하고, setDisabledDaysOfWeek로 주말을 비활성화하며, setDateTextFormat으로 날짜를 표시합니다</translation>
+    </message>
+    <message>
+        <source>发薪日</source>
+        <translation>급여일</translation>
+    </message>
+    <message>
+        <source>可键入</source>
+        <translation>직접 입력</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入日期或时间，回车或失去焦点时生效，格式不对时恢复原值</source>
+        <translation>setEditable(true): 날짜나 시간을 직접 입력합니다. Enter를 누르거나 포커스를 잃으면 적용되고, 형식이 맞지 않으면 원래 값으로 돌아갑니다</translation>
+    </message>
+    <message>
+        <source>时间范围与步长</source>
+        <translation>시간 범위와 간격</translation>
+    </message>
+    <message>
+        <source>09:00 到 18:00 之间每 15 分钟一档；setHour12(true) 使用 12 小时制</source>
+        <translation>09:00부터 18:00까지 15분 간격으로 선택합니다. setHour12(true)는 12시간제를 사용합니다</translation>
     </message>
     <message>
         <source>尚未选择</source>
@@ -4656,6 +4720,42 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>危险操作样式，菜单与按钮右对齐弹出</source>
         <translation>위험 작업 스타일이며 메뉴가 버튼의 오른쪽 가장자리에 맞춰 열립니다</translation>
+    </message>
+    <message>
+        <source>已有 QAction 与同步弹出</source>
+        <translation>기존 QAction과 동기 팝업</translation>
+    </message>
+    <message>
+        <source>addAction 加入已有的 QAction，exec 阻塞到菜单关闭并返回被点击的菜单项；带 QKeySequence 的菜单项在窗口内按快捷键即可触发</source>
+        <translation>addAction으로 기존 QAction을 추가합니다. exec는 메뉴가 닫힐 때까지 대기한 뒤 클릭한 항목을 반환합니다. QKeySequence가 있는 항목은 창 안에서 단축키를 누르면 실행됩니다</translation>
+    </message>
+    <message>
+        <source>尚未选择</source>
+        <translation>아직 선택하지 않음</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>保存当前文档</source>
+        <translation>현재 문서를 저장합니다</translation>
+    </message>
+    <message>
+        <source>打印</source>
+        <translation>인쇄</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>내보내기</translation>
+    </message>
+    <message>
+        <source>已触发：%1</source>
+        <translation>실행됨: %1</translation>
+    </message>
+    <message>
+        <source>已取消</source>
+        <translation>취소됨</translation>
     </message>
     <message>
         <source>编辑</source>
@@ -6999,6 +7099,14 @@ echo &quot;빌드 완료&quot;
         <translation>ShadKeySequenceEdit: 클릭한 후 조합 키를 누르면 녹화됩니다</translation>
     </message>
     <message>
+        <source>录制多段快捷键</source>
+        <translation>여러 단계 단축키 녹화</translation>
+    </message>
+    <message>
+        <source>setMaximumSequenceLength(2)：连续按下两段组合键，间隔超过 1 秒结束录制</source>
+        <translation>setMaximumSequenceLength(2): 조합 키를 연속으로 두 번 누릅니다. 간격이 1초를 넘으면 녹화가 끝납니다</translation>
+    </message>
+    <message>
         <source>当前值：未设置</source>
         <translation>현재 값: 설정 안 됨</translation>
     </message>
@@ -7231,6 +7339,38 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>模型没有行时显示 emptyState()，可设置图标、标题、描述与操作按钮</source>
         <translation>모델에 행이 없으면 emptyState()가 표시되며, 아이콘, 제목, 설명, 동작 버튼을 설정할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>图标模式</source>
+        <translation>아이콘 모드</translation>
+    </message>
+    <message>
+        <source>setViewMode(QListView::IconMode)：按网格显示，图标在上、标题在下</source>
+        <translation>setViewMode(QListView::IconMode): 격자로 표시하며 아이콘이 위, 제목이 아래에 놓입니다</translation>
+    </message>
+    <message>
+        <source>文档</source>
+        <translation>문서</translation>
+    </message>
+    <message>
+        <source>图片</source>
+        <translation>사진</translation>
+    </message>
+    <message>
+        <source>音乐</source>
+        <translation>음악</translation>
+    </message>
+    <message>
+        <source>视频</source>
+        <translation>동영상</translation>
+    </message>
+    <message>
+        <source>下载</source>
+        <translation>다운로드</translation>
+    </message>
+    <message>
+        <source>桌面</source>
+        <translation>바탕 화면</translation>
     </message>
     <message>
         <source>添加任务</source>
@@ -9490,6 +9630,42 @@ def fibonacci(count):
     <message>
         <source>singleStep 为 10 时吸附到 10 的倍数</source>
         <translation>singleStep이 10이면 값이 10의 배수에 맞춰집니다</translation>
+    </message>
+    <message>
+        <source>进度文字与范围</source>
+        <translation>진행 텍스트와 범위</translation>
+    </message>
+    <message>
+        <source>setRange(0, 250) 与 setFormat：格式 %v / %m 显示当前值与总步数</source>
+        <translation>setRange(0, 250) 및 setFormat: 형식 %v / %m 으로 현재 값과 전체 단계 수를 표시합니다</translation>
+    </message>
+    <message>
+        <source>增加 25</source>
+        <translation>25 증가</translation>
+    </message>
+    <message>
+        <source>不确定态</source>
+        <translation>불확정 상태</translation>
+    </message>
+    <message>
+        <source>setIndeterminate(true)：指示条循环移动，不反映数值</source>
+        <translation>setIndeterminate(true): 표시 막대가 반복해서 움직이며 값을 반영하지 않습니다</translation>
+    </message>
+    <message>
+        <source>纵向与反向</source>
+        <translation>세로 방향과 반전</translation>
+    </message>
+    <message>
+        <source>setOrientation(Qt::Vertical) 从下往上填充，setInvertedAppearance(true) 反向填充</source>
+        <translation>setOrientation(Qt::Vertical)은 아래에서 위로, setInvertedAppearance(true)는 반대 방향으로 채웁니다</translation>
+    </message>
+    <message>
+        <source>刻度</source>
+        <translation>눈금</translation>
+    </message>
+    <message>
+        <source>setTickPosition 与 setTickInterval：在轨道一侧或两侧绘制刻度</source>
+        <translation>setTickPosition 및 setTickInterval: 트랙의 한쪽 또는 양쪽에 눈금을 그립니다</translation>
     </message>
 </context>
 <context>
@@ -12158,6 +12334,30 @@ def fibonacci(count):
         <translation>setColumnImage: 열마다 이미지 크기와 모양을 따로 설정합니다</translation>
     </message>
     <message>
+        <source>编辑、排序与换列</source>
+        <translation>편집, 정렬, 열 순서 변경</translation>
+    </message>
+    <message>
+        <source>双击单元格编辑，点击表头排序，拖动表头换列，起始侧显示行号</source>
+        <translation>셀을 두 번 클릭해 편집하고, 헤더를 클릭해 정렬하고, 헤더를 끌어 열 순서를 바꿉니다. 시작 쪽에 행 번호가 표시됩니다</translation>
+    </message>
+    <message>
+        <source>拖动行排序</source>
+        <translation>행을 끌어 순서 변경</translation>
+    </message>
+    <message>
+        <source>setRowDragEnabled(true)：拖动行调整顺序，松开后发出 rowMoved</source>
+        <translation>setRowDragEnabled(true): 행을 끌어 순서를 바꾸며, 놓으면 rowMoved가 발생합니다</translation>
+    </message>
+    <message>
+        <source>尚未移动</source>
+        <translation>아직 이동하지 않음</translation>
+    </message>
+    <message>
+        <source>已把第 %1 行移到第 %2 行</source>
+        <translation>%1번째 행을 %2번째 행으로 옮겼습니다</translation>
+    </message>
+    <message>
         <source>商品</source>
         <translation>상품</translation>
     </message>
@@ -12351,6 +12551,26 @@ def fibonacci(count):
     <message>
         <source>用方向键在标签间移动，可设置为移动时直接切换</source>
         <translation>방향 키로 탭 사이를 이동하며, 이동할 때 바로 활성화되도록 설정할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>溢出滚动</source>
+        <translation>넘침 스크롤</translation>
+    </message>
+    <message>
+        <source>标签总宽超过可用宽度时可用滚轮滚动，切换时自动滚到当前标签，还有内容的一侧渐隐</source>
+        <translation>탭의 전체 너비가 사용 가능한 너비를 넘으면 휠로 스크롤할 수 있습니다. 전환하면 현재 탭으로 자동 스크롤되고 내용이 더 있는 쪽은 흐려집니다</translation>
+    </message>
+    <message>
+        <source>成员</source>
+        <translation>멤버</translation>
+    </message>
+    <message>
+        <source>集成</source>
+        <translation>연동</translation>
+    </message>
+    <message>
+        <source>日志</source>
+        <translation>로그</translation>
     </message>
     <message>
         <source>回车或空格切换</source>
@@ -13431,6 +13651,30 @@ def fibonacci(count):
     <message>
         <source>该操作当前不可用</source>
         <translation>이 동작은 현재 사용할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>富文本与显示时长</source>
+        <translation>서식 있는 텍스트와 표시 시간</translation>
+    </message>
+    <message>
+        <source>提示文字为 HTML 时按富文本显示；setToolTipDuration 设置自动关闭的时间</source>
+        <translation>툴팁 문구가 HTML이면 서식 있는 텍스트로 표시합니다. setToolTipDuration으로 자동으로 닫히는 시간을 설정합니다</translation>
+    </message>
+    <message>
+        <source>富文本</source>
+        <translation>서식 있는 텍스트</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;保存&lt;/b&gt;到&lt;i&gt;当前项目&lt;/i&gt;</source>
+        <translation>&lt;i&gt;현재 프로젝트&lt;/i&gt;에 &lt;b&gt;저장&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>2 秒后关闭</source>
+        <translation>2초 후 닫기</translation>
+    </message>
+    <message>
+        <source>这条提示 2 秒后自动关闭</source>
+        <translation>이 툴팁은 2초 후 자동으로 닫힙니다</translation>
     </message>
 </context>
 <context>

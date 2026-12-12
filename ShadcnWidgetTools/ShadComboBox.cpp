@@ -1,16 +1,21 @@
 #include "ShadComboBox.h"
 
 #include <QColor>
+#include <QContextMenuEvent>
 #include <QEnterEvent>
 #include <QEvent>
 #include <QFocusEvent>
 #include <QFontMetricsF>
 #include <QIcon>
 #include <QKeyEvent>
+#include <QLineEdit>
 #include <QMouseEvent>
+#include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QRect>
 #include <QRectF>
+#include <QResizeEvent>
 #include <QSet>
 #include <QSizePolicy>
 #include <QString>
@@ -22,6 +27,7 @@
 #include "ShadComboBoxPrivate.h"
 #include "ShadIcon.h"
 #include "ShadStyleHelper.h"
+#include "ShadTextContextMenu.h"
 #include "ShadTheme.h"
 #include "ShadTransition.h"
 
@@ -44,6 +50,14 @@ namespace
         ShadStyleHelper::applyDefaultText(comboBox, "searchPlaceholderText", comboBox->getSearchPlaceholderText(), ShadComboBox::tr("搜索..."), [comboBox](const QString& text) { comboBox->setSearchPlaceholderText(text); });
         ShadStyleHelper::applyDefaultText(comboBox, "emptyText", comboBox->getEmptyText(), ShadComboBox::tr("未找到结果"), [comboBox](const QString& text) { comboBox->setEmptyText(text); });
     }
+
+    QRect lineEditRect(const QWidget* widget)
+    {
+        using namespace ShadStyleHelper;
+        const QRectF bodyRect = insetRect(widget->rect(), kFocusRingWidth);
+        const QRectF contentRect = bodyRect.adjusted(kBorderWidth + kPaddingX, kBorderWidth, -(kBorderWidth + kPaddingX), -kBorderWidth);
+        return visualRect(widget->layoutDirection(), bodyRect, contentRect.adjusted(0, 0, -(kIconSize + kContentGap), 0)).toAlignedRect();
+    }
 } // namespace
 
 ShadComboBox::ShadComboBox(QWidget* parent)
@@ -58,7 +72,11 @@ ShadComboBox::ShadComboBox(QWidget* parent)
     setAttribute(Qt::WA_LayoutUsesWidgetRect);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
-    connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
+    connect(shadTheme, &ShadTheme::themeChanged, this, [this, d]()
+    {
+        d->_styledLineEdit = nullptr;
+        update();
+    });
 }
 
 ShadComboBox::~ShadComboBox()
@@ -364,9 +382,54 @@ void ShadComboBox::changeEvent(QEvent* event)
     QComboBox::changeEvent(event);
 }
 
+bool ShadComboBox::eventFilter(QObject* watched, QEvent* event)
+{
+    Q_D(ShadComboBox);
+    // QComboBox 会把输入框摆回原生样式的位置
+    if (watched == lineEdit() && (event->type() == QEvent::Resize || event->type() == QEvent::Move))
+    {
+        d->syncLineEdit(lineEditRect(this));
+    }
+    return QComboBox::eventFilter(watched, event);
+}
+
+void ShadComboBox::resizeEvent(QResizeEvent* event)
+{
+    Q_D(ShadComboBox);
+    QComboBox::resizeEvent(event);
+    d->syncLineEdit(lineEditRect(this));
+}
+
+void ShadComboBox::contextMenuEvent(QContextMenuEvent* event)
+{
+    Q_D(ShadComboBox);
+    if (!d->isEditing() || lineEdit() == nullptr)
+    {
+        QWidget::contextMenuEvent(event);
+        return;
+    }
+    ShadTextContextMenu::show(lineEdit(), event->globalPos());
+    event->accept();
+}
+
 void ShadComboBox::keyPressEvent(QKeyEvent* event)
 {
     Q_D(ShadComboBox);
+    if (d->isEditing() && lineEdit() != nullptr)
+    {
+        if (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down || event->key() == Qt::Key_F4)
+        {
+            showPopup();
+            event->accept();
+            return;
+        }
+        lineEdit()->event(event);
+        if (!event->isAccepted())
+        {
+            QWidget::keyPressEvent(event);
+        }
+        return;
+    }
     // 对应 Radix Select 的打开按键：空格、回车、上下方向键；另外保留 Qt 习惯的 F4
     switch (event->key())
     {
@@ -445,9 +508,11 @@ void ShadComboBox::paintEvent(QPaintEvent* event)
     Q_UNUSED(event);
     Q_D(ShadComboBox);
     using namespace ShadStyleHelper;
+    d->syncLineEdit(lineEditRect(this));
     const QRectF bodyRect = insetRect(rect(), kFocusRingWidth);
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
-    const bool showFocusRing = hasFocus() && d->_isFocusVisible;
+    const bool isEditing = d->isEditing();
+    const bool showFocusRing = hasFocus() && (d->_isFocusVisible || isEditing);
     // 放入 ShadButtonGroup 时与相邻组件拼接的边为直角，起始侧不描边
     const GroupEdges edges = groupEdges(this);
 
@@ -478,6 +543,10 @@ void ShadComboBox::paintEvent(QPaintEvent* event)
     const QRectF contentRect = bodyRect.adjusted(kBorderWidth + kPaddingX, 0, -(kBorderWidth + kPaddingX), 0);
     const QRectF chevronRect = visualRect(direction, bodyRect, QRectF(contentRect.right() - kIconSize, contentRect.center().y() - kIconSize / 2.0, kIconSize, kIconSize));
     ShadIcon::paint(&painter, chevronRect, ShadIconType::ChevronDown, withAlpha(shadTheme->getColor(ShadThemeType::MutedForeground), kChevronOpacity), kIconSize);
+    if (isEditing)
+    {
+        return;
+    }
 
     // 未选中时显示 muted-foreground 色的占位文字（data-[placeholder]:text-muted-foreground）
     const QRectF textRect = visualRect(direction, bodyRect, contentRect.adjusted(0, 0, -(kIconSize + kContentGap), 0));

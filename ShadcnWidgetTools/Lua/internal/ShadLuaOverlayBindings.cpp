@@ -476,6 +476,34 @@ namespace
             ShadLuaObject::push(L, self->addItem(optionalString(L, 2), optionalIcon(L, 3), optionalString(L, 4)));
             return 1;
         });
+        // addShortcutItem(text, icon, shortcut)
+        dropdownMenu.rawMethod("addShortcutItem", [](lua_State* L, ShadDropdownMenu* self) -> int
+        {
+            ShadLuaObject::push(L, self->addItem(optionalString(L, 2), optionalIcon(L, 3), optionalKeySequence(L, 4)));
+            return 1;
+        });
+        dropdownMenu.rawMethod("addAction", [](lua_State* L, ShadDropdownMenu* self) -> int
+        {
+            QAction* action = ShadLuaObject::get<QAction>(L, 2);
+            if (action == nullptr)
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            self->addAction(action, optionalIcon(L, 3));
+            return 0;
+        });
+        // insertAction(before, action, icon)
+        dropdownMenu.rawMethod("insertAction", [](lua_State* L, ShadDropdownMenu* self) -> int
+        {
+            QAction* action = ShadLuaObject::get<QAction>(L, 3);
+            if (action == nullptr)
+            {
+                return ShadLuaStack::argumentError(L, 2);
+            }
+            self->insertAction(ShadLuaObject::get<QAction>(L, 2), action, optionalIcon(L, 4));
+            return 0;
+        });
+        dropdownMenu.method("removeAction", &ShadDropdownMenu::removeAction);
         // addCheckableItem(text, checked)
         dropdownMenu.rawMethod("addCheckableItem", [](lua_State* L, ShadDropdownMenu* self) -> int
         {
@@ -509,6 +537,8 @@ namespace
         dropdownMenu.method("setItemInset", &ShadDropdownMenu::setItemInset);
         dropdownMenu.method("setMatchAnchorWidth", &ShadDropdownMenu::setMatchAnchorWidth);
         dropdownMenu.method("isMatchAnchorWidth", &ShadDropdownMenu::isMatchAnchorWidth);
+        dropdownMenu.method("setToolTipsVisible", &ShadDropdownMenu::setToolTipsVisible);
+        dropdownMenu.method("isToolTipsVisible", &ShadDropdownMenu::isToolTipsVisible);
         // popup(anchor, alignment)、popup(anchor, side, align) 或 popup({x, y, 宽, 高}, alignment)
         dropdownMenu.rawMethod("popup", [](lua_State* L, ShadDropdownMenu* self) -> int
         {
@@ -532,6 +562,22 @@ namespace
         });
         // popupAt(x, y)
         dropdownMenu.method("popupAt", +[](ShadDropdownMenu* self, int x, int y) { self->popupAt(QPoint(x, y)); });
+        // exec(anchor, alignment)，返回被点击的菜单项或 nil
+        dropdownMenu.rawMethod("exec", [](lua_State* L, ShadDropdownMenu* self) -> int
+        {
+            QWidget* anchor = ShadLuaObject::get<QWidget>(L, 2);
+            if (anchor == nullptr)
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            ShadLuaObject::push(L, self->exec(anchor, Qt::Alignment::fromInt(optionalInt(L, 3, Qt::AlignLeft))));
+            return 1;
+        });
+        dropdownMenu.rawMethod("execAt", [](lua_State* L, ShadDropdownMenu* self) -> int
+        {
+            ShadLuaObject::push(L, self->execAt(QPoint(optionalInt(L, 2, 0), optionalInt(L, 3, 0))));
+            return 1;
+        });
 
         // 右键菜单，用 attachTo(widget) 绑定组件
         ShadLuaClass<ShadContextMenu> contextMenu("ContextMenu");

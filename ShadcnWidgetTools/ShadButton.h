@@ -1,6 +1,7 @@
 #ifndef SHADBUTTON_H
 #define SHADBUTTON_H
 
+#include <QColor>
 #include <QPoint>
 #include <QPushButton>
 #include <QSize>
@@ -27,6 +28,8 @@ class SHADCN_EXPORT ShadButton : public QPushButton
     Q_PROPERTY(Qt::Alignment contentAlignment READ getContentAlignment WRITE setContentAlignment)
     Q_PROPERTY(bool loading READ isLoading WRITE setLoading NOTIFY loadingChanged)
     Q_PROPERTY(bool roundedFull READ isRoundedFull WRITE setRoundedFull)
+    Q_PROPERTY(QColor textColor READ getTextColor WRITE setTextColor)
+    Q_PROPERTY(QColor backgroundColor READ getBackgroundColor WRITE setBackgroundColor)
 
     public:
         explicit ShadButton(QWidget* parent = nullptr);
@@ -55,6 +58,13 @@ class SHADCN_EXPORT ShadButton : public QPushButton
         // 全圆角，对应 className="rounded-full"：圆角半径取按钮高度的一半，图标按钮为圆形；默认关闭（rounded-md）
         void setRoundedFull(bool roundedFull);
         bool isRoundedFull() const;
+
+        // 文字与图标的颜色，优先于变体配色；传无效的 QColor() 恢复
+        void setTextColor(const QColor& color);
+        QColor getTextColor() const;
+        // 背景颜色，优先于变体配色，悬停时为 90% 不透明度；传无效的 QColor() 恢复
+        void setBackgroundColor(const QColor& color);
+        QColor getBackgroundColor() const;
 
         QSize sizeHint() const override;
         QSize minimumSizeHint() const override;

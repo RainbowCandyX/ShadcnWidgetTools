@@ -4,10 +4,12 @@
 #include <QColor>
 #include <QFont>
 #include <QHeaderView>
+#include <QModelIndex>
 #include <QObject>
 #include <QPainter>
 #include <QRect>
 #include <QSet>
+#include <QStandardItemModel>
 #include <QStyleOptionViewItem>
 #include <QVariant>
 #include <QtGlobal>
@@ -259,6 +261,7 @@ void ShadTablePrivate::applyColumnWidths()
     nonResizableColumns.insert(_selectionColumn);
     nonResizableColumns.insert(_actionColumn);
     _header->setNonResizableColumns(nonResizableColumns);
+    _header->setNonMovableColumns(QSet<int>{_selectionColumn, _actionColumn});
     q->updateGeometry();
     q->viewport()->update();
     _header->viewport()->update();
@@ -400,6 +403,73 @@ void ShadTablePrivate::paintFooter(QPainter* painter, int top) const
             alignment |= Qt::AlignVCenter;
         }
         painter->drawText(textRect, ShadStyleHelper::visualAlignment(q->layoutDirection(), alignment), ShadStyleHelper::elideText(font, cell.text, textRect.width()));
+    }
+}
+
+int ShadTablePrivate::dropSlotAt(int y) const
+{
+    Q_Q(const ShadTable);
+    const int rows = rowCount();
+    const int row = q->rowAt(y);
+    if (row < 0)
+    {
+        return y < 0 ? 0 : rows;
+    }
+    return y < q->rowViewportPosition(row) + q->rowHeight(row) / 2 ? row : row + 1;
+}
+
+int ShadTablePrivate::dropSlotTop(int slot) const
+{
+    Q_Q(const ShadTable);
+    const int rows = rowCount();
+    if (rows == 0)
+    {
+        return 0;
+    }
+    if (slot >= rows)
+    {
+        return q->rowViewportPosition(rows - 1) + q->rowHeight(rows - 1);
+    }
+    return q->rowViewportPosition(qMax(0, slot));
+}
+
+void ShadTablePrivate::moveRow(int from, int slot)
+{
+    Q_Q(ShadTable);
+    QAbstractItemModel* model = q->model();
+    if (model == nullptr || from < 0 || from >= rowCount() || slot < 0 || slot == from || slot == from + 1)
+    {
+        return;
+    }
+    const QModelIndex root = q->rootIndex();
+    const int target = slot > from ? slot - 1 : slot;
+    bool isMoved = model->moveRow(root, from, root, slot);
+    if (!isMoved && !root.isValid())
+    {
+        // QStandardItemModel 没有实现 moveRows
+        if (QStandardItemModel* standardModel = qobject_cast<QStandardItemModel*>(model))
+        {
+            standardModel->insertRow(target, standardModel->takeRow(from));
+            isMoved = true;
+        }
+    }
+    if (isMoved)
+    {
+        Q_EMIT q->rowMoved(from, target);
+    }
+}
+
+void ShadTablePrivate::cancelRowDrag()
+{
+    Q_Q(ShadTable);
+    const bool wasDragging = _draggingRow >= 0;
+    _dragPressRow = -1;
+    _draggingRow = -1;
+    _dropSlot = -1;
+    if (wasDragging)
+    {
+        q->viewport()->setCursor(Qt::ArrowCursor);
+        q->viewport()->update();
     }
 }
 

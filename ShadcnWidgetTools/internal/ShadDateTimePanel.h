@@ -19,6 +19,9 @@ class ShadDateTimePanel : public QWidget
         ~ShadDateTimePanel() override;
 
         ShadCalendar* calendar() const;
+        ShadTimePanel* timePanel() const;
+        // 时间面板的设置变化后调用
+        void refresh();
 
         void setSecondsVisible(bool visible);
         void setNowButtonVisible(bool visible);

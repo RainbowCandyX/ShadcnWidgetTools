@@ -12,6 +12,7 @@
 #include "ShadProperty.h"
 #include "ShadTableDelegate.h"
 
+class QAbstractButton;
 class QPainter;
 class ShadTable;
 class ShadTableHeader;
@@ -74,6 +75,11 @@ class ShadTablePrivate
 
         void paintFooter(QPainter* painter, int top) const;
         void paintCaption(QPainter* painter, int top) const;
+        // 行拖动的插入位置：0 到行数
+        int dropSlotAt(int y) const;
+        int dropSlotTop(int slot) const;
+        void moveRow(int from, int slot);
+        void cancelRowDrag();
 
         ShadTableHeader* _header{nullptr};
         ShadTableDelegate* _delegate{nullptr};
@@ -95,6 +101,13 @@ class ShadTablePrivate
         bool _isAutoHeight{true};
         bool _isTextSelectable{false};
         bool _isLayoutPending{false};
+        bool _isColumnsMovable{false};
+        bool _isRowDragEnabled{false};
+        int _dragPressRow{-1};
+        QPoint _dragPressPos;
+        int _draggingRow{-1};
+        int _dropSlot{-1};
+        QAbstractButton* _cornerButton{nullptr};
         int _selectionColumn{-1};
         int _actionColumn{-1};
 };

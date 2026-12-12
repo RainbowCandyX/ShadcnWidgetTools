@@ -10,17 +10,21 @@
 #include "ShadDef.h"
 #include "ShadProperty.h"
 
+class QContextMenuEvent;
 class QEnterEvent;
 class QEvent;
 class QFocusEvent;
 class QKeyEvent;
 class QMouseEvent;
+class QObject;
 class QPaintEvent;
+class QResizeEvent;
 class QWheelEvent;
 
 // 下拉选择框，对应 shadcn Select；开启搜索后对应 shadcn Combobox（弹出层顶部搜索框，按模糊匹配过滤并按相关度排序）
 // 保留 QComboBox 的模型与接口（addItem、setCurrentIndex、insertSeparator、currentIndexChanged 等），触发框与弹出层全部自绘
-// 不支持 setEditable(true)；关闭状态下滚轮不切换选项；未选中时显示 placeholderText
+// 支持 setEditable(true)：回车后按 insertPolicy() 处理，上下方向键、F4 或点击箭头打开弹出层；多选模式下不支持编辑
+// 关闭状态下滚轮不切换选项；未选中时显示 placeholderText
 // 多选模式下勾选状态保存在模型的 Qt::CheckStateRole 中，currentIndex 不参与显示；直接修改模型的勾选状态不会发出 checkedRowsChanged
 class ShadComboBoxPrivate;
 
@@ -90,6 +94,9 @@ class SHADCN_EXPORT ShadComboBox : public QComboBox
         void focusInEvent(QFocusEvent* event) override;
         void focusOutEvent(QFocusEvent* event) override;
         void changeEvent(QEvent* event) override;
+        bool eventFilter(QObject* watched, QEvent* event) override;
+        void resizeEvent(QResizeEvent* event) override;
+        void contextMenuEvent(QContextMenuEvent* event) override;
         void keyPressEvent(QKeyEvent* event) override;
         void mousePressEvent(QMouseEvent* event) override;
         void mouseReleaseEvent(QMouseEvent* event) override;

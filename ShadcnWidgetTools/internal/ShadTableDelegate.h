@@ -15,6 +15,7 @@
 
 class QPainter;
 class QStyleOptionViewItem;
+class QWidget;
 
 // ShadTable 的单元格绘制，对应 TableRow / TableCell，不对外导出
 // 行：border-b（表体最后一行除外），悬停 bg-muted/50，勾选 bg-muted；单元格 p-2 whitespace-nowrap
@@ -67,6 +68,8 @@ class ShadTableDelegate : public QStyledItemDelegate
 
         void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
         QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+        QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+        void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
     private:
         static Qt::Alignment cellAlignment(const QModelIndex& index);

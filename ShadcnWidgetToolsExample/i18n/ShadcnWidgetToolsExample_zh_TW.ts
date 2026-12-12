@@ -1374,6 +1374,22 @@
         <translation>setLoading(true)：顯示載入圖示，期間不回應點擊</translation>
     </message>
     <message>
+        <source>自定义颜色</source>
+        <translation>自訂顏色</translation>
+    </message>
+    <message>
+        <source>setTextColor / setBackgroundColor：覆盖变体的文字与背景颜色</source>
+        <translation>setTextColor / setBackgroundColor：覆蓋變體的文字與背景顏色</translation>
+    </message>
+    <message>
+        <source>红色文字</source>
+        <translation>紅色文字</translation>
+    </message>
+    <message>
+        <source>绿色背景</source>
+        <translation>綠色背景</translation>
+    </message>
+    <message>
         <source>提交</source>
         <translation>送出</translation>
     </message>
@@ -3214,6 +3230,26 @@ echo &quot;建置完成&quot;
         <translation>錯誤狀態的邊框為危險色，停用後呈半透明</translation>
     </message>
     <message>
+        <source>可编辑</source>
+        <translation>可編輯</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入文字，回车后把新的文字加入选项；上下方向键或点击箭头打开列表</source>
+        <translation>setEditable(true)：直接輸入文字，按 Enter 後把新的文字加入選項；上下方向鍵或點擊箭頭開啟清單</translation>
+    </message>
+    <message>
+        <source>输入或选择水果</source>
+        <translation>輸入或選擇水果</translation>
+    </message>
+    <message>
+        <source>当前文字: 无</source>
+        <translation>目前文字: 無</translation>
+    </message>
+    <message>
+        <source>当前文字: %1</source>
+        <translation>目前文字: %1</translation>
+    </message>
+    <message>
         <source>必填项</source>
         <translation>必填項目</translation>
     </message>
@@ -3637,6 +3673,34 @@ echo &quot;建置完成&quot;
     <message>
         <source>ShadTimePicker 滚动或点击选择时间，可只选时与分</source>
         <translation>ShadTimePicker 捲動或點擊選擇時間，可只選時與分</translation>
+    </message>
+    <message>
+        <source>周数与禁用日期</source>
+        <translation>週數與停用日期</translation>
+    </message>
+    <message>
+        <source>setWeekNumbersVisible 显示周数，setDisabledDaysOfWeek 禁用周末，setDateTextFormat 标记日期</source>
+        <translation>setWeekNumbersVisible 顯示週數，setDisabledDaysOfWeek 停用週末，setDateTextFormat 標記日期</translation>
+    </message>
+    <message>
+        <source>发薪日</source>
+        <translation>發薪日</translation>
+    </message>
+    <message>
+        <source>可键入</source>
+        <translation>可輸入</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入日期或时间，回车或失去焦点时生效，格式不对时恢复原值</source>
+        <translation>setEditable(true)：直接輸入日期或時間，按 Enter 或失去焦點時生效，格式不對時恢復原值</translation>
+    </message>
+    <message>
+        <source>时间范围与步长</source>
+        <translation>時間範圍與間隔</translation>
+    </message>
+    <message>
+        <source>09:00 到 18:00 之间每 15 分钟一档；setHour12(true) 使用 12 小时制</source>
+        <translation>09:00 到 18:00 之間每 15 分鐘一檔；setHour12(true) 使用 12 小時制</translation>
     </message>
     <message>
         <source>尚未选择</source>
@@ -4656,6 +4720,42 @@ echo &quot;建置完成&quot;
     <message>
         <source>危险操作样式，菜单与按钮右对齐弹出</source>
         <translation>危險操作樣式，選單與按鈕靠右對齊彈出</translation>
+    </message>
+    <message>
+        <source>已有 QAction 与同步弹出</source>
+        <translation>既有 QAction 與同步彈出</translation>
+    </message>
+    <message>
+        <source>addAction 加入已有的 QAction，exec 阻塞到菜单关闭并返回被点击的菜单项；带 QKeySequence 的菜单项在窗口内按快捷键即可触发</source>
+        <translation>addAction 加入既有的 QAction，exec 會阻塞到選單關閉並回傳被點擊的選單項目；帶 QKeySequence 的選單項目在視窗內按快速鍵即可觸發</translation>
+    </message>
+    <message>
+        <source>尚未选择</source>
+        <translation>尚未選擇</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>保存当前文档</source>
+        <translation>儲存目前文件</translation>
+    </message>
+    <message>
+        <source>打印</source>
+        <translation>列印</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>匯出</translation>
+    </message>
+    <message>
+        <source>已触发：%1</source>
+        <translation>已觸發：%1</translation>
+    </message>
+    <message>
+        <source>已取消</source>
+        <translation>已取消</translation>
     </message>
     <message>
         <source>编辑</source>
@@ -6999,6 +7099,14 @@ echo &quot;建置完成&quot;
         <translation>ShadKeySequenceEdit：點擊後按下組合鍵即可錄製</translation>
     </message>
     <message>
+        <source>录制多段快捷键</source>
+        <translation>錄製多段快速鍵</translation>
+    </message>
+    <message>
+        <source>setMaximumSequenceLength(2)：连续按下两段组合键，间隔超过 1 秒结束录制</source>
+        <translation>setMaximumSequenceLength(2)：連續按下兩段組合鍵，間隔超過 1 秒結束錄製</translation>
+    </message>
+    <message>
         <source>当前值：未设置</source>
         <translation>目前的值：未設定</translation>
     </message>
@@ -7231,6 +7339,38 @@ echo &quot;建置完成&quot;
     <message>
         <source>模型没有行时显示 emptyState()，可设置图标、标题、描述与操作按钮</source>
         <translation>模型沒有列時會顯示 emptyState()，可設定圖示、標題、描述與操作按鈕</translation>
+    </message>
+    <message>
+        <source>图标模式</source>
+        <translation>圖示模式</translation>
+    </message>
+    <message>
+        <source>setViewMode(QListView::IconMode)：按网格显示，图标在上、标题在下</source>
+        <translation>setViewMode(QListView::IconMode)：以格線顯示，圖示在上、標題在下</translation>
+    </message>
+    <message>
+        <source>文档</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <source>图片</source>
+        <translation>圖片</translation>
+    </message>
+    <message>
+        <source>音乐</source>
+        <translation>音樂</translation>
+    </message>
+    <message>
+        <source>视频</source>
+        <translation>影片</translation>
+    </message>
+    <message>
+        <source>下载</source>
+        <translation>下載</translation>
+    </message>
+    <message>
+        <source>桌面</source>
+        <translation>桌面</translation>
     </message>
     <message>
         <source>添加任务</source>
@@ -9490,6 +9630,42 @@ def fibonacci(count):
     <message>
         <source>singleStep 为 10 时吸附到 10 的倍数</source>
         <translation>singleStep 為 10 時會吸附到 10 的倍數</translation>
+    </message>
+    <message>
+        <source>进度文字与范围</source>
+        <translation>進度文字與範圍</translation>
+    </message>
+    <message>
+        <source>setRange(0, 250) 与 setFormat：格式 %v / %m 显示当前值与总步数</source>
+        <translation>setRange(0, 250) 與 setFormat：格式 %v / %m 顯示目前值與總步數</translation>
+    </message>
+    <message>
+        <source>增加 25</source>
+        <translation>增加 25</translation>
+    </message>
+    <message>
+        <source>不确定态</source>
+        <translation>不確定狀態</translation>
+    </message>
+    <message>
+        <source>setIndeterminate(true)：指示条循环移动，不反映数值</source>
+        <translation>setIndeterminate(true)：指示條循環移動，不反映數值</translation>
+    </message>
+    <message>
+        <source>纵向与反向</source>
+        <translation>縱向與反向</translation>
+    </message>
+    <message>
+        <source>setOrientation(Qt::Vertical) 从下往上填充，setInvertedAppearance(true) 反向填充</source>
+        <translation>setOrientation(Qt::Vertical) 由下往上填滿，setInvertedAppearance(true) 反向填滿</translation>
+    </message>
+    <message>
+        <source>刻度</source>
+        <translation>刻度</translation>
+    </message>
+    <message>
+        <source>setTickPosition 与 setTickInterval：在轨道一侧或两侧绘制刻度</source>
+        <translation>setTickPosition 與 setTickInterval：在軌道一側或兩側繪製刻度</translation>
     </message>
 </context>
 <context>
@@ -12158,6 +12334,30 @@ def fibonacci(count):
         <translation>setColumnImage：每欄單獨設定圖片尺寸與形狀</translation>
     </message>
     <message>
+        <source>编辑、排序与换列</source>
+        <translation>編輯、排序與調整欄位順序</translation>
+    </message>
+    <message>
+        <source>双击单元格编辑，点击表头排序，拖动表头换列，起始侧显示行号</source>
+        <translation>按兩下儲存格編輯，點擊表頭排序，拖曳表頭調整欄位順序，起始側顯示列號</translation>
+    </message>
+    <message>
+        <source>拖动行排序</source>
+        <translation>拖曳列排序</translation>
+    </message>
+    <message>
+        <source>setRowDragEnabled(true)：拖动行调整顺序，松开后发出 rowMoved</source>
+        <translation>setRowDragEnabled(true)：拖曳列調整順序，放開後發出 rowMoved</translation>
+    </message>
+    <message>
+        <source>尚未移动</source>
+        <translation>尚未移動</translation>
+    </message>
+    <message>
+        <source>已把第 %1 行移到第 %2 行</source>
+        <translation>已把第 %1 列移到第 %2 列</translation>
+    </message>
+    <message>
         <source>商品</source>
         <translation>商品</translation>
     </message>
@@ -12351,6 +12551,26 @@ def fibonacci(count):
     <message>
         <source>用方向键在标签间移动，可设置为移动时直接切换</source>
         <translation>使用方向鍵在分頁間移動，可設定為移動時直接切換</translation>
+    </message>
+    <message>
+        <source>溢出滚动</source>
+        <translation>溢出捲動</translation>
+    </message>
+    <message>
+        <source>标签总宽超过可用宽度时可用滚轮滚动，切换时自动滚到当前标签，还有内容的一侧渐隐</source>
+        <translation>分頁總寬超過可用寬度時可用滾輪捲動，切換時自動捲到目前分頁，還有內容的一側漸隱</translation>
+    </message>
+    <message>
+        <source>成员</source>
+        <translation>成員</translation>
+    </message>
+    <message>
+        <source>集成</source>
+        <translation>整合</translation>
+    </message>
+    <message>
+        <source>日志</source>
+        <translation>日誌</translation>
     </message>
     <message>
         <source>回车或空格切换</source>
@@ -13431,6 +13651,30 @@ def fibonacci(count):
     <message>
         <source>该操作当前不可用</source>
         <translation>此操作目前無法使用</translation>
+    </message>
+    <message>
+        <source>富文本与显示时长</source>
+        <translation>富文字與顯示時間</translation>
+    </message>
+    <message>
+        <source>提示文字为 HTML 时按富文本显示；setToolTipDuration 设置自动关闭的时间</source>
+        <translation>提示文字為 HTML 時以富文字顯示；setToolTipDuration 設定自動關閉的時間</translation>
+    </message>
+    <message>
+        <source>富文本</source>
+        <translation>富文字</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;保存&lt;/b&gt;到&lt;i&gt;当前项目&lt;/i&gt;</source>
+        <translation>&lt;b&gt;儲存&lt;/b&gt;到&lt;i&gt;目前專案&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <source>2 秒后关闭</source>
+        <translation>2 秒後關閉</translation>
+    </message>
+    <message>
+        <source>这条提示 2 秒后自动关闭</source>
+        <translation>這則提示 2 秒後自動關閉</translation>
     </message>
 </context>
 <context>

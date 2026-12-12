@@ -15,11 +15,13 @@
 #include <QStyleOptionViewItem>
 #include <QTreeView>
 #include <QVariant>
+#include <QWidget>
 #include <QtCore/qnamespace.h>
 #include <QtGlobal>
 
 #include "ShadIcon.h"
 #include "ShadIconType.h"
+#include "ShadItemEditor.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTreeView.h"
@@ -159,6 +161,18 @@ void ShadTreeDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     painter->setPen(textColor);
     painter->drawText(textRect, visualAlignment(direction, cellAlignment(index)), elideText(font, index.data(Qt::DisplayRole).toString(), textRect.width()));
     painter->restore();
+}
+
+QWidget* ShadTreeDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    Q_UNUSED(option);
+    return ShadItemEditor::create(parent, index);
+}
+
+void ShadTreeDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    Q_UNUSED(index);
+    editor->setGeometry(ShadItemEditor::geometry(option.rect));
 }
 
 QSize ShadTreeDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const

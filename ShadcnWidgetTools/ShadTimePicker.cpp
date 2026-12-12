@@ -10,6 +10,7 @@
 #include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QResizeEvent>
 #include <QSizePolicy>
 #include <QString>
 #include <QStringList>
@@ -17,6 +18,7 @@
 
 #include "ShadDef.h"
 #include "ShadIconType.h"
+#include "ShadPickerEditor.h"
 #include "ShadPickerTrigger.h"
 #include "ShadPopover.h"
 #include "ShadPopoverPrivate.h"
@@ -59,6 +61,7 @@ ShadTimePicker::ShadTimePicker(QWidget* parent)
             return;
         }
         d->_time = time;
+        d->updateEditor();
         updateGeometry();
         update();
         Q_EMIT timeChanged(time);
@@ -71,6 +74,10 @@ ShadTimePicker::~ShadTimePicker()
     Q_D(ShadTimePicker);
     // 私有数据先于子组件释放，断开捕获 d 的连接
     QObject::disconnect(d->_panel, nullptr, this, nullptr);
+    if (d->_editor != nullptr)
+    {
+        QObject::disconnect(d->_editor, nullptr, this, nullptr);
+    }
 }
 
 void ShadTimePicker::setTime(const QTime& time)
@@ -87,6 +94,7 @@ void ShadTimePicker::setTime(const QTime& time)
         return;
     }
     d->_time = value;
+    d->updateEditor();
     updateGeometry();
     update();
     Q_EMIT timeChanged(value);
@@ -116,6 +124,7 @@ void ShadTimePicker::setSecondsVisible(bool visible)
     {
         setTime(QTime(d->_time.hour(), d->_time.minute()));
     }
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -130,6 +139,7 @@ void ShadTimePicker::setPlaceholderText(const QString& text)
 {
     Q_D(ShadTimePicker);
     d->_placeholderText = text;
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -144,6 +154,7 @@ void ShadTimePicker::setDisplayFormat(const QString& format)
 {
     Q_D(ShadTimePicker);
     d->_displayFormat = format;
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -164,6 +175,7 @@ void ShadTimePicker::setClockIconVisible(bool visible)
 {
     Q_D(ShadTimePicker);
     d->_isClockIconVisible = visible;
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -188,12 +200,103 @@ bool ShadTimePicker::isChevronVisible() const
     return d->_isChevronVisible;
 }
 
+void ShadTimePicker::setEditable(bool editable)
+{
+    Q_D(ShadTimePicker);
+    if (d->_isEditable == editable)
+    {
+        return;
+    }
+    d->_isEditable = editable;
+    d->updateEditor();
+    updateGeometry();
+    update();
+}
+
+bool ShadTimePicker::isEditable() const
+{
+    Q_D(const ShadTimePicker);
+    return d->_isEditable;
+}
+
+void ShadTimePicker::setMinimumTime(const QTime& time)
+{
+    Q_D(ShadTimePicker);
+    d->_panel->setTimeRange(time, d->_panel->maximumTime());
+}
+
+QTime ShadTimePicker::getMinimumTime() const
+{
+    Q_D(const ShadTimePicker);
+    return d->_panel->minimumTime();
+}
+
+void ShadTimePicker::setMaximumTime(const QTime& time)
+{
+    Q_D(ShadTimePicker);
+    d->_panel->setTimeRange(d->_panel->minimumTime(), time);
+}
+
+QTime ShadTimePicker::getMaximumTime() const
+{
+    Q_D(const ShadTimePicker);
+    return d->_panel->maximumTime();
+}
+
+void ShadTimePicker::setMinuteStep(int step)
+{
+    Q_D(ShadTimePicker);
+    d->_panel->setMinuteStep(step);
+}
+
+int ShadTimePicker::getMinuteStep() const
+{
+    Q_D(const ShadTimePicker);
+    return d->_panel->minuteStep();
+}
+
+void ShadTimePicker::setSecondStep(int step)
+{
+    Q_D(ShadTimePicker);
+    d->_panel->setSecondStep(step);
+}
+
+int ShadTimePicker::getSecondStep() const
+{
+    Q_D(const ShadTimePicker);
+    return d->_panel->secondStep();
+}
+
+void ShadTimePicker::setHour12(bool hour12)
+{
+    Q_D(ShadTimePicker);
+    if (d->_isHour12 == hour12)
+    {
+        return;
+    }
+    d->_isHour12 = hour12;
+    d->_panel->setHour12(hour12);
+    d->updateEditor();
+    updateGeometry();
+    update();
+}
+
+bool ShadTimePicker::isHour12() const
+{
+    Q_D(const ShadTimePicker);
+    return d->_isHour12;
+}
+
 void ShadTimePicker::showPopup()
 {
     Q_D(ShadTimePicker);
     if (d->_popover->isVisible())
     {
         return;
+    }
+    if (d->_editor != nullptr && d->_editor->isActive() && d->_editor->hasPendingText())
+    {
+        d->commitText(d->_editor->text());
     }
     // 每次打开都从当前时间开始编辑，关闭时没有确定的修改被丢弃
     d->_panel->setTime(d->_time);
@@ -223,7 +326,7 @@ QSize ShadTimePicker::sizeHint() const
 {
     Q_D(const ShadTimePicker);
     const QString sampleText = QTime(kSampleHour, kSampleMinute, kSampleSecond).toString(d->effectiveFormat());
-    return ShadPickerTrigger::sizeHint(font(), {d->_placeholderText, sampleText, d->displayText()}, d->_isClockIconVisible, d->_isChevronVisible);
+    return ShadPickerTrigger::sizeHint(font(), {d->_placeholderText, sampleText, d->displayText()}, d->_isClockIconVisible, d->_isChevronVisible || d->_isEditable);
 }
 
 QSize ShadTimePicker::minimumSizeHint() const
@@ -233,12 +336,14 @@ QSize ShadTimePicker::minimumSizeHint() const
 
 bool ShadTimePicker::event(QEvent* event)
 {
+    Q_D(ShadTimePicker);
     switch (event->type())
     {
         case QEvent::LocaleChange:
         case QEvent::FontChange:
         case QEvent::LayoutDirectionChange:
         case QEvent::EnabledChange:
+            d->updateEditor();
             updateGeometry();
             update();
             break;
@@ -311,17 +416,26 @@ void ShadTimePicker::mousePressEvent(QMouseEvent* event)
     event->accept();
 }
 
+void ShadTimePicker::resizeEvent(QResizeEvent* event)
+{
+    Q_D(ShadTimePicker);
+    QWidget::resizeEvent(event);
+    d->updateEditor();
+}
+
 void ShadTimePicker::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     Q_D(ShadTimePicker);
+    const bool isEditing = d->_isEditable && d->_editor != nullptr;
     ShadPickerTrigger::Options options;
-    options.text = d->displayText();
-    options.placeholderText = d->_placeholderText;
+    options.text = isEditing ? QString() : d->displayText();
+    options.placeholderText = isEditing ? QString() : d->_placeholderText;
     options.leadingIcon = d->_isClockIconVisible ? ShadIconType::Clock : ShadIconType::None;
-    options.hasChevron = d->_isChevronVisible;
-    options.hoverProgress = d->_hoverTransition->value();
-    options.showFocusRing = hasFocus() && d->_isFocusVisible;
+    options.hasChevron = d->_isChevronVisible || isEditing;
+    options.trailingIcon = isEditing && !d->_isChevronVisible && !d->_isClockIconVisible ? ShadIconType::Clock : ShadIconType::ChevronDown;
+    options.hoverProgress = isEditing ? 0.0 : d->_hoverTransition->value();
+    options.showFocusRing = isEditing ? d->_editor->hasFocus() : hasFocus() && d->_isFocusVisible;
     QPainter painter(this);
     ShadPickerTrigger::paint(&painter, this, options);
 }

@@ -2,11 +2,14 @@
 #define SHADCOMBOBOXPRIVATE_H
 
 #include <QElapsedTimer>
+#include <QPointer>
+#include <QRect>
 #include <QRectF>
 #include <QString>
 
 #include "ShadDef.h"
 
+class QLineEdit;
 class QPainter;
 class ShadComboBox;
 class ShadComboBoxPopup;
@@ -48,6 +51,15 @@ class ShadComboBoxPrivate
         ShadComboBoxPopup* _popup{nullptr};
         QString _typeaheadBuffer;
         QElapsedTimer _typeaheadTimer;
+
+        // 可编辑并且不是多选模式
+        bool isEditing() const;
+        // 设置输入框的样式并保持在 textRect 处
+        void syncLineEdit(const QRect& textRect);
+        static void applyLineEditStyle(QLineEdit* lineEdit);
+
+        QPointer<QLineEdit> _styledLineEdit;
+        bool _isSyncingLineEdit{false};
 };
 
 #endif // SHADCOMBOBOXPRIVATE_H

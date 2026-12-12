@@ -10,9 +10,11 @@
 #include "ShadDef.h"
 
 class QPaintEvent;
+class QTextDocument;
 class QVariantAnimation;
 
 // ShadTooltip 使用的提示窗口，不对外导出
+// 文字为富文本时按 HTML 排版
 // 对应 TooltipContent：bg-foreground text-background text-xs rounded-md px-3 py-1.5，带 size-2.5 的箭头
 // 打开与关闭时淡入淡出、缩放 95% 并向锚点方向位移 8px（slide-in-from-*-2）
 class ShadTooltipWindow : public QWidget
@@ -39,6 +41,8 @@ class ShadTooltipWindow : public QWidget
         void startAnimation(qreal endValue);
 
         QString _text;
+        bool _isRichText{false};
+        QTextDocument* _document{nullptr};
         QStringList _keys;
         ShadPlacementType::Side _side{ShadPlacementType::Top};
         // 箭头在内容区交叉方向上的中心位置

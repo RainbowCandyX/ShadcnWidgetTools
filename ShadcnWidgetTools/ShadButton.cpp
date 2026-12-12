@@ -190,6 +190,40 @@ bool ShadButton::isRoundedFull() const
     return d->_isRoundedFull;
 }
 
+void ShadButton::setTextColor(const QColor& color)
+{
+    Q_D(ShadButton);
+    if (d->_textColor == color)
+    {
+        return;
+    }
+    d->_textColor = color;
+    update();
+}
+
+QColor ShadButton::getTextColor() const
+{
+    Q_D(const ShadButton);
+    return d->_textColor;
+}
+
+void ShadButton::setBackgroundColor(const QColor& color)
+{
+    Q_D(ShadButton);
+    if (d->_backgroundColor == color)
+    {
+        return;
+    }
+    d->_backgroundColor = color;
+    update();
+}
+
+QColor ShadButton::getBackgroundColor() const
+{
+    Q_D(const ShadButton);
+    return d->_backgroundColor;
+}
+
 QSize ShadButton::sizeHint() const
 {
     Q_D(const ShadButton);
@@ -315,7 +349,7 @@ void ShadButton::paintEvent(QPaintEvent* event)
     Q_UNUSED(event);
     Q_D(ShadButton);
     using namespace ShadStyleHelper;
-    const ShadButtonPrivate::VariantColors colors = ShadButtonPrivate::variantColors(d->_variant);
+    const ShadButtonPrivate::VariantColors colors = d->displayColors();
     const ShadButtonPrivate::SizeMetrics metrics = ShadButtonPrivate::sizeMetrics(d->_size);
     const qreal progress = d->_hoverTransition->value();
     const QRectF bodyRect = insetRect(rect(), kFocusRingWidth);

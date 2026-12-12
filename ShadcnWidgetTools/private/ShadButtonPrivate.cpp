@@ -105,6 +105,22 @@ ShadButtonPrivate::VariantColors ShadButtonPrivate::variantColors(ShadButtonType
     return {primary, withAlpha(primary, 0.9), text, text, transparent, false, false};
 }
 
+ShadButtonPrivate::VariantColors ShadButtonPrivate::displayColors() const
+{
+    VariantColors colors = variantColors(_variant);
+    if (_textColor.isValid())
+    {
+        colors.text = _textColor;
+        colors.hoverText = _textColor;
+    }
+    if (_backgroundColor.isValid())
+    {
+        colors.background = _backgroundColor;
+        colors.hoverBackground = ShadStyleHelper::withAlpha(_backgroundColor, 0.9);
+    }
+    return colors;
+}
+
 bool ShadButtonPrivate::hasIcon() const
 {
     Q_Q(const ShadButton);

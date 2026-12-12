@@ -6,6 +6,7 @@
 #include <QEvent>
 #include <QFont>
 #include <QKeyEvent>
+#include <QListView>
 #include <QMetaType>
 #include <QMouseEvent>
 #include <QPaintDevice>
@@ -16,11 +17,13 @@
 #include <QStyle>
 #include <QStyleOptionViewItem>
 #include <QVariant>
+#include <QWidget>
 #include <QtCore/qnamespace.h>
 #include <QtGlobal>
 
 #include "ShadIcon.h"
 #include "ShadIconType.h"
+#include "ShadItemEditor.h"
 #include "ShadListView.h"
 #include "ShadStyleHelper.h"
 #include "ShadTableDelegate.h"
@@ -39,6 +42,14 @@ namespace
     constexpr qreal kDescriptionLineHeightRatio = 1.5;
     constexpr int kTextGap = 4;
     constexpr int kTrailingPixelSize = 12;
+    // 图标模式的格子：p-2，图片 48px，图标 24px，gap-2
+    constexpr int kIconCellWidth = 96;
+    constexpr int kIconCellPadding = 8;
+    constexpr int kIconCellImageSide = 48;
+    constexpr int kIconCellIconSize = 24;
+    constexpr int kIconCellGap = 8;
+    constexpr int kIconCellTitleHeight = 20;
+    constexpr int kIconCellHeight = 2 * kIconCellPadding + kIconCellImageSide + kIconCellGap + kIconCellTitleHeight;
 } // namespace
 
 ShadListDelegate::ShadListDelegate(QObject* parent)
@@ -109,8 +120,90 @@ void ShadListDelegate::setFocusVisible(bool visible)
     _isFocusVisible = visible;
 }
 
+bool ShadListDelegate::isIconMode(const QStyleOptionViewItem& option)
+{
+    const QListView* view = qobject_cast<const QListView*>(option.widget);
+    return view != nullptr && view->viewMode() == QListView::IconMode;
+}
+
+void ShadListDelegate::paintIconCell(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    using namespace ShadStyleHelper;
+    const QRect rect = option.rect;
+    const bool isEnabled = option.state.testFlag(QStyle::State_Enabled) && index.flags().testFlag(Qt::ItemIsEnabled);
+    const bool isSelected = option.state.testFlag(QStyle::State_Selected);
+    const bool isHovered = isEnabled && _hoveredIndex.isValid() && _hoveredIndex == index;
+    const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
+    painter->save();
+    painter->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
+    if (!isEnabled)
+    {
+        painter->setOpacity(kDisabledOpacity);
+    }
+    const QRectF backgroundRect(rect);
+    if (isSelected)
+    {
+        fillRoundedRect(painter, backgroundRect, radius, shadTheme->getColor(ShadThemeType::Accent));
+    }
+    else if (isHovered)
+    {
+        fillRoundedRect(painter, backgroundRect, radius, shadTheme->getColor(ShadThemeType::Muted));
+    }
+    if (_isFocusVisible && option.state.testFlag(QStyle::State_HasFocus))
+    {
+        strokeRoundedRect(painter, backgroundRect, radius, shadTheme->getColor(ShadThemeType::Ring), kFocusRingStroke);
+    }
+
+    QColor titleColor = shadTheme->getColor(ShadThemeType::Foreground);
+    const QVariant foreground = index.data(Qt::ForegroundRole);
+    if (isSelected)
+    {
+        titleColor = shadTheme->getColor(ShadThemeType::AccentForeground);
+    }
+    else if (foreground.canConvert<QBrush>())
+    {
+        titleColor = foreground.value<QBrush>().color();
+    }
+
+    const QRect mediaRect(rect.left() + (rect.width() - kIconCellImageSide) / 2, rect.top() + kIconCellPadding, kIconCellImageSide, kIconCellImageSide);
+    const QVariant iconData = index.data(ShadListView::IconRole);
+    const ShadIconType::IconName icon = iconData.isValid() ? static_cast<ShadIconType::IconName>(iconData.toInt()) : ShadIconType::None;
+    if (icon != ShadIconType::None)
+    {
+        ShadIcon::paint(painter, QRectF(mediaRect), icon, titleColor, kIconCellIconSize);
+    }
+    else
+    {
+        const QVariant decoration = index.data(Qt::DecorationRole);
+        const QPixmap pixmap = decoration.isValid() ? ShadTableDelegate::renderedImage(decoration, mediaRect.size(), _imageShape, painter->device()->devicePixelRatioF()) : QPixmap();
+        if (!pixmap.isNull())
+        {
+            painter->drawPixmap(mediaRect, pixmap);
+        }
+    }
+
+    QFont titleFont = option.font;
+    titleFont.setPixelSize(kTitlePixelSize);
+    titleFont.setWeight(QFont::Medium);
+    const QVariant fontData = index.data(Qt::FontRole);
+    if (fontData.canConvert<QFont>())
+    {
+        titleFont = fontData.value<QFont>().resolve(titleFont);
+    }
+    const QRect titleRect(rect.left() + kIconCellPadding, mediaRect.bottom() + 1 + kIconCellGap, rect.width() - 2 * kIconCellPadding, kIconCellTitleHeight);
+    painter->setFont(titleFont);
+    painter->setPen(titleColor);
+    painter->drawText(titleRect, Qt::AlignCenter, elideText(titleFont, index.data(Qt::DisplayRole).toString(), titleRect.width()));
+    painter->restore();
+}
+
 void ShadListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
+    if (isIconMode(option))
+    {
+        paintIconCell(painter, option, index);
+        return;
+    }
     using namespace ShadStyleHelper;
     const QRect rect = option.rect;
     // 行内元素按 LTR 计算，再按布局方向镜像
@@ -251,10 +344,30 @@ void ShadListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
 QSize ShadListDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
-    Q_UNUSED(option);
     Q_UNUSED(index);
+    if (isIconMode(option))
+    {
+        return QSize(kIconCellWidth, kIconCellHeight);
+    }
     // 所有行等高，宽度由视图决定
     return QSize(2 * horizontalPadding(), rowHeight(_itemSize, showsDescription()));
+}
+
+QWidget* ShadListDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    Q_UNUSED(option);
+    return ShadItemEditor::create(parent, index);
+}
+
+void ShadListDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    Q_UNUSED(index);
+    QRect cellRect = option.rect;
+    if (isIconMode(option))
+    {
+        cellRect.setTop(cellRect.bottom() + 1 - kIconCellPadding - kIconCellTitleHeight - kIconCellPadding);
+    }
+    editor->setGeometry(ShadItemEditor::geometry(cellRect));
 }
 
 bool ShadListDelegate::editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index)

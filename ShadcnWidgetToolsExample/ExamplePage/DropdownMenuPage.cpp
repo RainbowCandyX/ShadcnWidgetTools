@@ -5,6 +5,7 @@
 #include <QPointer>
 #include <QString>
 
+#include <initializer_list>
 #include <memory>
 
 #include "ExampleI18n.h"
@@ -115,6 +116,40 @@ DropdownMenuPage::DropdownMenuPage(QWidget* parent)
     });
     connect(moreButton, &ShadButton::clicked, moreMenu, [moreMenu, moreButton]() { moreMenu->popup(moreButton, Qt::AlignRight); });
     addRow(destructiveCard, {moreButton});
+
+    ShadCard* actionCard = addSection([] { return tr("已有 QAction 与同步弹出"); }, [] { return tr("addAction 加入已有的 QAction，exec 阻塞到菜单关闭并返回被点击的菜单项；带 QKeySequence 的菜单项在窗口内按快捷键即可触发"); });
+    ShadButton* execButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadLabel* execLabel = new ShadLabel(this);
+    execLabel->setColorRole(ShadThemeType::MutedForeground);
+    ShadDropdownMenu* execMenu = new ShadDropdownMenu(this);
+    execMenu->setToolTipsVisible(true);
+    QAction* saveAction = new QAction(this);
+    QAction* printAction = new QAction(this);
+    execMenu->addAction(saveAction, ShadIconType::Save);
+    execMenu->addAction(printAction, ShadIconType::Printer);
+    execMenu->addSeparator();
+    QAction* exportAction = execMenu->addItem(QString(), ShadIconType::Download, QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_E));
+    ExampleI18n::bind(execMenu, [execButton, execLabel, saveAction, printAction, exportAction]()
+    {
+        execButton->setText(tr("打开菜单"));
+        execLabel->setText(tr("尚未选择"));
+        saveAction->setText(tr("保存"));
+        saveAction->setToolTip(tr("保存当前文档"));
+        printAction->setText(tr("打印"));
+        exportAction->setText(tr("导出"));
+    });
+    for (QAction* action : {saveAction, printAction, exportAction})
+    {
+        connect(action, &QAction::triggered, execLabel, [execLabel, action]() { execLabel->setText(tr("已触发：%1").arg(action->text())); });
+    }
+    connect(execButton, &ShadButton::clicked, execMenu, [execMenu, execButton, execLabel]()
+    {
+        if (execMenu->exec(execButton) == nullptr)
+        {
+            execLabel->setText(tr("已取消"));
+        }
+    });
+    addRow(actionCard, {execButton, execLabel});
 }
 
 DropdownMenuPage::~DropdownMenuPage()

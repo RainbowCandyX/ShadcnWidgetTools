@@ -1,13 +1,19 @@
 #include "ShadLuaBindings.h"
 
 #include <QBoxLayout>
+#include <QBrush>
+#include <QColor>
 #include <QComboBox>
+#include <QDate>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLayout>
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QTextCharFormat>
+#include <QTextFormat>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -71,6 +77,18 @@ namespace
         QString value;
         ShadLuaStack::getString(L, index, value);
         return value;
+    }
+
+    // ISO 格式
+    bool getDate(lua_State* L, int index, QDate& value)
+    {
+        QString text;
+        if (!ShadLuaStack::getString(L, index, text))
+        {
+            return false;
+        }
+        value = QDate::fromString(text, Qt::ISODate);
+        return value.isValid();
     }
 
     // new(orientation, parent) 或 new(parent)
@@ -240,7 +258,9 @@ namespace
         ShadLuaClass<ShadRadioButton>("RadioButton").constructor(&ShadLuaBind::newWithText<ShadRadioButton>);
         ShadLuaClass<ShadComboBox>("ComboBox").constructor(&ShadLuaBind::newWithParent<ShadComboBox>);
         ShadLuaClass<ShadSlider>("Slider").constructor(&newWithOrientation<ShadSlider>);
-        ShadLuaClass<ShadProgress>("Progress").constructor(&ShadLuaBind::newWithParent<ShadProgress>);
+        ShadLuaClass<ShadProgress> progress("Progress");
+        progress.constructor(&ShadLuaBind::newWithParent<ShadProgress>);
+        progress.method("setRange", &ShadProgress::setRange);
         ShadLuaClass<ShadSeparator>("Separator").constructor(&newWithOrientation<ShadSeparator>);
         ShadLuaClass<ShadSkeleton>("Skeleton").constructor(&ShadLuaBind::newWithParent<ShadSkeleton>);
         ShadLuaClass<ShadMarquee>("Marquee").constructor(&ShadLuaBind::newWithText<ShadMarquee>);
@@ -250,9 +270,156 @@ namespace
         ShadLuaClass<ShadStatistic>("Statistic").constructor(&ShadLuaBind::newWithText<ShadStatistic>);
         ShadLuaClass<ShadQrCode>("QrCode").constructor(&ShadLuaBind::newWithText<ShadQrCode>);
         ShadLuaClass<ShadAvatar>("Avatar").constructor(&ShadLuaBind::newWithText<ShadAvatar>);
-        ShadLuaClass<ShadCalendar>("Calendar").constructor(&ShadLuaBind::newWithParent<ShadCalendar>);
         ShadLuaClass<ShadDatePicker>("DatePicker").constructor(&ShadLuaBind::newWithParent<ShadDatePicker>);
         ShadLuaClass<ShadPagination>("Pagination").constructor(&ShadLuaBind::newWithParent<ShadPagination>);
+
+        ShadLuaClass<ShadCalendar> calendar("Calendar");
+        calendar.constructor(&ShadLuaBind::newWithParent<ShadCalendar>);
+        // setDisabledDates({"2026-01-31", ...})
+        calendar.rawMethod("setDisabledDates", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            QStringList texts;
+            if (!lua_isnoneornil(L, 2) && !ShadLuaStack::getStringList(L, 2, texts))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            QList<QDate> dates;
+            for (int position = 0; position < texts.size(); ++position)
+            {
+                const QDate date = QDate::fromString(texts.at(position), Qt::ISODate);
+                if (!date.isValid())
+                {
+                    return ShadLuaStack::argumentError(L, 1);
+                }
+                dates.append(date);
+            }
+            self->setDisabledDates(dates);
+            return 0;
+        });
+        calendar.rawMethod("getDisabledDates", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            const QList<QDate> dates = self->getDisabledDates();
+            QStringList texts;
+            for (const QDate& date : dates)
+            {
+                texts.append(date.toString(Qt::ISODate));
+            }
+            ShadLuaStack::pushStringList(L, texts);
+            return 1;
+        });
+        // setDisabledDaysOfWeek({6, 7})，1 为周一
+        calendar.rawMethod("setDisabledDaysOfWeek", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            QList<int> values;
+            if (!lua_isnoneornil(L, 2) && !ShadLuaStack::getIntList(L, 2, values))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            QList<Qt::DayOfWeek> days;
+            for (int position = 0; position < values.size(); ++position)
+            {
+                const int value = values.at(position);
+                if (value < Qt::Monday || value > Qt::Sunday)
+                {
+                    return ShadLuaStack::argumentError(L, 1);
+                }
+                days.append(static_cast<Qt::DayOfWeek>(value));
+            }
+            self->setDisabledDaysOfWeek(days);
+            return 0;
+        });
+        calendar.rawMethod("getDisabledDaysOfWeek", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            const QList<Qt::DayOfWeek> days = self->getDisabledDaysOfWeek();
+            QList<int> values;
+            for (const Qt::DayOfWeek day : days)
+            {
+                values.append(int(day));
+            }
+            ShadLuaStack::pushIntList(L, values);
+            return 1;
+        });
+        calendar.rawMethod("isDateSelectable", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            QDate date;
+            if (!getDate(L, 2, date))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            lua_pushboolean(L, self->isDateSelectable(date) ? 1 : 0);
+            return 1;
+        });
+        // setDateTextFormat(date, {foreground, background, fontWeight, toolTip})，省略表时清除
+        calendar.rawMethod("setDateTextFormat", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            QDate date;
+            if (!getDate(L, 2, date))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            QTextCharFormat format;
+            if (lua_type(L, 3) == LUA_TTABLE)
+            {
+                QColor color;
+                lua_getfield(L, 3, "foreground");
+                if (ShadLuaStack::getColor(L, -1, color))
+                {
+                    format.setForeground(color);
+                }
+                lua_getfield(L, 3, "background");
+                if (ShadLuaStack::getColor(L, -1, color))
+                {
+                    format.setBackground(color);
+                }
+                qint64 weight = 0;
+                lua_getfield(L, 3, "fontWeight");
+                if (ShadLuaStack::getInteger(L, -1, weight))
+                {
+                    format.setFontWeight(int(weight));
+                }
+                QString toolTip;
+                lua_getfield(L, 3, "toolTip");
+                if (ShadLuaStack::getString(L, -1, toolTip))
+                {
+                    format.setToolTip(toolTip);
+                }
+                lua_pop(L, 4);
+            }
+            self->setDateTextFormat(date, format);
+            return 0;
+        });
+        calendar.rawMethod("getDateTextFormat", [](lua_State* L, ShadCalendar* self) -> int
+        {
+            QDate date;
+            if (!getDate(L, 2, date))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            const QTextCharFormat format = self->getDateTextFormat(date);
+            lua_createtable(L, 0, 4);
+            if (format.hasProperty(QTextFormat::ForegroundBrush))
+            {
+                ShadLuaStack::pushColor(L, format.foreground().color());
+                lua_setfield(L, -2, "foreground");
+            }
+            if (format.hasProperty(QTextFormat::BackgroundBrush))
+            {
+                ShadLuaStack::pushColor(L, format.background().color());
+                lua_setfield(L, -2, "background");
+            }
+            if (format.hasProperty(QTextFormat::FontWeight))
+            {
+                lua_pushinteger(L, format.fontWeight());
+                lua_setfield(L, -2, "fontWeight");
+            }
+            if (!format.toolTip().isEmpty())
+            {
+                ShadLuaStack::pushString(L, format.toolTip());
+                lua_setfield(L, -2, "toolTip");
+            }
+            return 1;
+        });
+        calendar.method("clearDateTextFormats", &ShadCalendar::clearDateTextFormats);
 
         // addItem(text)
         ShadLuaClass<ShadSegmented> segmented("Segmented");

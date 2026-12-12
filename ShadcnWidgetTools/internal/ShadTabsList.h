@@ -17,9 +17,14 @@ class QFocusEvent;
 class QKeyEvent;
 class QMouseEvent;
 class QPaintEvent;
+class QPainter;
+class QResizeEvent;
+class QVariantAnimation;
+class QWheelEvent;
 class ShadTransition;
 
 // ShadTabs 的标签栏（对应 TabsList + TabsTrigger），所有标签在本组件内绘制
+// 横向标签总宽超出组件宽度时可以滚动
 // Default：bg-muted rounded-lg p-[3px]，横向高 h-9，选中项 bg-background shadow-sm；Line：背景透明，标签之间 gap-1，选中项显示 2px 指示线
 // 横向时各标签等宽（flex-1，宽度取最宽的标签）；纵向时标签占满宽度，内容靠起始侧
 // 键盘：Tab 聚焦到当前标签，方向键与 Home / End 在可用的标签之间移动焦点并循环；activateOnFocus 关闭时回车或空格才切换
@@ -72,6 +77,8 @@ class ShadTabsList : public QWidget
         void focusInEvent(QFocusEvent* event) override;
         void focusOutEvent(QFocusEvent* event) override;
         void changeEvent(QEvent* event) override;
+        void wheelEvent(QWheelEvent* event) override;
+        void resizeEvent(QResizeEvent* event) override;
         void paintEvent(QPaintEvent* event) override;
 
     private:
@@ -104,6 +111,13 @@ class ShadTabsList : public QWidget
         void setHoverIndex(int index);
         void moveFocusTo(int index);
         void updateActiveTransitions();
+        // 未溢出时为 0
+        int maximumScroll() const;
+        int scrollOffset() const;
+        QRect clipRect() const;
+        void scrollTo(int offset, bool animated);
+        void ensureTabVisible(int index, bool animated);
+        void paintTabs(QPainter* painter) const;
 
         QList<Tab> _tabs;
         int _currentIndex{-1};
@@ -115,6 +129,8 @@ class ShadTabsList : public QWidget
         ShadTabsType::Variant _variant{ShadTabsType::Default};
         Qt::Orientation _orientation{Qt::Horizontal};
         bool _isActivateOnFocus{false};
+        int _scrollOffset{0};
+        QVariantAnimation* _scrollAnimation{nullptr};
 };
 
 #endif // SHADTABSLIST_H

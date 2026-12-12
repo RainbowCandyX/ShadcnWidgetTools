@@ -1,12 +1,17 @@
 #include "ShadDropdownMenuPrivate.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QColor>
 #include <QCoreApplication>
 #include <QEvent>
+#include <QEventLoop>
 #include <QFont>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QKeySequence>
 #include <QMouseEvent>
+#include <QObject>
 #include <QPainter>
 #include <QPointF>
 #include <QPointer>
@@ -105,6 +110,83 @@ ShadDropdownMenuPrivate::ShadDropdownMenuPrivate()
 
 ShadDropdownMenuPrivate::~ShadDropdownMenuPrivate()
 {
+}
+
+int ShadDropdownMenuPrivate::indexOfAction(const QAction* action) const
+{
+    if (action == nullptr)
+    {
+        return -1;
+    }
+    for (int index = 0; index < int(_entries.size()); ++index)
+    {
+        if (_entries.at(index).action == action)
+        {
+            return index;
+        }
+    }
+    return -1;
+}
+
+ShadDropdownMenuPrivate::Entry ShadDropdownMenuPrivate::entryForAction(QAction* action, ShadIconType::IconName icon)
+{
+    Entry entry;
+    entry.action = action;
+    entry.icon = icon;
+    entry.isExternal = true;
+    if (action->isSeparator())
+    {
+        entry.kind = EntryKind::Separator;
+    }
+    else if (action->isCheckable())
+    {
+        const QActionGroup* group = action->actionGroup();
+        entry.kind = group != nullptr && group->isExclusive() ? EntryKind::RadioItem : EntryKind::CheckableItem;
+    }
+    else
+    {
+        entry.kind = EntryKind::Item;
+    }
+    return entry;
+}
+
+QString ShadDropdownMenuPrivate::shortcutDisplayText(const Entry& entry)
+{
+    if (!entry.shortcutText.isEmpty() || entry.action == nullptr)
+    {
+        return entry.shortcutText;
+    }
+    return entry.action->shortcut().toString(QKeySequence::NativeText);
+}
+
+bool ShadDropdownMenuPrivate::hasEntryIcon(const Entry& entry)
+{
+    return entry.icon != ShadIconType::None || (entry.action != nullptr && !entry.action->icon().isNull());
+}
+
+bool ShadDropdownMenuPrivate::hasExplicitToolTip(const QAction* action)
+{
+    const QString toolTip = action->toolTip();
+    return !toolTip.isEmpty() && toolTip != action->iconText();
+}
+
+QAction* ShadDropdownMenuPrivate::waitForTrigger()
+{
+    Q_Q(ShadDropdownMenu);
+    if (!q->isVisible())
+    {
+        return nullptr;
+    }
+    const QPointer<ShadDropdownMenu> guard(q);
+    QEventLoop loop;
+    QObject::connect(q, &ShadDropdownMenu::aboutToHide, &loop, &QEventLoop::quit);
+    QObject::connect(q, &QObject::destroyed, &loop, &QEventLoop::quit);
+    loop.exec();
+    if (guard.isNull())
+    {
+        return nullptr;
+    }
+    return _triggeredAction.data();
 }
 
 bool ShadDropdownMenuPrivate::isVisibleEntry(int index) const
@@ -232,13 +314,14 @@ QSize ShadDropdownMenuPrivate::cardSize() const
             case EntryKind::Submenu:
                 {
                     width = (entry.isInset ? kInsetPadding : kItemPaddingX) + textWidth(itemFont, displayText(entry.action)) + kItemPaddingX;
-                    if (entry.icon != ShadIconType::None)
+                    if (hasEntryIcon(entry))
                     {
                         width += kIconSize + kIconGap;
                     }
-                    if (entry.kind == EntryKind::Item && !entry.shortcutText.isEmpty())
+                    const QString shortcutText = entry.kind == EntryKind::Item ? shortcutDisplayText(entry) : QString();
+                    if (!shortcutText.isEmpty())
                     {
-                        width += kShortcutGap + textWidth(itemShortcutFont, entry.shortcutText);
+                        width += kShortcutGap + textWidth(itemShortcutFont, shortcutText);
                     }
                     if (entry.kind == EntryKind::Submenu)
                     {
@@ -360,6 +443,7 @@ void ShadDropdownMenuPrivate::activate(int index, bool isKeyboard)
         q->update();
         return;
     }
+    rootMenu()->d_func()->_triggeredAction = action;
     rootMenu()->hide();
     q->hide();
     Q_EMIT q->itemTriggered(action);
@@ -519,6 +603,7 @@ void ShadDropdownMenuPrivate::showAt(const QPoint& cardTopLeft, ShadPlacementTyp
     Q_Q(ShadDropdownMenu);
     _side = side;
     _highlightIndex = -1;
+    _triggeredAction = nullptr;
     _typeaheadBuffer.clear();
     const QSize card = cardSize();
     q->setGeometry(cardTopLeft.x() - kShadowMargin, cardTopLeft.y() - kShadowMargin, card.width() + 2 * kShadowMargin, card.height() + 2 * kShadowMargin);
@@ -633,10 +718,17 @@ void ShadDropdownMenuPrivate::paintEntry(QPainter* painter, int index) const
     const bool isCheckable = entry.kind == EntryKind::CheckableItem || entry.kind == EntryKind::RadioItem;
     int left = rowRect.left() + ((entry.isInset || (isCheckable && _isMenubarStyle)) ? kInsetPadding : kItemPaddingX);
     int right = rowRect.right() + 1 - ((isCheckable && !_isMenubarStyle) ? kCheckablePaddingRight : kItemPaddingX);
-    if (!isCheckable && entry.icon != ShadIconType::None)
+    if (!isCheckable && hasEntryIcon(entry))
     {
-        const QRectF iconRect(left, rowRect.top() + (rowRect.height() - kIconSize) / 2, kIconSize, kIconSize);
-        ShadIcon::paint(painter, visualRect(direction, QRectF(rowRect), iconRect), entry.icon, textColor, kIconSize);
+        const QRectF iconRect = visualRect(direction, QRectF(rowRect), QRectF(left, rowRect.top() + (rowRect.height() - kIconSize) / 2, kIconSize, kIconSize));
+        if (entry.icon != ShadIconType::None)
+        {
+            ShadIcon::paint(painter, iconRect, entry.icon, textColor, kIconSize);
+        }
+        else
+        {
+            entry.action->icon().paint(painter, iconRect.toRect());
+        }
         left += kIconSize + kIconGap;
     }
     if (entry.kind == EntryKind::Submenu)
@@ -646,15 +738,16 @@ void ShadDropdownMenuPrivate::paintEntry(QPainter* painter, int index) const
         ShadIcon::paint(painter, visualRect(direction, QRectF(rowRect), chevronRect), chevron, textColor, kIconSize);
         right -= kIconSize + kShortcutGap;
     }
-    if (entry.kind == EntryKind::Item && !entry.shortcutText.isEmpty())
+    const QString shortcutText = entry.kind == EntryKind::Item ? shortcutDisplayText(entry) : QString();
+    if (!shortcutText.isEmpty())
     {
         // 快捷键位于结束侧（ml-auto），高亮时与文字同色
         const QFont font = shortcutFont(q->font());
-        const int shortcutWidth = textWidth(font, entry.shortcutText);
+        const int shortcutWidth = textWidth(font, shortcutText);
         const QColor shortcutColor = isHighlighted && !entry.isDestructive ? shadTheme->getColor(ShadThemeType::AccentForeground) : shadTheme->getColor(ShadThemeType::MutedForeground);
         painter->setFont(font);
         painter->setPen(shortcutColor);
-        painter->drawText(visualRect(direction, rowRect, QRect(right - shortcutWidth, rowRect.top(), shortcutWidth, rowRect.height())), visualAlignment(direction, Qt::AlignRight | Qt::AlignVCenter), entry.shortcutText);
+        painter->drawText(visualRect(direction, rowRect, QRect(right - shortcutWidth, rowRect.top(), shortcutWidth, rowRect.height())), visualAlignment(direction, Qt::AlignRight | Qt::AlignVCenter), shortcutText);
         right -= shortcutWidth + kShortcutGap;
     }
     const QRect textRect = visualRect(direction, rowRect, QRect(left, rowRect.top(), qMax(0, right - left), rowRect.height()));

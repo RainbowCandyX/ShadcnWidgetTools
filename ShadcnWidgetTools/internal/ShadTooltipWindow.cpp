@@ -1,17 +1,22 @@
 #include "ShadTooltipWindow.h"
 
 #include <QAbstractAnimation>
+#include <QAbstractTextDocumentLayout>
 #include <QColor>
 #include <QEasingCurve>
 #include <QFont>
 #include <QFontMetrics>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QPalette>
 #include <QPointF>
 #include <QRectF>
+#include <QTextDocument>
+#include <QTextOption>
 #include <QVariant>
 #include <QVariantAnimation>
 #include <QtGlobal>
+#include <QtMath>
 
 #include <utility>
 
@@ -84,6 +89,21 @@ void ShadTooltipWindow::showFor(const QRect& anchorRect, const QString& text, co
     _text = text;
     _keys = keys;
     setLayoutDirection(direction);
+    _isRichText = Qt::mightBeRichText(text);
+    if (_isRichText)
+    {
+        if (_document == nullptr)
+        {
+            _document = new QTextDocument(this);
+            _document->setDocumentMargin(0);
+        }
+        QTextOption option = _document->defaultTextOption();
+        option.setTextDirection(direction);
+        option.setWrapMode(QTextOption::WordWrap);
+        _document->setDefaultTextOption(option);
+        _document->setDefaultFont(tooltipFont(font()));
+        _document->setHtml(text);
+    }
     const QSize content = contentSize();
     // 箭头居中对准锚点（align="center"），内容与锚点之间留出箭头的长度
     const ShadPlacement::Result placement = ShadPlacement::place(anchorRect, content, side, ShadPlacementType::Center, kArrowLength, direction);
@@ -226,12 +246,25 @@ void ShadTooltipWindow::paintEvent(QPaintEvent* event)
     }
     keysWidth += qMax(0, int(_keys.size()) - 1) * kKeyGap;
     const qreal textWidth = qMax<qreal>(0.0, inner.width() - (_keys.isEmpty() ? 0 : keysWidth + kKeysGap));
-    if (!_text.isEmpty())
+    // 不随窗口特效变透明
+    const QColor textColor = shadTheme->getColor(shadTheme->getThemeMode(), ShadThemeType::Background);
+    const QRectF logicalText(inner.left(), inner.top(), textWidth, inner.height());
+    if (_isRichText)
+    {
+        const QRectF textRect = visualRect(direction, inner, logicalText);
+        _document->setTextWidth(textWidth);
+        QAbstractTextDocumentLayout::PaintContext context;
+        context.palette.setColor(QPalette::Text, textColor);
+        context.palette.setColor(QPalette::Link, textColor);
+        painter.save();
+        painter.translate(textRect.left(), textRect.top() + qMax<qreal>(0.0, (textRect.height() - _document->size().height()) / 2.0));
+        _document->documentLayout()->draw(&painter, context);
+        painter.restore();
+    }
+    else if (!_text.isEmpty())
     {
         painter.setFont(font);
-        // 不随窗口特效变透明
-        painter.setPen(shadTheme->getColor(shadTheme->getThemeMode(), ShadThemeType::Background));
-        const QRectF logicalText(inner.left(), inner.top(), textWidth, inner.height());
+        painter.setPen(textColor);
         painter.drawText(visualRect(direction, inner, logicalText), visualAlignment(direction, Qt::AlignLeft | Qt::AlignVCenter) | Qt::TextWordWrap, _text);
     }
     qreal keyLeft = inner.left() + (_text.isEmpty() ? 0.0 : textWidth + kKeysGap);
@@ -248,7 +281,17 @@ QSize ShadTooltipWindow::contentSize() const
 {
     const QFont font = tooltipFont(this->font());
     QSize textSize;
-    if (!_text.isEmpty())
+    if (_isRichText)
+    {
+        _document->setTextWidth(-1);
+        const int idealWidth = qCeil(_document->idealWidth());
+        if (idealWidth > kMaxTextWidth)
+        {
+            _document->setTextWidth(kMaxTextWidth);
+        }
+        textSize = QSize(qMin(idealWidth, kMaxTextWidth), qCeil(_document->size().height()));
+    }
+    else if (!_text.isEmpty())
     {
         const QRect bounds = QFontMetrics(font).boundingRect(QRect(0, 0, kMaxTextWidth, 100000), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, _text);
         // 单行文字用浮点宽度向上取整，避免被换行

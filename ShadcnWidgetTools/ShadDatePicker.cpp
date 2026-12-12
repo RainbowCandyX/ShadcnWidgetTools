@@ -9,6 +9,7 @@
 #include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QResizeEvent>
 #include <QSizePolicy>
 #include <QString>
 #include <QStringList>
@@ -19,6 +20,7 @@
 #include "ShadCalendar.h"
 #include "ShadDatePickerPrivate.h"
 #include "ShadIconType.h"
+#include "ShadPickerEditor.h"
 #include "ShadPickerTrigger.h"
 #include "ShadPopover.h"
 #include "ShadPopoverPrivate.h"
@@ -59,6 +61,10 @@ ShadDatePicker::~ShadDatePicker()
     Q_D(ShadDatePicker);
     // 私有数据先于子组件释放，断开捕获 d 的连接
     QObject::disconnect(d->_calendar, nullptr, this, nullptr);
+    if (d->_editor != nullptr)
+    {
+        QObject::disconnect(d->_editor, nullptr, this, nullptr);
+    }
 }
 
 void ShadDatePicker::setMode(ShadDatePickerType::Mode mode)
@@ -73,6 +79,7 @@ void ShadDatePicker::setMode(ShadDatePickerType::Mode mode)
     d->_rangeStart = QDate();
     d->_rangeEnd = QDate();
     d->syncCalendar();
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -93,6 +100,7 @@ void ShadDatePicker::setDate(const QDate& date)
     }
     d->_date = value;
     d->syncCalendar();
+    d->updateEditor();
     updateGeometry();
     update();
     Q_EMIT dateChanged(value);
@@ -158,6 +166,7 @@ void ShadDatePicker::setPlaceholderText(const QString& text)
 {
     Q_D(ShadDatePicker);
     d->_placeholderText = text;
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -172,6 +181,7 @@ void ShadDatePicker::setDisplayFormat(const QString& format)
 {
     Q_D(ShadDatePicker);
     d->_displayFormat = format;
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -192,6 +202,7 @@ void ShadDatePicker::setCalendarIconVisible(bool visible)
 {
     Q_D(ShadDatePicker);
     d->_isCalendarIconVisible = visible;
+    d->updateEditor();
     updateGeometry();
     update();
 }
@@ -228,6 +239,49 @@ bool ShadDatePicker::isCloseOnSelect() const
     return d->_isCloseOnSelect;
 }
 
+void ShadDatePicker::setEditable(bool editable)
+{
+    Q_D(ShadDatePicker);
+    if (d->_isEditable == editable)
+    {
+        return;
+    }
+    d->_isEditable = editable;
+    d->updateEditor();
+    updateGeometry();
+    update();
+}
+
+bool ShadDatePicker::isEditable() const
+{
+    Q_D(const ShadDatePicker);
+    return d->_isEditable;
+}
+
+void ShadDatePicker::setMinimumDate(const QDate& date)
+{
+    Q_D(ShadDatePicker);
+    d->_calendar->setMinimumDate(date);
+}
+
+QDate ShadDatePicker::getMinimumDate() const
+{
+    Q_D(const ShadDatePicker);
+    return d->_calendar->getMinimumDate();
+}
+
+void ShadDatePicker::setMaximumDate(const QDate& date)
+{
+    Q_D(ShadDatePicker);
+    d->_calendar->setMaximumDate(date);
+}
+
+QDate ShadDatePicker::getMaximumDate() const
+{
+    Q_D(const ShadDatePicker);
+    return d->_calendar->getMaximumDate();
+}
+
 ShadCalendar* ShadDatePicker::calendar() const
 {
     Q_D(const ShadDatePicker);
@@ -240,6 +294,10 @@ void ShadDatePicker::showPopup()
     if (d->_popover->isVisible())
     {
         return;
+    }
+    if (d->_editor != nullptr && d->_editor->isActive() && d->_editor->hasPendingText())
+    {
+        d->commitText(d->_editor->text());
     }
     // 浮层是独立窗口，不继承触发框的 locale，这里同步；布局方向由 popup 按锚点同步
     d->_popover->setLocale(locale());
@@ -270,7 +328,7 @@ QSize ShadDatePicker::sizeHint() const
     // 文字宽度取占位文字、当前文字与示例日期中最宽的一个，选择日期后宽度不跳动
     const QDate sample(ShadDatePickerPrivate::kSampleYear, ShadDatePickerPrivate::kSampleMonth, ShadDatePickerPrivate::kSampleDay);
     const QString sampleText = d->_mode == ShadDatePickerType::SingleDate ? d->formatDate(sample) : QStringLiteral("%1 - %2").arg(d->formatDate(sample), d->formatDate(sample));
-    return ShadPickerTrigger::sizeHint(font(), {d->_placeholderText, sampleText, d->displayText()}, d->_isCalendarIconVisible, d->_isChevronVisible);
+    return ShadPickerTrigger::sizeHint(font(), {d->_placeholderText, sampleText, d->displayText()}, d->_isCalendarIconVisible, d->_isChevronVisible || d->isEditorActive());
 }
 
 QSize ShadDatePicker::minimumSizeHint() const
@@ -280,12 +338,14 @@ QSize ShadDatePicker::minimumSizeHint() const
 
 bool ShadDatePicker::event(QEvent* event)
 {
+    Q_D(ShadDatePicker);
     switch (event->type())
     {
         case QEvent::LocaleChange:
         case QEvent::FontChange:
         case QEvent::LayoutDirectionChange:
         case QEvent::EnabledChange:
+            d->updateEditor();
             updateGeometry();
             update();
             break;
@@ -358,17 +418,26 @@ void ShadDatePicker::mousePressEvent(QMouseEvent* event)
     event->accept();
 }
 
+void ShadDatePicker::resizeEvent(QResizeEvent* event)
+{
+    Q_D(ShadDatePicker);
+    QWidget::resizeEvent(event);
+    d->updateEditor();
+}
+
 void ShadDatePicker::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     Q_D(ShadDatePicker);
+    const bool isEditing = d->isEditorActive() && d->_editor != nullptr;
     ShadPickerTrigger::Options options;
-    options.text = d->displayText();
-    options.placeholderText = d->_placeholderText;
+    options.text = isEditing ? QString() : d->displayText();
+    options.placeholderText = isEditing ? QString() : d->_placeholderText;
     options.leadingIcon = d->_isCalendarIconVisible ? ShadIconType::Calendar : ShadIconType::None;
-    options.hasChevron = d->_isChevronVisible;
-    options.hoverProgress = d->_hoverTransition->value();
-    options.showFocusRing = hasFocus() && d->_isFocusVisible;
+    options.hasChevron = d->_isChevronVisible || isEditing;
+    options.trailingIcon = isEditing && !d->_isChevronVisible && !d->_isCalendarIconVisible ? ShadIconType::Calendar : ShadIconType::ChevronDown;
+    options.hoverProgress = isEditing ? 0.0 : d->_hoverTransition->value();
+    options.showFocusRing = isEditing ? d->_editor->hasFocus() : hasFocus() && d->_isFocusVisible;
     QPainter painter(this);
     ShadPickerTrigger::paint(&painter, this, options);
 }

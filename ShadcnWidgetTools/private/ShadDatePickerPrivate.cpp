@@ -1,9 +1,11 @@
 #include "ShadDatePickerPrivate.h"
 
 #include <QChar>
+#include <QObject>
 
 #include "ShadCalendar.h"
 #include "ShadDatePicker.h"
+#include "ShadPickerEditor.h"
 #include "ShadPopover.h"
 
 namespace
@@ -76,6 +78,7 @@ void ShadDatePickerPrivate::onCalendarDateClicked()
         if (_date != date)
         {
             _date = date;
+            updateEditor();
             q->updateGeometry();
             q->update();
             Q_EMIT q->dateChanged(date);
@@ -95,6 +98,47 @@ void ShadDatePickerPrivate::onCalendarDateClicked()
     {
         q->hidePopup();
     }
+}
+
+bool ShadDatePickerPrivate::isEditorActive() const
+{
+    return _isEditable && _mode == ShadDatePickerType::SingleDate;
+}
+
+void ShadDatePickerPrivate::updateEditor()
+{
+    Q_Q(ShadDatePicker);
+    if (_editor == nullptr)
+    {
+        if (!isEditorActive())
+        {
+            return;
+        }
+        _editor = new ShadPickerEditor(q);
+        QObject::connect(_editor, &ShadPickerEditor::committed, q, [this](const QString& text) { commitText(text); });
+        QObject::connect(_editor, &ShadPickerEditor::popupRequested, q, [q]() { q->showPopup(); });
+    }
+    _editor->sync(isEditorActive(), _isCalendarIconVisible, displayText(), _placeholderText);
+}
+
+void ShadDatePickerPrivate::commitText(const QString& text)
+{
+    Q_Q(ShadDatePicker);
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+    {
+        q->setDate(QDate());
+    }
+    else
+    {
+        const QLocale locale = q->locale();
+        const QDate date = locale.toDate(trimmed, _displayFormat.isEmpty() ? defaultFormat(locale) : _displayFormat);
+        if (_calendar->isDateSelectable(date))
+        {
+            q->setDate(date);
+        }
+    }
+    updateEditor();
 }
 
 void ShadDatePickerPrivate::syncCalendar()

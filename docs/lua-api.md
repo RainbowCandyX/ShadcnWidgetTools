@@ -315,7 +315,22 @@ shad.CommandDialog.getDefaultShortcut() -> string
 | AreaChart | `shad.AreaChart.new([parent])` |
 | BarChart | `shad.BarChart.new([parent])` |
 
-`ComboBox` 另有下面几个方法：
+`Calendar` 的周数列用 `weekNumbersVisible` 属性设置。`DatePicker` 的可键入模式和日期范围用 `editable`、`minimumDate`、`maximumDate` 属性设置。`Calendar` 另有下面几个方法：
+
+```
+setDisabledDates(dates)               dates 为日期字符串的数组，例如 {"2026-01-31"}
+getDisabledDates() -> {string}
+setDisabledDaysOfWeek(days)           days 为星期的数组，1 为周一，7 为周日
+getDisabledDaysOfWeek() -> {integer}
+isDateSelectable(date) -> boolean     日期在范围内并且没有被禁用
+setDateTextFormat(date, [format])     format 为 {foreground = 颜色, background = 颜色, fontWeight = 字重, toolTip = 文字}，字段都可省略；省略 format 时清除
+getDateTextFormat(date) -> table      只包含已设置的字段
+clearDateTextFormats()
+```
+
+`Progress` 的范围、不确定态、进度文字和方向用 `minimum`、`maximum`、`indeterminate`、`textVisible`、`format`、`orientation`、`invertedAppearance` 属性设置，`setRange(minimum, maximum)` 同时设置范围的两端。`Slider` 的刻度用 `tickPosition` 和 `tickInterval` 属性设置。
+
+`ComboBox` 的 `editable` 属性设为 true 后可以直接键入文字，当前文字用 `currentText` 属性读写。另有下面几个方法：
 
 ```
 shad.ComboBox.new([parent])
@@ -328,7 +343,7 @@ removeItem(index)
 ## 按钮与反馈
 
 ```
-Button          shad.Button.new([text], [parent])
+Button          shad.Button.new([text], [parent])                textColor / backgroundColor 属性设为颜色字符串后覆盖变体配色
   setShadIcon(icon)
 
 Badge           shad.Badge.new([text], [parent])
@@ -383,7 +398,7 @@ shad.Notification.getEnterDuration() -> integer
 
 ### Tooltip
 
-没有构造函数。提示文字用组件的 `toolTip` 属性设置。
+没有构造函数。提示文字用组件的 `toolTip` 属性设置，文字为 HTML 时按富文本显示；组件的 `toolTipDuration` 属性大于 0 时提示到时自动关闭。
 
 ```
 shad.Tooltip.install()
@@ -403,12 +418,12 @@ shad.Tooltip.hideText()
 ## 输入
 
 ```
-TimePicker      shad.TimePicker.new([parent])
+TimePicker      shad.TimePicker.new([parent])                    editable、minimumTime、maximumTime、minuteStep、secondStep、hour12 是属性
   clear()
   getDisplayText() -> string
   showPopup()  hidePopup()  isPopupVisible() -> boolean
 
-DateTimePicker  shad.DateTimePicker.new([parent])                dateTime、secondsVisible、nowButtonVisible、placeholderText、displayFormat、calendarIconVisible、chevronVisible 是属性
+DateTimePicker  shad.DateTimePicker.new([parent])                dateTime、secondsVisible、nowButtonVisible、placeholderText、displayFormat、calendarIconVisible、chevronVisible、editable、minimumDate、maximumDate、minimumTime、maximumTime、minuteStep、secondStep、hour12 是属性
   getDisplayText() -> string
   calendar() -> Calendar                                         浮层中的日历，可设置 minimumDate、maximumDate
   clear()  showPopup()  hidePopup()  isPopupVisible() -> boolean
@@ -428,7 +443,7 @@ InputGroup      shad.InputGroup.new([control], [parent])         control 与 pos
   addWidget(position, widget)
   addStretch(position)
 
-KeySequenceEdit shad.KeySequenceEdit.new([sequence], [parent])
+KeySequenceEdit shad.KeySequenceEdit.new([sequence], [parent])   maximumSequenceLength 属性为最多录制的组合键段数，取值 1 到 4
   clear()
   isRecording() -> boolean
 
@@ -989,7 +1004,7 @@ Table、TreeView、ListView 共用
   currentText() -> string
   currentPath() -> 数组               从根节点到当前项的文字
 
-Table           shad.Table.new([parent])                         textSelectable 是属性，打开后可以拖动选中单元格并复制；copySelection() 是槽
+Table           shad.Table.new([parent])                         textSelectable 是属性，打开后可以拖动选中单元格并复制；copySelection() 是槽；editable、columnsMovable、rowHeaderVisible、rowDragEnabled 是属性，rowMoved(from, to) 是信号
   setColumnFixedWidth(column, width)
   setColumnSortable(column, sortable)
   setFooterText(column, text)
@@ -1285,7 +1300,11 @@ NavigationMenu  shad.NavigationMenu.new([parent])
 `shad.DropdownMenu.new([parent])`。
 
 ```
-addItem(text, [icon], [shortcutText]) -> QAction
+addItem(text, [icon], [shortcutText]) -> QAction     shortcutText 只用于显示，不注册快捷键
+addShortcutItem(text, icon, shortcut) -> QAction     shortcut 为 "Ctrl+S" 形式的字符串，快捷键注册到根菜单的父组件上
+addAction(action, [icon])             加入已有的 QAction，不接管所有权
+insertAction(before, action, [icon])  before 为 nil 或不在菜单中时加到末尾
+removeAction(action)                  菜单创建的 QAction 与子菜单（传 menuAction()）随之删除
 addCheckableItem(text, [checked])     -> QAction
 addRadioItem(text, group, [checked])  -> QAction     group 为 shad.ActionGroup
 addMenu(text, [icon]) -> DropdownMenu
@@ -1298,13 +1317,16 @@ clear()
 setItemDestructive(action, destructive)
 setItemInset(action, inset)
 setMatchAnchorWidth(match)            isMatchAnchorWidth() -> boolean
+setToolTipsVisible(visible)           isToolTipsVisible() -> boolean     悬停时显示 QAction 的 toolTip 属性
 popup(anchor, [alignment])            alignment 取 shad.Qt.AlignLeft 或 AlignRight
 popup(anchor, side, align)
 popup({x, y, 宽, 高}, [alignment])     以屏幕坐标的矩形为锚点
 popupAt(x, y)                         屏幕坐标
+exec(anchor, [alignment]) -> QAction  阻塞到菜单关闭，返回被点击的菜单项，没有点击时返回 nil
+execAt(x, y) -> QAction               屏幕坐标，其余同 exec
 ```
 
-菜单项被点击时请连接 `QAction` 的 `triggered` 信号。
+菜单项被点击时请连接 `QAction` 的 `triggered` 信号，或者用 `exec` 的返回值判断。
 
 ### ContextMenu
 

@@ -1,7 +1,11 @@
 #include "ShadTable.h"
 
+#include <QAbstractButton>
 #include <QAbstractItemModel>
+#include <QAbstractItemView>
+#include <QApplication>
 #include <QClipboard>
+#include <QColor>
 #include <QContextMenuEvent>
 #include <QEvent>
 #include <QFrame>
@@ -13,11 +17,15 @@
 #include <QLatin1Char>
 #include <QModelIndex>
 #include <QMouseEvent>
+#include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QPoint>
+#include <QRect>
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QSizePolicy>
+#include <QString>
 #include <QtGlobal>
 
 #include <algorithm>
@@ -28,6 +36,7 @@
 #include "ShadTableDelegate.h"
 #include "ShadTableHeader.h"
 #include "ShadTablePrivate.h"
+#include "ShadTableRowHeader.h"
 #include "ShadTextContextMenu.h"
 #include "ShadTheme.h"
 
@@ -37,6 +46,8 @@ namespace
     constexpr int kDefaultScrollHeight = 320;
     // 最小宽度，内容更宽时横向滚动
     constexpr int kMinimumWidth = 120;
+    constexpr int kDropLineWidth = 2;
+    constexpr int kDragScrollMargin = 16;
 } // namespace
 
 ShadTable::ShadTable(QWidget* parent)
@@ -50,6 +61,13 @@ ShadTable::ShadTable(QWidget* parent)
     d->_delegate = new ShadTableDelegate(this);
     setItemDelegate(d->_delegate);
 
+    setVerticalHeader(new ShadTableRowHeader(this));
+    // 角落按钮是 QTableView 的直接子组件
+    d->_cornerButton = findChild<QAbstractButton*>(QString(), Qt::FindDirectChildrenOnly);
+    if (d->_cornerButton != nullptr)
+    {
+        d->_cornerButton->installEventFilter(this);
+    }
     verticalHeader()->hide();
     verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     verticalHeader()->setMinimumSectionSize(0);
@@ -89,7 +107,15 @@ ShadTable::ShadTable(QWidget* parent)
         d->scheduleLayout();
         Q_EMIT columnResized(column, -1);
     });
-    connect(d->_header, &ShadTableHeader::sortClicked, this, &ShadTable::sortRequested);
+    connect(d->_header, &ShadTableHeader::sortClicked, this, [this, d](int column)
+    {
+        if (isSortingEnabled())
+        {
+            const bool isAscending = d->_header->sortStateColumn() == column && d->_header->sortStateOrder() == Qt::AscendingOrder;
+            sortByColumn(column, isAscending ? Qt::DescendingOrder : Qt::AscendingOrder);
+        }
+        Q_EMIT sortRequested(column);
+    });
     connect(d->_header, &ShadTableHeader::selectAllClicked, this, [d]() { d->toggleAllChecked(); });
     // 是否出现横向滚动条会影响自动高度
     connect(horizontalScrollBar(), &QScrollBar::rangeChanged, this, [this]() { updateGeometry(); });
@@ -360,6 +386,57 @@ bool ShadTable::isTextSelectable() const
     return d->_isTextSelectable;
 }
 
+void ShadTable::setEditable(bool editable)
+{
+    const QAbstractItemView::EditTriggers triggers = editable ? QAbstractItemView::EditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed) : QAbstractItemView::EditTriggers(QAbstractItemView::NoEditTriggers);
+    setEditTriggers(triggers);
+}
+
+bool ShadTable::isEditable() const
+{
+    return editTriggers().toInt() != 0;
+}
+
+void ShadTable::setColumnsMovable(bool movable)
+{
+    Q_D(ShadTable);
+    d->_isColumnsMovable = movable;
+    d->_header->setMoveEnabled(movable);
+}
+
+bool ShadTable::isColumnsMovable() const
+{
+    Q_D(const ShadTable);
+    return d->_isColumnsMovable;
+}
+
+void ShadTable::setRowHeaderVisible(bool visible)
+{
+    verticalHeader()->setVisible(visible);
+    updateGeometry();
+}
+
+bool ShadTable::isRowHeaderVisible() const
+{
+    return !verticalHeader()->isHidden();
+}
+
+void ShadTable::setRowDragEnabled(bool enabled)
+{
+    Q_D(ShadTable);
+    d->_isRowDragEnabled = enabled;
+    if (!enabled)
+    {
+        d->cancelRowDrag();
+    }
+}
+
+bool ShadTable::isRowDragEnabled() const
+{
+    Q_D(const ShadTable);
+    return d->_isRowDragEnabled;
+}
+
 QString ShadTable::selectedText() const
 {
     Q_D(const ShadTable);
@@ -402,7 +479,8 @@ QSize ShadTable::sizeHint() const
 {
     Q_D(const ShadTable);
     const int frame = 2 * frameWidth();
-    const int width = d->totalNaturalWidth() + frame;
+    const int rowHeaderWidth = verticalHeader()->isHidden() ? 0 : verticalHeader()->sizeHint().width();
+    const int width = d->totalNaturalWidth() + rowHeaderWidth + frame;
     if (!d->_isAutoHeight)
     {
         return QSize(width, kDefaultScrollHeight);
@@ -435,6 +513,21 @@ QItemSelectionModel::SelectionFlags ShadTable::selectionCommand(const QModelInde
         return QItemSelectionModel::NoUpdate;
     }
     return QTableView::selectionCommand(index, event);
+}
+
+bool ShadTable::eventFilter(QObject* watched, QEvent* event)
+{
+    Q_D(ShadTable);
+    if (watched == d->_cornerButton && event->type() == QEvent::Paint)
+    {
+        QPainter painter(d->_cornerButton);
+        const QColor border = shadTheme->getColor(ShadThemeType::Border);
+        const QRect rect = d->_cornerButton->rect();
+        painter.fillRect(QRect(0, rect.height() - 1, rect.width(), 1), border);
+        painter.fillRect(QRect(isRightToLeft() ? 0 : rect.width() - 1, 0, 1, rect.height()), border);
+        return true;
+    }
+    return QTableView::eventFilter(watched, event);
 }
 
 void ShadTable::keyPressEvent(QKeyEvent* event)
@@ -478,16 +571,63 @@ bool ShadTable::viewportEvent(QEvent* event)
     return QTableView::viewportEvent(event);
 }
 
+void ShadTable::mousePressEvent(QMouseEvent* event)
+{
+    Q_D(ShadTable);
+    if (event->button() == Qt::LeftButton && d->_isRowDragEnabled && !d->_isTextSelectable)
+    {
+        const QPoint pos = event->position().toPoint();
+        const QModelIndex index = indexAt(pos);
+        const bool isDraggable = index.isValid() && index.column() != d->_selectionColumn && index.column() != d->_actionColumn;
+        d->_dragPressRow = isDraggable ? index.row() : -1;
+        d->_dragPressPos = pos;
+    }
+    QTableView::mousePressEvent(event);
+}
+
 void ShadTable::mouseMoveEvent(QMouseEvent* event)
 {
     Q_D(ShadTable);
-    d->updateHover(event->position().toPoint());
+    const QPoint pos = event->position().toPoint();
+    const bool isLeftDown = event->buttons().testFlag(Qt::LeftButton);
+    if (d->_draggingRow < 0 && d->_dragPressRow >= 0 && isLeftDown && (pos - d->_dragPressPos).manhattanLength() >= QApplication::startDragDistance())
+    {
+        d->_draggingRow = d->_dragPressRow;
+        d->clearHover();
+        viewport()->setCursor(Qt::ClosedHandCursor);
+    }
+    if (d->_draggingRow >= 0)
+    {
+        if (pos.y() < kDragScrollMargin)
+        {
+            verticalScrollBar()->setValue(verticalScrollBar()->value() - d->rowHeight() / 2);
+        }
+        else if (pos.y() > viewport()->height() - kDragScrollMargin)
+        {
+            verticalScrollBar()->setValue(verticalScrollBar()->value() + d->rowHeight() / 2);
+        }
+        d->_dropSlot = d->dropSlotAt(pos.y());
+        viewport()->update();
+        event->accept();
+        return;
+    }
+    d->updateHover(pos);
     QTableView::mouseMoveEvent(event);
 }
 
 void ShadTable::mouseReleaseEvent(QMouseEvent* event)
 {
     Q_D(ShadTable);
+    if (event->button() == Qt::LeftButton && d->_draggingRow >= 0)
+    {
+        const int from = d->_draggingRow;
+        const int slot = d->_dropSlot;
+        d->cancelRowDrag();
+        d->moveRow(from, slot);
+        event->accept();
+        return;
+    }
+    d->_dragPressRow = -1;
     if (event->button() == Qt::LeftButton)
     {
         const QPoint pos = event->position().toPoint();
@@ -552,4 +692,9 @@ void ShadTable::paintEvent(QPaintEvent* event)
     }
     d->paintFooter(&painter, top);
     d->paintCaption(&painter, top + d->footerHeight());
+    if (d->_draggingRow >= 0 && d->_dropSlot >= 0)
+    {
+        const int lineTop = qBound(0, d->dropSlotTop(d->_dropSlot) - kDropLineWidth / 2, qMax(0, viewport()->height() - kDropLineWidth));
+        painter.fillRect(QRect(0, lineTop, viewport()->width(), kDropLineWidth), shadTheme->getColor(ShadThemeType::Primary));
+    }
 }

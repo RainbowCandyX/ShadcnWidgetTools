@@ -8,6 +8,7 @@
 #include <QFont>
 #include <QItemSelectionModel>
 #include <QList>
+#include <QListView>
 #include <QModelIndex>
 #include <QObject>
 #include <QPainter>
@@ -15,6 +16,7 @@
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QVariant>
@@ -40,6 +42,8 @@ namespace
     constexpr int kListHeight = 360;
     constexpr int kSizeListWidth = 300;
     constexpr int kSizeListHeight = 260;
+    constexpr int kIconListHeight = 220;
+    constexpr int kIconListSpacing = 8;
     constexpr int kLargeRowCount = 100000;
     // 滚动加载的分页大小、总行数与模拟延迟
     constexpr int kPageSize = 50;
@@ -409,6 +413,31 @@ ListViewPage::ListViewPage(QWidget* parent)
             applyTaskText(taskModel->item(row), row);
         }
     });
+
+    ShadCard* iconCard = addSection([] { return tr("图标模式"); }, [] { return tr("setViewMode(QListView::IconMode)：按网格显示，图标在上、标题在下"); });
+    QStandardItemModel* folderModel = new QStandardItemModel(this);
+    const QList<ShadIconType::IconName> folderIcons{ShadIconType::FileText, ShadIconType::Image, ShadIconType::Music, ShadIconType::Video, ShadIconType::Download, ShadIconType::Monitor};
+    for (const ShadIconType::IconName icon : folderIcons)
+    {
+        QStandardItem* item = new QStandardItem();
+        item->setData(static_cast<int>(icon), ShadListView::IconRole);
+        item->setEditable(false);
+        folderModel->appendRow(item);
+    }
+    ExampleI18n::bind(folderModel, [folderModel]()
+    {
+        const QStringList names{tr("文档"), tr("图片"), tr("音乐"), tr("视频"), tr("下载"), tr("桌面")};
+        for (int row = 0; row < folderModel->rowCount() && row < names.size(); ++row)
+        {
+            folderModel->item(row)->setText(names.at(row));
+        }
+    });
+    ShadListView* folderList = createList(folderModel, kIconListHeight, this);
+    folderList->setViewMode(QListView::IconMode);
+    folderList->setMovement(QListView::Static);
+    folderList->setResizeMode(QListView::Adjust);
+    folderList->setSpacing(kIconListSpacing);
+    addStretchItem(iconCard, folderList);
 }
 
 ListViewPage::~ListViewPage()

@@ -5,9 +5,12 @@
 #include <QEasingCurve>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QHelpEvent>
 #include <QHideEvent>
 #include <QKeyEvent>
+#include <QKeySequence>
 #include <QMouseEvent>
+#include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPointF>
@@ -29,6 +32,7 @@
 #include "ShadPopupEffect.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTooltip.h"
 
 namespace
 {
@@ -46,6 +50,7 @@ ShadDropdownMenu::ShadDropdownMenu(QWidget* parent)
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
+    ShadTooltip::setSide(this, ShadPlacementType::Right);
     d->_popupEffect = new ShadPopupEffect(this, [this]()
     {
         Q_D(ShadDropdownMenu);
@@ -101,6 +106,74 @@ QAction* ShadDropdownMenu::addItem(const QString& text, ShadIconType::IconName i
     d->_entries.append(entry);
     connect(action, &QAction::changed, this, [this]() { update(); });
     return action;
+}
+
+QAction* ShadDropdownMenu::addItem(const QString& text, ShadIconType::IconName icon, const QKeySequence& shortcut)
+{
+    Q_D(ShadDropdownMenu);
+    QAction* action = addItem(text, icon, QString());
+    action->setShortcut(shortcut);
+    QWidget* host = d->rootMenu()->parentWidget();
+    if (host != nullptr)
+    {
+        host->addAction(action);
+    }
+    return action;
+}
+
+void ShadDropdownMenu::addAction(QAction* action, ShadIconType::IconName icon)
+{
+    insertAction(nullptr, action, icon);
+}
+
+void ShadDropdownMenu::insertAction(QAction* before, QAction* action, ShadIconType::IconName icon)
+{
+    Q_D(ShadDropdownMenu);
+    if (action == nullptr || d->indexOfAction(action) >= 0)
+    {
+        return;
+    }
+    d->closeSubmenu();
+    d->_highlightIndex = -1;
+    const int beforeIndex = d->indexOfAction(before);
+    d->_entries.insert(beforeIndex >= 0 ? beforeIndex : int(d->_entries.size()), ShadDropdownMenuPrivate::entryForAction(action, icon));
+    connect(action, &QAction::changed, this, [this]() { update(); });
+    connect(action, &QObject::destroyed, this, [this, d, action]()
+    {
+        const int index = d->indexOfAction(action);
+        if (index < 0)
+        {
+            return;
+        }
+        d->closeSubmenu();
+        d->_highlightIndex = -1;
+        d->_entries.removeAt(index);
+        update();
+    });
+    update();
+}
+
+void ShadDropdownMenu::removeAction(QAction* action)
+{
+    Q_D(ShadDropdownMenu);
+    const int index = d->indexOfAction(action);
+    if (index < 0)
+    {
+        return;
+    }
+    d->closeSubmenu();
+    d->_highlightIndex = -1;
+    const ShadDropdownMenuPrivate::Entry entry = d->_entries.takeAt(index);
+    if (entry.isExternal)
+    {
+        disconnect(entry.action, nullptr, this, nullptr);
+    }
+    else
+    {
+        delete entry.submenu.data();
+        delete entry.action;
+    }
+    update();
 }
 
 QAction* ShadDropdownMenu::addCheckableItem(const QString& text, bool checked)
@@ -233,7 +306,14 @@ void ShadDropdownMenu::clear()
     d->closeSubmenu();
     for (const ShadDropdownMenuPrivate::Entry& entry : std::as_const(d->_entries))
     {
-        delete entry.action;
+        if (entry.isExternal)
+        {
+            disconnect(entry.action, nullptr, this, nullptr);
+        }
+        else
+        {
+            delete entry.action;
+        }
         delete entry.widget.data();
         delete entry.submenu.data();
     }
@@ -280,6 +360,19 @@ bool ShadDropdownMenu::isMatchAnchorWidth() const
 {
     Q_D(const ShadDropdownMenu);
     return d->_isMatchAnchorWidth;
+}
+
+void ShadDropdownMenu::setToolTipsVisible(bool visible)
+{
+    Q_D(ShadDropdownMenu);
+    d->_isToolTipsVisible = visible;
+    setProperty(ShadStyleHelper::kCustomToolTipProperty, visible);
+}
+
+bool ShadDropdownMenu::isToolTipsVisible() const
+{
+    Q_D(const ShadDropdownMenu);
+    return d->_isToolTipsVisible;
 }
 
 void ShadDropdownMenu::popup(QWidget* anchor, Qt::Alignment alignment)
@@ -337,10 +430,41 @@ void ShadDropdownMenu::popupAt(const QPoint& globalPos)
     d->showAt(topLeft, ShadPlacementType::Bottom);
 }
 
+QAction* ShadDropdownMenu::exec(QWidget* anchor, Qt::Alignment alignment)
+{
+    Q_D(ShadDropdownMenu);
+    popup(anchor, alignment);
+    return d->waitForTrigger();
+}
+
+QAction* ShadDropdownMenu::execAt(const QPoint& globalPos)
+{
+    Q_D(ShadDropdownMenu);
+    popupAt(globalPos);
+    return d->waitForTrigger();
+}
+
 QSize ShadDropdownMenu::sizeHint() const
 {
     Q_D(const ShadDropdownMenu);
     return d->cardSize() + QSize(2 * ShadDropdownMenuPrivate::kShadowMargin, 2 * ShadDropdownMenuPrivate::kShadowMargin);
+}
+
+bool ShadDropdownMenu::event(QEvent* event)
+{
+    Q_D(ShadDropdownMenu);
+    if (event->type() == QEvent::ToolTip && d->_isToolTipsVisible)
+    {
+        const int index = d->entryAt(static_cast<QHelpEvent*>(event)->pos());
+        if (d->isSelectable(index) && ShadDropdownMenuPrivate::hasExplicitToolTip(d->_entries.at(index).action))
+        {
+            shadTooltip->showText(this, d->entryRect(index), d->_entries.at(index).action->toolTip());
+            return true;
+        }
+        event->ignore();
+        return false;
+    }
+    return QWidget::event(event);
 }
 
 void ShadDropdownMenu::keyPressEvent(QKeyEvent* event)

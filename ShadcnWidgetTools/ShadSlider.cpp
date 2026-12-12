@@ -8,9 +8,11 @@
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPointF>
 #include <QRectF>
 #include <QWheelEvent>
 #include <QtGlobal>
+#include <QtMath>
 
 #include <utility>
 
@@ -129,7 +131,8 @@ void ShadSlider::setRangeValues(int lower, int upper)
 
 QSize ShadSlider::sizeHint() const
 {
-    const int thickness = ShadSliderMetrics::kThumbSize + 2 * ShadSliderMetrics::kRingWidth;
+    Q_D(const ShadSlider);
+    const int thickness = ShadSliderMetrics::kThumbSize + 2 * ShadSliderMetrics::kRingWidth + d->tickExtent(true) + d->tickExtent(false);
     if (orientation() == Qt::Horizontal)
     {
         return QSize(ShadSliderMetrics::kDefaultLength, thickness);
@@ -139,7 +142,8 @@ QSize ShadSlider::sizeHint() const
 
 QSize ShadSlider::minimumSizeHint() const
 {
-    const int thickness = ShadSliderMetrics::kThumbSize + 2 * ShadSliderMetrics::kRingWidth;
+    Q_D(const ShadSlider);
+    const int thickness = ShadSliderMetrics::kThumbSize + 2 * ShadSliderMetrics::kRingWidth + d->tickExtent(true) + d->tickExtent(false);
     const int length = 2 * ShadSliderMetrics::kThumbSize + 2 * ShadSliderMetrics::kRingWidth;
     if (orientation() == Qt::Horizontal)
     {
@@ -356,6 +360,32 @@ void ShadSlider::paintEvent(QPaintEvent* event)
     painter.setClipPath(trackPath);
     painter.fillRect(d->rangeRect(), shadTheme->getColor(ShadThemeType::Primary));
     painter.restore();
+
+    const int leadingExtent = d->tickExtent(true);
+    const int trailingExtent = d->tickExtent(false);
+    if (leadingExtent > 0 || trailingExtent > 0)
+    {
+        const QColor tickColor = withAlpha(shadTheme->getColor(ShadThemeType::MutedForeground), 0.6);
+        const bool isHorizontal = orientation() == Qt::Horizontal;
+        const qreal center = d->crossCenter();
+        const qreal tickOffset = ShadSliderMetrics::kThumbSize / 2.0 + ShadSliderMetrics::kRingWidth + ShadSliderMetrics::kTickGap;
+        const qint64 interval = d->effectiveTickInterval();
+        for (qint64 tickValue = minimum(); tickValue <= maximum(); tickValue += interval)
+        {
+            const QPointF tickCenter = d->thumbCenter(static_cast<int>(tickValue));
+            const qreal along = qFloor(isHorizontal ? tickCenter.x() : tickCenter.y());
+            if (leadingExtent > 0)
+            {
+                const qreal start = center - tickOffset - ShadSliderMetrics::kTickLength;
+                painter.fillRect(isHorizontal ? QRectF(along, start, 1.0, ShadSliderMetrics::kTickLength) : QRectF(start, along, ShadSliderMetrics::kTickLength, 1.0), tickColor);
+            }
+            if (trailingExtent > 0)
+            {
+                const qreal start = center + tickOffset;
+                painter.fillRect(isHorizontal ? QRectF(along, start, 1.0, ShadSliderMetrics::kTickLength) : QRectF(start, along, ShadSliderMetrics::kTickLength, 1.0), tickColor);
+            }
+        }
+    }
 
     // 下限滑块先画，上限滑块在上层
     if (d->_isRangeMode)

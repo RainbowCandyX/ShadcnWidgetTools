@@ -1,5 +1,6 @@
 #include "ShadSliderPrivate.h"
 
+#include <QSlider>
 #include <QStyle>
 #include <QtGlobal>
 
@@ -25,6 +26,35 @@ bool ShadSliderPrivate::isUpsideDown() const
     return !q->invertedAppearance();
 }
 
+int ShadSliderPrivate::tickExtent(bool isLeading) const
+{
+    Q_Q(const ShadSlider);
+    const QSlider::TickPosition position = q->tickPosition();
+    const bool hasTicks = position == QSlider::TicksBothSides || position == (isLeading ? QSlider::TicksAbove : QSlider::TicksBelow);
+    return hasTicks ? ShadSliderMetrics::kTickGap + ShadSliderMetrics::kTickLength : 0;
+}
+
+qreal ShadSliderPrivate::crossCenter() const
+{
+    Q_Q(const ShadSlider);
+    const int extent = q->orientation() == Qt::Horizontal ? q->height() : q->width();
+    return (extent + tickExtent(true) - tickExtent(false)) / 2.0;
+}
+
+qint64 ShadSliderPrivate::effectiveTickInterval() const
+{
+    Q_Q(const ShadSlider);
+    qint64 interval = q->tickInterval() > 0 ? q->tickInterval() : q->pageStep();
+    interval = qMax<qint64>(1, interval);
+    const qint64 range = static_cast<qint64>(q->maximum()) - q->minimum();
+    const int span = thumbSpan();
+    if (span > 0)
+    {
+        interval = qMax(interval, (range * 4 + span - 1) / span);
+    }
+    return interval;
+}
+
 int ShadSliderPrivate::thumbSpan() const
 {
     Q_Q(const ShadSlider);
@@ -44,9 +74,9 @@ QPointF ShadSliderPrivate::thumbCenter(int value) const
     const qreal offset = ShadSliderMetrics::kRingWidth + ShadSliderMetrics::kThumbSize / 2.0 + positionOfValue(value);
     if (q->orientation() == Qt::Horizontal)
     {
-        return QPointF(offset, q->height() / 2.0);
+        return QPointF(offset, crossCenter());
     }
-    return QPointF(q->width() / 2.0, offset);
+    return QPointF(crossCenter(), offset);
 }
 
 QRectF ShadSliderPrivate::thumbRect(int value) const
@@ -69,9 +99,9 @@ QRectF ShadSliderPrivate::trackRect() const
     const qreal thickness = ShadSliderMetrics::kTrackThickness;
     if (q->orientation() == Qt::Horizontal)
     {
-        return QRectF(margin, (q->height() - thickness) / 2.0, q->width() - 2 * margin, thickness);
+        return QRectF(margin, crossCenter() - thickness / 2.0, q->width() - 2 * margin, thickness);
     }
-    return QRectF((q->width() - thickness) / 2.0, margin, thickness, q->height() - 2 * margin);
+    return QRectF(crossCenter() - thickness / 2.0, margin, thickness, q->height() - 2 * margin);
 }
 
 QRectF ShadSliderPrivate::rangeRect() const

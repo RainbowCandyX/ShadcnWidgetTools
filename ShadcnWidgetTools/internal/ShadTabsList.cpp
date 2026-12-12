@@ -1,17 +1,26 @@
 #include "ShadTabsList.h"
 
 #include <QColor>
+#include <QEasingCurve>
 #include <QEvent>
 #include <QFocusEvent>
 #include <QIcon>
 #include <QKeyEvent>
+#include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QPixmap>
 #include <QRectF>
+#include <QResizeEvent>
 #include <QSizePolicy>
+#include <QVariant>
+#include <QVariantAnimation>
+#include <QWheelEvent>
 #include <QtGlobal>
 #include <QtMath>
+
+#include <initializer_list>
 
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -43,14 +52,25 @@ namespace
     constexpr qreal kDarkActiveAlpha = 0.3;
     // focus-visible:outline-1
     constexpr qreal kOutlineWidth = 1.0;
+    constexpr int kFadeWidth = 24;
+    constexpr int kWheelStep = 60;
+    constexpr int kScrollDurationMs = 150;
 } // namespace
 
 ShadTabsList::ShadTabsList(QWidget* parent)
     : QWidget(parent)
 {
-    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
+    _scrollAnimation = new QVariantAnimation(this);
+    _scrollAnimation->setDuration(kScrollDurationMs);
+    _scrollAnimation->setEasingCurve(QEasingCurve::OutCubic);
+    connect(_scrollAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value)
+    {
+        _scrollOffset = value.toInt();
+        update();
+    });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 
@@ -190,6 +210,7 @@ void ShadTabsList::setCurrentIndex(int index)
         _focusIndex = index;
     }
     updateActiveTransitions();
+    ensureTabVisible(index, true);
     update();
     Q_EMIT currentChanged(index);
 }
@@ -222,6 +243,7 @@ void ShadTabsList::setOrientation(Qt::Orientation orientation)
         return;
     }
     _orientation = orientation;
+    setSizePolicy(orientation == Qt::Horizontal ? QSizePolicy::Maximum : QSizePolicy::Fixed, QSizePolicy::Fixed);
     updateGeometry();
     update();
 }
@@ -267,7 +289,12 @@ QSize ShadTabsList::sizeHint() const
 
 QSize ShadTabsList::minimumSizeHint() const
 {
-    return sizeHint();
+    const QSize hint = sizeHint();
+    if (_orientation != Qt::Horizontal)
+    {
+        return hint;
+    }
+    return QSize(qMin(hint.width(), 2 * kListPadding + tabWidth()), hint.height());
 }
 
 void ShadTabsList::mouseMoveEvent(QMouseEvent* event)
@@ -405,9 +432,93 @@ void ShadTabsList::changeEvent(QEvent* event)
     QWidget::changeEvent(event);
 }
 
+void ShadTabsList::wheelEvent(QWheelEvent* event)
+{
+    const int maximum = maximumScroll();
+    if (maximum <= 0)
+    {
+        QWidget::wheelEvent(event);
+        return;
+    }
+    const QPoint pixelDelta = event->pixelDelta();
+    const QPoint delta = pixelDelta.isNull() ? event->angleDelta() * kWheelStep / 120 : pixelDelta;
+    const bool isHorizontalDelta = qAbs(delta.x()) > qAbs(delta.y());
+    int distance = isHorizontalDelta ? delta.x() : delta.y();
+    if (isHorizontalDelta && layoutDirection() == Qt::RightToLeft)
+    {
+        distance = -distance;
+    }
+    scrollTo(scrollOffset() - distance, false);
+    event->accept();
+}
+
+void ShadTabsList::resizeEvent(QResizeEvent* event)
+{
+    QWidget::resizeEvent(event);
+    ensureTabVisible(_currentIndex, false);
+}
+
 void ShadTabsList::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
+    using namespace ShadStyleHelper;
+    const Qt::LayoutDirection direction = layoutDirection();
+    const int maximum = maximumScroll();
+    QPainter painter(this);
+    painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
+    // Default：bg-muted rounded-lg；Line：背景透明
+    if (_variant == ShadTabsType::Default)
+    {
+        QRect background = listRect();
+        if (maximum > 0)
+        {
+            background.setWidth(width());
+        }
+        fillRoundedRect(&painter, QRectF(visualRect(direction, rect(), background)), shadTheme->getRadius(ShadThemeType::Large), shadTheme->getColor(ShadThemeType::Muted));
+    }
+    if (maximum <= 0)
+    {
+        paintTabs(&painter);
+        return;
+    }
+
+    // 溢出时画到离屏图层，以便按透明度渐隐
+    const qreal ratio = devicePixelRatioF();
+    QPixmap layer(size() * ratio);
+    layer.setDevicePixelRatio(ratio);
+    layer.fill(Qt::transparent);
+    QPainter layerPainter(&layer);
+    layerPainter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    const QRect clip = clipRect();
+    layerPainter.setClipRect(visualRect(direction, rect(), clip));
+    paintTabs(&layerPainter);
+    layerPainter.setClipping(false);
+    layerPainter.setOpacity(1.0);
+    layerPainter.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+    const int offset = scrollOffset();
+    const int fadeWidth = qMin(kFadeWidth, clip.width() / 2);
+    for (const bool isStart : {true, false})
+    {
+        if (isStart ? offset <= 0 : offset >= maximum)
+        {
+            continue;
+        }
+        const QRect logicalFade(isStart ? clip.left() : clip.right() + 1 - fadeWidth, 0, fadeWidth, height());
+        const QRect fade = visualRect(direction, rect(), logicalFade);
+        const bool isOuterLeft = isStart == (direction == Qt::LeftToRight);
+        QLinearGradient gradient(isOuterLeft ? fade.left() : fade.right() + 1, 0, isOuterLeft ? fade.right() + 1 : fade.left(), 0);
+        gradient.setColorAt(0.0, QColor(0, 0, 0, 0));
+        gradient.setColorAt(1.0, QColor(0, 0, 0, 255));
+        layerPainter.fillRect(fade, gradient);
+    }
+    layerPainter.end();
+    painter.setOpacity(1.0);
+    painter.drawPixmap(0, 0, layer);
+}
+
+void ShadTabsList::paintTabs(QPainter* painter) const
+{
     using namespace ShadStyleHelper;
     const Qt::LayoutDirection direction = layoutDirection();
     const bool isDark = shadTheme->isDark();
@@ -419,14 +530,6 @@ void ShadTabsList::paintEvent(QPaintEvent* event)
     const QColor activeBackground = isDark ? withAlpha(selectionColor(ShadThemeType::Input), kDarkActiveAlpha) : selectionColor(ShadThemeType::Background);
     const QColor ring = shadTheme->getColor(ShadThemeType::Ring);
     const QFont font = tabFont();
-    QPainter painter(this);
-    painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
-    painter.setOpacity(baseOpacity);
-    // Default：bg-muted rounded-lg；Line：背景透明
-    if (_variant == ShadTabsType::Default)
-    {
-        fillRoundedRect(&painter, QRectF(visualRect(direction, rect(), listRect())), shadTheme->getRadius(ShadThemeType::Large), shadTheme->getColor(ShadThemeType::Muted));
-    }
     for (int index = 0; index < count(); ++index)
     {
         const Tab& tab = _tabs.at(index);
@@ -438,12 +541,12 @@ void ShadTabsList::paintEvent(QPaintEvent* event)
         if (active > 0.0 && _variant == ShadTabsType::Default)
         {
             // data-active:bg-background shadow-sm，暗色 border-input bg-input/30
-            painter.setOpacity(opacity * active);
-            drawShadowSm(&painter, tabArea, radius);
-            fillRoundedRect(&painter, tabArea, radius, activeBackground);
+            painter->setOpacity(opacity * active);
+            drawShadowSm(painter, tabArea, radius);
+            fillRoundedRect(painter, tabArea, radius, activeBackground);
             if (isDark)
             {
-                strokeRoundedRect(&painter, tabArea, radius, selectionColor(ShadThemeType::Input));
+                strokeRoundedRect(painter, tabArea, radius, selectionColor(ShadThemeType::Input));
             }
         }
         else if (active > 0.0)
@@ -454,22 +557,22 @@ void ShadTabsList::paintEvent(QPaintEvent* event)
             {
                 indicator = QRect(logicalRect.right() + 1 + kVerticalIndicatorOffset - kIndicatorThickness, logicalRect.top(), kIndicatorThickness, logicalRect.height());
             }
-            painter.setOpacity(opacity * active);
-            painter.fillRect(visualRect(direction, rect(), indicator), foreground);
+            painter->setOpacity(opacity * active);
+            painter->fillRect(visualRect(direction, rect(), indicator), foreground);
         }
-        painter.setOpacity(opacity);
+        painter->setOpacity(opacity);
         // 悬停或选中时文字过渡到 foreground
         const QColor textColor = mix(inactiveText, foreground, qMax(hover, active));
         const QRectF contentRect = tabArea.adjusted(kTabPaddingX + kBorderWidth, 0, -(kTabPaddingX + kBorderWidth), 0);
         const Qt::Alignment alignment = (isHorizontal ? Qt::AlignHCenter : Qt::AlignLeft) | Qt::AlignVCenter;
-        drawIconText(&painter, contentRect, tab.icon, QIcon(), tab.text, font, textColor, kIconGap, alignment, kIconSize, 0.0, direction);
+        drawIconText(painter, contentRect, tab.icon, QIcon(), tab.text, font, textColor, kIconGap, alignment, kIconSize, 0.0, direction);
         // focus-visible：border-ring、outline-1 outline-ring 与 ring-[3px] ring-ring/50
         if (index == _focusIndex && hasFocus() && _isFocusVisible)
         {
-            painter.setOpacity(baseOpacity);
-            drawFocusRing(&painter, tabArea, radius, focusRingColor(false));
-            strokeRoundedRect(&painter, tabArea.adjusted(-kOutlineWidth, -kOutlineWidth, kOutlineWidth, kOutlineWidth), radius + kOutlineWidth, ring, kOutlineWidth);
-            strokeRoundedRect(&painter, tabArea, radius, ring);
+            painter->setOpacity(baseOpacity);
+            drawFocusRing(painter, tabArea, radius, focusRingColor(false));
+            strokeRoundedRect(painter, tabArea.adjusted(-kOutlineWidth, -kOutlineWidth, kOutlineWidth, kOutlineWidth), radius + kOutlineWidth, ring, kOutlineWidth);
+            strokeRoundedRect(painter, tabArea, radius, ring);
         }
     }
 }
@@ -527,7 +630,7 @@ QRect ShadTabsList::logicalTabRect(int index) const
     const int spacing = tabSpacing();
     if (_orientation == Qt::Horizontal)
     {
-        return QRect(kListPadding + index * (width + spacing), kListPadding, width, height);
+        return QRect(kListPadding + index * (width + spacing) - scrollOffset(), kListPadding, width, height);
     }
     return QRect(kListPadding, kListPadding + index * (height + spacing), width, height);
 }
@@ -539,6 +642,10 @@ QRect ShadTabsList::tabRect(int index) const
 
 int ShadTabsList::tabAt(const QPoint& position) const
 {
+    if (maximumScroll() > 0 && !ShadStyleHelper::visualRect(layoutDirection(), rect(), clipRect()).contains(position))
+    {
+        return -1;
+    }
     for (int index = 0; index < count(); ++index)
     {
         if (tabRect(index).contains(position))
@@ -606,6 +713,7 @@ void ShadTabsList::moveFocusTo(int index)
     {
         setCurrentIndex(index);
     }
+    ensureTabVisible(index, true);
     update();
 }
 
@@ -615,4 +723,67 @@ void ShadTabsList::updateActiveTransitions()
     {
         _tabs.at(index).activeTransition->animateTo(index == _currentIndex ? 1.0 : 0.0);
     }
+}
+
+int ShadTabsList::maximumScroll() const
+{
+    if (_orientation != Qt::Horizontal)
+    {
+        return 0;
+    }
+    return qMax(0, listRect().width() - width());
+}
+
+int ShadTabsList::scrollOffset() const
+{
+    return qBound(0, _scrollOffset, maximumScroll());
+}
+
+QRect ShadTabsList::clipRect() const
+{
+    const int inset = _variant == ShadTabsType::Default ? kListPadding : 0;
+    return QRect(inset, 0, qMax(0, width() - 2 * inset), height());
+}
+
+void ShadTabsList::scrollTo(int offset, bool animated)
+{
+    const int target = qBound(0, offset, maximumScroll());
+    const int current = scrollOffset();
+    _scrollAnimation->stop();
+    _scrollOffset = current;
+    if (target == current)
+    {
+        return;
+    }
+    if (animated && isVisible())
+    {
+        _scrollAnimation->setStartValue(current);
+        _scrollAnimation->setEndValue(target);
+        _scrollAnimation->start();
+        return;
+    }
+    _scrollOffset = target;
+    update();
+}
+
+void ShadTabsList::ensureTabVisible(int index, bool animated)
+{
+    if (index < 0 || index >= count() || maximumScroll() <= 0)
+    {
+        return;
+    }
+    const QRect clip = clipRect();
+    const int width = tabWidth();
+    const int tabLeft = kListPadding + index * (width + tabSpacing());
+    const int tabRight = tabLeft + width;
+    int target = scrollOffset();
+    if (tabLeft - target < clip.left())
+    {
+        target = tabLeft - clip.left();
+    }
+    else if (tabRight - target > clip.right() + 1)
+    {
+        target = tabRight - clip.right() - 1;
+    }
+    scrollTo(target, animated);
 }

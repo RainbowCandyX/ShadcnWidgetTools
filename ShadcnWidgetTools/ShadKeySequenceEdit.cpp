@@ -7,13 +7,17 @@
 #include <QHelpEvent>
 #include <QKeyCombination>
 #include <QKeyEvent>
+#include <QList>
 #include <QMouseEvent>
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPoint>
 #include <QRectF>
 #include <QSizePolicy>
+#include <QString>
 #include <QStringList>
+#include <QTimer>
+#include <QtGlobal>
 
 #include "ShadIcon.h"
 #include "ShadKeySequenceEditPrivate.h"
@@ -29,6 +33,7 @@ namespace
     constexpr int kKeyGap = 4;
     constexpr int kDefaultWidth = 200;
     constexpr int kClearIconSize = 14;
+    constexpr int kChordTimeoutMs = 1000;
 } // namespace
 
 ShadKeySequenceEdit::ShadKeySequenceEdit(QWidget* parent)
@@ -46,6 +51,10 @@ ShadKeySequenceEdit::ShadKeySequenceEdit(QWidget* parent)
     // 清除按钮有单独的提示，提示事件由 event 自行处理
     setProperty(ShadStyleHelper::kCustomToolTipProperty, true);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
+    d->_finishTimer = new QTimer(this);
+    d->_finishTimer->setSingleShot(true);
+    d->_finishTimer->setInterval(kChordTimeoutMs);
+    connect(d->_finishTimer, &QTimer::timeout, this, [d]() { d->finishRecording(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 
@@ -62,6 +71,7 @@ ShadKeySequenceEdit::~ShadKeySequenceEdit()
 void ShadKeySequenceEdit::setKeySequence(const QKeySequence& sequence)
 {
     Q_D(ShadKeySequenceEdit);
+    d->cancelRecording();
     d->applySequence(sequence);
 }
 
@@ -74,7 +84,27 @@ QKeySequence ShadKeySequenceEdit::getKeySequence() const
 void ShadKeySequenceEdit::clear()
 {
     Q_D(ShadKeySequenceEdit);
+    d->cancelRecording();
     d->applySequence(QKeySequence());
+}
+
+void ShadKeySequenceEdit::setMaximumSequenceLength(int length)
+{
+    Q_D(ShadKeySequenceEdit);
+    length = qBound(1, length, ShadKeySequenceEditPrivate::kMaximumLength);
+    if (d->_maximumLength == length)
+    {
+        return;
+    }
+    d->_maximumLength = length;
+    d->cancelRecording();
+    d->applySequence(d->_sequence);
+}
+
+int ShadKeySequenceEdit::getMaximumSequenceLength() const
+{
+    Q_D(const ShadKeySequenceEdit);
+    return d->_maximumLength;
 }
 
 void ShadKeySequenceEdit::setPlaceholderText(const QString& text)
@@ -184,19 +214,19 @@ void ShadKeySequenceEdit::keyPressEvent(QKeyEvent* event)
     if (modifiers == Qt::NoModifier && key == Qt::Key_Escape)
     {
         // 取消：恢复聚焦前的值并结束录制，失去焦点时发出 editingFinished
+        d->cancelRecording();
         d->applySequence(d->_sequenceBeforeEdit);
         clearFocus();
         return;
     }
     if (modifiers == Qt::NoModifier && (key == Qt::Key_Backspace || key == Qt::Key_Delete))
     {
+        d->cancelRecording();
         d->applySequence(QKeySequence());
         return;
     }
-    // 修饰键 + 主键完成一次录制；继续按下其他组合键会替换当前值
-    d->applySequence(QKeySequence(QKeyCombination(modifiers, Qt::Key(key))));
-    d->_sequenceBeforeEdit = d->_sequence;
-    Q_EMIT editingFinished();
+    // 修饰键 + 主键录制一段；录制完成后继续按下其他组合键会替换当前值
+    d->recordChord(QKeyCombination(modifiers, Qt::Key(key)));
 }
 
 void ShadKeySequenceEdit::keyReleaseEvent(QKeyEvent* event)
@@ -239,6 +269,7 @@ void ShadKeySequenceEdit::keyReleaseEvent(QKeyEvent* event)
 void ShadKeySequenceEdit::focusInEvent(QFocusEvent* event)
 {
     Q_D(ShadKeySequenceEdit);
+    d->cancelRecording();
     d->_sequenceBeforeEdit = d->_sequence;
     d->_pendingModifiers = Qt::NoModifier;
     QWidget::focusInEvent(event);
@@ -248,6 +279,7 @@ void ShadKeySequenceEdit::focusInEvent(QFocusEvent* event)
 void ShadKeySequenceEdit::focusOutEvent(QFocusEvent* event)
 {
     Q_D(ShadKeySequenceEdit);
+    d->cancelRecording();
     d->_pendingModifiers = Qt::NoModifier;
     QWidget::focusOutEvent(event);
     update();
@@ -263,6 +295,7 @@ void ShadKeySequenceEdit::mousePressEvent(QMouseEvent* event)
     Q_D(ShadKeySequenceEdit);
     if (event->button() == Qt::LeftButton && d->isClearVisible() && d->clearButtonRect().contains(event->position()))
     {
+        d->cancelRecording();
         d->applySequence(QKeySequence());
         d->_sequenceBeforeEdit = d->_sequence;
         event->accept();
@@ -338,8 +371,8 @@ void ShadKeySequenceEdit::paintEvent(QPaintEvent* event)
         const QRectF logicalClear = visualRect(direction, QRectF(rect()), d->clearButtonRect());
         contentRight = logicalClear.left() - kKeyGap;
     }
-    const QStringList keys = d->displayKeys();
-    if (keys.isEmpty())
+    const QList<QStringList> chords = d->displayChords();
+    if (chords.isEmpty())
     {
         const QString text = isFocused ? tr("请按下组合键…") : d->_placeholderText;
         const QRectF textRect(contentLeft, bodyRect.top(), qMax<qreal>(0.0, contentRight - contentLeft), bodyRect.height());
@@ -349,18 +382,36 @@ void ShadKeySequenceEdit::paintEvent(QPaintEvent* event)
     }
     else
     {
+        const QString separator = QStringLiteral(",");
+        const int separatorWidth = textWidth(font(), separator);
         qreal x = contentLeft;
-        for (const QString& key : keys)
+        bool isFull = false;
+        for (int chordIndex = 0; chordIndex < chords.size() && !isFull; ++chordIndex)
         {
-            const QSize keySize = kbdSize(font(), key);
-            // 放不下的按键不再绘制
-            if (x + keySize.width() > contentRight)
+            if (chordIndex > 0)
             {
-                break;
+                if (x + separatorWidth > contentRight)
+                {
+                    break;
+                }
+                const QRectF separatorRect(x, bodyRect.top(), separatorWidth, bodyRect.height());
+                painter.setFont(font());
+                painter.setPen(shadTheme->getColor(ShadThemeType::MutedForeground));
+                painter.drawText(visualRect(direction, QRectF(rect()), separatorRect), Qt::AlignCenter, separator);
+                x += separatorWidth + kKeyGap;
             }
-            const QRectF keyRect(x, bodyRect.center().y() - keySize.height() / 2.0, keySize.width(), keySize.height());
-            drawKbd(&painter, visualRect(direction, QRectF(rect()), keyRect), font(), key, false);
-            x += keySize.width() + kKeyGap;
+            for (const QString& key : chords.at(chordIndex))
+            {
+                const QSize keySize = kbdSize(font(), key);
+                if (x + keySize.width() > contentRight)
+                {
+                    isFull = true;
+                    break;
+                }
+                const QRectF keyRect(x, bodyRect.center().y() - keySize.height() / 2.0, keySize.width(), keySize.height());
+                drawKbd(&painter, visualRect(direction, QRectF(rect()), keyRect), font(), key, false);
+                x += keySize.width() + kKeyGap;
+            }
         }
     }
 

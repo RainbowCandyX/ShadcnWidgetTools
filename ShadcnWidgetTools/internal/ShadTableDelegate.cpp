@@ -15,10 +15,12 @@
 #include <QStyle>
 #include <QStyleOptionViewItem>
 #include <QVariant>
+#include <QWidget>
 #include <QtGlobal>
 
 #include "ShadIcon.h"
 #include "ShadIconType.h"
+#include "ShadItemEditor.h"
 #include "ShadStyleHelper.h"
 #include "ShadTable.h"
 #include "ShadTheme.h"
@@ -359,6 +361,22 @@ QSize ShadTableDelegate::sizeHint(const QStyleOptionViewItem& option, const QMod
         width += kIconSize + kIconGap;
     }
     return QSize(width, height);
+}
+
+QWidget* ShadTableDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    Q_UNUSED(option);
+    if (index.column() == _selectionColumn || index.column() == _actionColumn)
+    {
+        return nullptr;
+    }
+    return ShadItemEditor::create(parent, index);
+}
+
+void ShadTableDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    Q_UNUSED(index);
+    editor->setGeometry(ShadItemEditor::geometry(option.rect));
 }
 
 Qt::Alignment ShadTableDelegate::cellAlignment(const QModelIndex& index)

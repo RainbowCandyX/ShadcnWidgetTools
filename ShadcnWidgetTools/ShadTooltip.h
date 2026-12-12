@@ -18,6 +18,7 @@ class QWidget;
 // 提示，对应 shadcn Tooltip：bg-foreground text-background text-xs rounded-md px-3 py-1.5，带箭头，淡入并缩放
 // install() 后接管程序中所有组件的 toolTip：鼠标悬停（默认不等待，对应 TooltipProvider delayDuration=0）或通过键盘聚焦时显示，
 // 离开、按下鼠标、滚轮、按 Esc 或组件隐藏时关闭；已显示时移到相邻组件会直接切换，不重新播放动画
+// 提示文字为富文本时按 HTML 排版；组件的 toolTipDuration 大于 0 时到时自动关闭
 class ShadTooltipPrivate;
 
 class SHADCN_EXPORT ShadTooltip : public QObject

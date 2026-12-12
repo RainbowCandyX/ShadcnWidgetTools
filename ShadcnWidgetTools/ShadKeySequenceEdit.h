@@ -27,16 +27,21 @@ class SHADCN_EXPORT ShadKeySequenceEdit : public QWidget
     Q_PROPERTY(QKeySequence keySequence READ getKeySequence WRITE setKeySequence NOTIFY keySequenceChanged)
     Q_PROPERTY(QString placeholderText READ getPlaceholderText WRITE setPlaceholderText)
     Q_PROPERTY(bool invalid READ isInvalid WRITE setInvalid)
+    Q_PROPERTY(int maximumSequenceLength READ getMaximumSequenceLength WRITE setMaximumSequenceLength)
 
     public:
         explicit ShadKeySequenceEdit(QWidget* parent = nullptr);
         explicit ShadKeySequenceEdit(const QKeySequence& sequence, QWidget* parent = nullptr);
         ~ShadKeySequenceEdit() override;
 
-        // 只保留第一段组合键
+        // 只保留前 maximumSequenceLength 段组合键
         void setKeySequence(const QKeySequence& sequence);
         QKeySequence getKeySequence() const;
         void clear();
+
+        // 最多录制的组合键段数，取值 1 到 4，默认 1；多段时 1 秒内没有新的按键即完成录制
+        void setMaximumSequenceLength(int length);
+        int getMaximumSequenceLength() const;
 
         // 没有值时显示的文字，默认 "点击后按下快捷键"；录制中且没有值时显示 "请按下组合键…"
         void setPlaceholderText(const QString& text);

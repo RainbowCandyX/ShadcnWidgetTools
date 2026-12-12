@@ -10,6 +10,7 @@
 
 class ShadCalendar;
 class ShadDatePicker;
+class ShadPickerEditor;
 class ShadPopover;
 class ShadTransition;
 
@@ -34,6 +35,12 @@ class ShadDatePickerPrivate
         void onCalendarDateClicked();
         // 把当前日期同步到日历，不触发日历的用户选择信号
         void syncCalendar();
+        // 可键入已开启并且为单日模式
+        bool isEditorActive() const;
+        // 按需创建输入框并同步状态
+        void updateEditor();
+        // 解析键入的文字，无法解析时恢复原值
+        void commitText(const QString& text);
 
         ShadPopover* _popover{nullptr};
         ShadCalendar* _calendar{nullptr};
@@ -48,6 +55,8 @@ class ShadDatePickerPrivate
         bool _isChevronVisible{false};
         bool _isCloseOnSelect{true};
         bool _isFocusVisible{false};
+        bool _isEditable{false};
+        ShadPickerEditor* _editor{nullptr};
 };
 
 #endif // SHADDATEPICKERPRIVATE_H

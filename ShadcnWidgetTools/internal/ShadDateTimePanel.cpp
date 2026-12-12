@@ -62,7 +62,7 @@ ShadDateTimePanel::ShadDateTimePanel(QWidget* parent)
     {
         if (!_timePanel->time().isValid())
         {
-            _timePanel->setTime(QTime(0, 0, 0));
+            _timePanel->setTime(_timePanel->minimumTime());
             _timePanel->scrollToSelection();
         }
         updateConfirmButton();
@@ -95,6 +95,17 @@ ShadCalendar* ShadDateTimePanel::calendar() const
     return _calendar;
 }
 
+ShadTimePanel* ShadDateTimePanel::timePanel() const
+{
+    return _timePanel;
+}
+
+void ShadDateTimePanel::refresh()
+{
+    updateConfirmButton();
+    update();
+}
+
 void ShadDateTimePanel::setSecondsVisible(bool visible)
 {
     _timePanel->setSecondsVisible(visible);
@@ -119,7 +130,7 @@ QDateTime ShadDateTimePanel::dateTime() const
 {
     const QDate date = _calendar->getSelectedDate();
     const QTime time = _timePanel->time();
-    if (!date.isValid() || !time.isValid())
+    if (!date.isValid() || !_timePanel->isTimeAllowed(time))
     {
         return QDateTime();
     }

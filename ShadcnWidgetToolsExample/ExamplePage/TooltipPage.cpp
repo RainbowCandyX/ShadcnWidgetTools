@@ -106,6 +106,19 @@ TooltipPage::TooltipPage(QWidget* parent)
         wrapper->setToolTip(tr("该操作当前不可用"));
     });
     addItem(disabledCard, wrapper);
+
+    ShadCard* richCard = addSection([] { return tr("富文本与显示时长"); }, [] { return tr("提示文字为 HTML 时按富文本显示；setToolTipDuration 设置自动关闭的时间"); });
+    ShadButton* richButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadButton* durationButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    durationButton->setToolTipDuration(2000);
+    ExampleI18n::bind(richCard, [richButton, durationButton]()
+    {
+        richButton->setText(tr("富文本"));
+        richButton->setToolTip(tr("<b>保存</b>到<i>当前项目</i>"));
+        durationButton->setText(tr("2 秒后关闭"));
+        durationButton->setToolTip(tr("这条提示 2 秒后自动关闭"));
+    });
+    addRow(richCard, {richButton, durationButton});
 }
 
 TooltipPage::~TooltipPage()

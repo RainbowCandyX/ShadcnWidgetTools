@@ -50,6 +50,7 @@ class ShadButtonPrivate
         // 当前尺寸下绘制文字使用的字体
         QFont contentFont() const;
         static VariantColors variantColors(ShadButtonType::Variant variant);
+        VariantColors displayColors() const;
         // 加载中视为有图标（显示加载图标）
         bool hasIcon() const;
         // 当前应绘制的 Lucide 图标：加载中为 LoaderCircle
@@ -61,6 +62,8 @@ class ShadButtonPrivate
         ShadButtonType::Size _size{ShadButtonType::Medium};
         ShadIconType::IconName _shadIcon{ShadIconType::None};
         Qt::Alignment _contentAlignment{Qt::AlignCenter};
+        QColor _textColor;
+        QColor _backgroundColor;
         bool _isFocusVisible{false};
         bool _isLoading{false};
         bool _isRoundedFull{false};

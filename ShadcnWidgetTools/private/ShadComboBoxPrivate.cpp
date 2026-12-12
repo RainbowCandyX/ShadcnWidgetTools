@@ -1,13 +1,18 @@
 #include "ShadComboBoxPrivate.h"
 
 #include <QAbstractItemModel>
+#include <QColor>
+#include <QLineEdit>
 #include <QModelIndex>
+#include <QPalette>
 #include <QStringList>
 #include <QVariant>
 
 #include "ShadComboBox.h"
 #include "ShadComboBoxSearch.h"
 #include "ShadSelectBadges.h"
+#include "ShadStyleHelper.h"
+#include "ShadTheme.h"
 
 ShadComboBoxPrivate::ShadComboBoxPrivate()
 {
@@ -103,6 +108,59 @@ void ShadComboBoxPrivate::toggleRow(int row)
         return;
     }
     q->setRowChecked(row, !q->isRowChecked(row));
+}
+
+bool ShadComboBoxPrivate::isEditing() const
+{
+    Q_Q(const ShadComboBox);
+    return q->isEditable() && !isMultiSelection();
+}
+
+void ShadComboBoxPrivate::syncLineEdit(const QRect& textRect)
+{
+    Q_Q(ShadComboBox);
+    QLineEdit* lineEdit = q->lineEdit();
+    if (lineEdit == nullptr || _isSyncingLineEdit)
+    {
+        return;
+    }
+    _isSyncingLineEdit = true;
+    if (_styledLineEdit != lineEdit)
+    {
+        _styledLineEdit = lineEdit;
+        applyLineEditStyle(lineEdit);
+        lineEdit->installEventFilter(q);
+    }
+    if (lineEdit->placeholderText() != q->placeholderText())
+    {
+        lineEdit->setPlaceholderText(q->placeholderText());
+    }
+    const bool isShown = !isMultiSelection();
+    if (lineEdit->isHidden() == isShown)
+    {
+        lineEdit->setVisible(isShown);
+    }
+    if (lineEdit->geometry() != textRect)
+    {
+        lineEdit->setGeometry(textRect);
+    }
+    _isSyncingLineEdit = false;
+}
+
+void ShadComboBoxPrivate::applyLineEditStyle(QLineEdit* lineEdit)
+{
+    using ShadStyleHelper::withAlpha;
+    const QColor foreground = shadTheme->getColor(ShadThemeType::Foreground);
+    const QColor placeholder = shadTheme->getColor(ShadThemeType::MutedForeground);
+    const QColor selection = shadTheme->getColor(ShadThemeType::Primary);
+    const QColor selectionText = shadTheme->getColor(ShadThemeType::PrimaryForeground);
+    lineEdit->setStyleSheet(QStringLiteral("QLineEdit{background-color:transparent;border:none;padding:0px;color:%1;selection-background-color:%2;selection-color:%3;}QLineEdit:disabled{color:%4;}").arg(foreground.name(QColor::HexArgb), selection.name(QColor::HexArgb), selectionText.name(QColor::HexArgb), withAlpha(foreground, ShadStyleHelper::kDisabledOpacity).name(QColor::HexArgb)));
+    // 占位文字的颜色样式表无法设置，通过调色板设置
+    QPalette palette = lineEdit->palette();
+    palette.setColor(QPalette::Active, QPalette::PlaceholderText, placeholder);
+    palette.setColor(QPalette::Inactive, QPalette::PlaceholderText, placeholder);
+    palette.setColor(QPalette::Disabled, QPalette::PlaceholderText, withAlpha(placeholder, ShadStyleHelper::kDisabledOpacity));
+    lineEdit->setPalette(palette);
 }
 
 void ShadComboBoxPrivate::paintCheckedBadges(QPainter* painter, const QRectF& rect) const

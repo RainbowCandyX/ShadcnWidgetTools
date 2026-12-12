@@ -172,6 +172,17 @@ TabsPage::TabsPage(QWidget* parent)
         ExampleI18n::bind(stateLabel, updateState);
         addRow(keyboardCard, {tabs, stateLabel});
     }
+
+    ShadCard* overflowCard = addSection([] { return tr("溢出滚动"); }, [] { return tr("标签总宽超过可用宽度时可用滚轮滚动，切换时自动滚到当前标签，还有内容的一侧渐隐"); });
+    const QList<ExampleI18n::TextFunction> overflowTexts{[] { return tr("概览"); }, [] { return tr("分析"); }, [] { return tr("报告"); }, [] { return tr("通知"); }, [] { return tr("账户"); }, [] { return tr("密码"); }, [] { return tr("成员"); }, [] { return tr("集成"); }, [] { return tr("日志"); }, [] { return tr("设置"); }};
+    ShadTabs* overflowTabs = new ShadTabs(this);
+    for (int index = 0; index < overflowTexts.size(); ++index)
+    {
+        overflowTabs->addTab(QString());
+    }
+    bindTabTexts(overflowTabs, overflowTexts);
+    overflowTabs->setFixedWidth(kVerticalContentWidth);
+    addItem(overflowCard, overflowTabs);
 }
 
 TabsPage::~TabsPage()

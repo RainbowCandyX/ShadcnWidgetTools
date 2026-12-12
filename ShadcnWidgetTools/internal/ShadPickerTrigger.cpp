@@ -59,7 +59,7 @@ namespace ShadPickerTrigger
         if (options.hasChevron)
         {
             const QRect chevronRect(textRight - kIconSize, iconTop, kIconSize, kIconSize);
-            ShadIcon::paint(painter, QRectF(visualRect(direction, bounds, chevronRect)), ShadIconType::ChevronDown, mutedColor, kIconSize);
+            ShadIcon::paint(painter, QRectF(visualRect(direction, bounds, chevronRect)), options.trailingIcon, mutedColor, kIconSize);
             textRight -= kIconSize + metrics.gap;
         }
         const bool isEmpty = options.text.isEmpty();
@@ -68,6 +68,18 @@ namespace ShadPickerTrigger
         painter->setPen(isEmpty ? mutedColor : textColor);
         painter->drawText(visualRect(direction, bounds, textRect), visualAlignment(direction, Qt::AlignLeft | Qt::AlignVCenter), elideText(widget->font(), isEmpty ? options.placeholderText : options.text, textRect.width()));
         painter->restore();
+    }
+
+    QRect textRect(const QWidget* widget, bool hasLeadingIcon, bool hasChevron)
+    {
+        using namespace ShadStyleHelper;
+        const ShadButtonPrivate::SizeMetrics metrics = ShadButtonPrivate::sizeMetrics(ShadButtonType::Medium);
+        const QRect bounds = widget->rect();
+        const int padding = (hasLeadingIcon || hasChevron) ? metrics.paddingXWithIcon : metrics.paddingX;
+        const QRect contentRect = insetRect(bounds, kFocusRingWidth).toAlignedRect().adjusted(padding, 0, -padding, 0);
+        const int textLeft = contentRect.left() + (hasLeadingIcon ? kIconSize + metrics.gap : 0);
+        const int textRight = contentRect.right() + 1 - (hasChevron ? kIconSize + metrics.gap : 0);
+        return visualRect(widget->layoutDirection(), bounds, QRect(textLeft, contentRect.top(), qMax(0, textRight - textLeft), contentRect.height()));
     }
 
     QSize sizeHint(const QFont& font, const QStringList& texts, bool hasLeadingIcon, bool hasChevron)

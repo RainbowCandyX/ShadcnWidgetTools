@@ -1,5 +1,6 @@
 #include "ProgressPage.h"
 
+#include <QSlider>
 #include <QString>
 
 #include "ExampleI18n.h"
@@ -23,6 +24,37 @@ ProgressPage::ProgressPage(QWidget* parent)
     connect(increaseButton, &ShadButton::clicked, progress, [progress]() { progress->setValue(progress->getValue() >= 100 ? 0 : progress->getValue() + 10); });
     addStretchItem(progressCard, progress);
     addItem(progressCard, increaseButton);
+
+    ShadCard* textCard = addSection([] { return tr("进度文字与范围"); }, [] { return tr("setRange(0, 250) 与 setFormat：格式 %v / %m 显示当前值与总步数"); });
+    ShadProgress* textProgress = new ShadProgress(this);
+    textProgress->setRange(0, 250);
+    textProgress->setValue(75);
+    textProgress->setFormat(QStringLiteral("%v / %m"));
+    textProgress->setTextVisible(true);
+    ShadButton* stepButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ExampleI18n::bind(stepButton, [stepButton]() { stepButton->setText(tr("增加 25")); });
+    stepButton->setButtonSize(ShadButtonType::Small);
+    connect(stepButton, &ShadButton::clicked, textProgress, [textProgress]() { textProgress->setValue(textProgress->getValue() >= textProgress->getMaximum() ? 0 : textProgress->getValue() + 25); });
+    addStretchItem(textCard, textProgress);
+    addItem(textCard, stepButton);
+
+    ShadCard* busyCard = addSection([] { return tr("不确定态"); }, [] { return tr("setIndeterminate(true)：指示条循环移动，不反映数值"); });
+    ShadProgress* busyProgress = new ShadProgress(this);
+    busyProgress->setIndeterminate(true);
+    addStretchItem(busyCard, busyProgress);
+
+    ShadCard* directionCard = addSection([] { return tr("纵向与反向"); }, [] { return tr("setOrientation(Qt::Vertical) 从下往上填充，setInvertedAppearance(true) 反向填充"); });
+    ShadProgress* verticalProgress = new ShadProgress(this);
+    verticalProgress->setOrientation(Qt::Vertical);
+    verticalProgress->setValue(60);
+    verticalProgress->setTextVisible(true);
+    verticalProgress->setFixedHeight(120);
+    ShadProgress* invertedProgress = new ShadProgress(this);
+    invertedProgress->setInvertedAppearance(true);
+    invertedProgress->setValue(40);
+    invertedProgress->setFixedWidth(ExampleLayout::kFieldWidth);
+    addItem(directionCard, verticalProgress);
+    addItem(directionCard, invertedProgress);
 
     ShadCard* sliderCard = addSection([] { return tr("滑块"); }, [] { return tr("拖动或点击轨道调整数值"); });
     ShadSlider* slider = new ShadSlider(Qt::Horizontal, this);
@@ -69,6 +101,22 @@ ProgressPage::ProgressPage(QWidget* parent)
     addItem(stepCard, stepSlider);
     addItem(stepCard, disabledSlider);
     addItem(stepCard, verticalSlider);
+
+    ShadCard* tickCard = addSection([] { return tr("刻度"); }, [] { return tr("setTickPosition 与 setTickInterval：在轨道一侧或两侧绘制刻度"); });
+    ShadSlider* belowTickSlider = new ShadSlider(Qt::Horizontal, this);
+    belowTickSlider->setRange(0, 100);
+    belowTickSlider->setValue(40);
+    belowTickSlider->setTickPosition(QSlider::TicksBelow);
+    belowTickSlider->setTickInterval(10);
+    belowTickSlider->setFixedWidth(ExampleLayout::kFieldWidth);
+    ShadSlider* bothTickSlider = new ShadSlider(Qt::Horizontal, this);
+    bothTickSlider->setRange(0, 100);
+    bothTickSlider->setValue(75);
+    bothTickSlider->setTickPosition(QSlider::TicksBothSides);
+    bothTickSlider->setTickInterval(25);
+    bothTickSlider->setFixedWidth(ExampleLayout::kFieldWidth);
+    addItem(tickCard, belowTickSlider);
+    addItem(tickCard, bothTickSlider);
 }
 
 ProgressPage::~ProgressPage()

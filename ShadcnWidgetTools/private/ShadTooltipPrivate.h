@@ -39,6 +39,7 @@ class ShadTooltipPrivate
         // 当前提示对应的区域（目标组件坐标），光标离开该区域时关闭
         QRect _targetRect;
         QTimer* _showTimer{nullptr};
+        QTimer* _durationTimer{nullptr};
         // 正在等待悬停延迟的组件，离开该组件时取消等待
         QPointer<QWidget> _pendingWidget;
 };

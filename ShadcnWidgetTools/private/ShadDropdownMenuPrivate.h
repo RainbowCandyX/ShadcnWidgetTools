@@ -53,6 +53,8 @@ class ShadDropdownMenuPrivate
             QString shortcutText;
             bool isDestructive{false};
             bool isInset{false};
+            // addAction 加入的 QAction 不归菜单所有
+            bool isExternal{false};
         };
 
         // 弹出层四周留给 shadow-md 与打开动画位移的透明边距
@@ -61,6 +63,15 @@ class ShadDropdownMenuPrivate
         static constexpr int kSideOffset = 4;
         static constexpr int kScreenMargin = 8;
 
+        int indexOfAction(const QAction* action) const;
+        static Entry entryForAction(QAction* action, ShadIconType::IconName icon);
+        // 没有 shortcutText 时取 QAction::shortcut()
+        static QString shortcutDisplayText(const Entry& entry);
+        static bool hasEntryIcon(const Entry& entry);
+        // 未单独设置时 toolTip() 与 iconText() 相同
+        static bool hasExplicitToolTip(const QAction* action);
+        // 阻塞到根菜单关闭
+        QAction* waitForTrigger();
         bool isVisibleEntry(int index) const;
         bool isSelectable(int index) const;
         int entryHeight(int index) const;
@@ -113,6 +124,9 @@ class ShadDropdownMenuPrivate
 
         bool _isMenubarStyle{false};
         bool _isContextMenu{false};
+        bool _isToolTipsVisible{false};
+        // 根菜单本次打开期间触发的普通菜单项，exec 返回它
+        QPointer<QAction> _triggeredAction;
         QPointer<ShadDropdownMenu> _parentMenu;
         QAction* _menuAction{nullptr};
         QPointer<ShadDropdownMenu> _openSubmenu;

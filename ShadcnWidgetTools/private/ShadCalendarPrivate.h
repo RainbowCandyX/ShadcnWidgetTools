@@ -2,11 +2,14 @@
 #define SHADCALENDARPRIVATE_H
 
 #include <QDate>
+#include <QHash>
 #include <QList>
 #include <QLocale>
 #include <QPoint>
 #include <QRect>
+#include <QSet>
 #include <QString>
+#include <QTextCharFormat>
 #include <QtCore/qnamespace.h>
 
 #include "ShadDef.h"
@@ -47,6 +50,10 @@ class ShadCalendarPrivate
         int weekCount(const QDate& month) const;
         int maximumWeekCount() const;
         int monthWidth() const;
+        int weekNumberWidth() const;
+        // 日期网格的左边缘，位于周数列之后
+        int gridLeft(int index) const;
+        QString weekNumberText(const QDate& month, int week) const;
 
         // 以下矩形均为 LTR 逻辑坐标，绘制与命中测试时按布局方向镜像
         int monthLeft(int index) const;
@@ -113,6 +120,10 @@ class ShadCalendarPrivate
         QDate _hoverDate;
         bool _isFocusVisible{false};
         bool _isSyncingDropdowns{false};
+        bool _isWeekNumbersVisible{false};
+        QSet<QDate> _disabledDates;
+        QList<Qt::DayOfWeek> _disabledDaysOfWeek;
+        QHash<QDate, QTextCharFormat> _dateFormats;
 };
 
 #endif // SHADCALENDARPRIVATE_H

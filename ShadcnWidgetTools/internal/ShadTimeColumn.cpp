@@ -33,7 +33,7 @@ namespace
     constexpr int kCellInset = 4;
 } // namespace
 
-// 列的内容：按行绘制 00、01、02……，处理悬停与点击
+// 列的内容：按行绘制各格的文字，处理悬停与点击
 class ShadTimeColumnContent : public QWidget
 {
     public:
@@ -42,8 +42,11 @@ class ShadTimeColumnContent : public QWidget
         {
             setMouseTracking(true);
             setFocusPolicy(Qt::NoFocus);
-            // 底部留出 kVisibleRows - 1 格的空白，最后一格也能滚动到列顶
-            setFixedHeight((_column->_count + ShadTimeColumn::kVisibleRows - 1) * ShadTimeColumn::kCellHeight);
+        }
+
+        void resetHover()
+        {
+            setHoverIndex(-1);
         }
 
     protected:
@@ -69,7 +72,7 @@ class ShadTimeColumnContent : public QWidget
             }
             _column->_isFocusVisible = false;
             _column->setFocus(Qt::MouseFocusReason);
-            _column->selectByUser(index);
+            _column->selectIndexByUser(index);
             event->accept();
         }
 
@@ -79,15 +82,18 @@ class ShadTimeColumnContent : public QWidget
             const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
             const int cellHeight = ShadTimeColumn::kCellHeight;
             const int first = qMax(0, event->rect().top() / cellHeight);
-            const int last = qMin(_column->_count - 1, event->rect().bottom() / cellHeight);
+            const int last = qMin(_column->count() - 1, event->rect().bottom() / cellHeight);
             QPainter painter(this);
             painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
             painter.setFont(font());
             for (int index = first; index <= last; ++index)
             {
                 const QRectF cell(kCellInset, index * cellHeight, width() - 2 * kCellInset, cellHeight);
+                const bool isSelected = _column->_values.at(index) == _column->_selectedValue;
+                const bool isEnabled = _column->isIndexEnabled(index);
                 QColor textColor = shadTheme->getColor(ShadThemeType::Foreground);
-                if (index == _column->_selectedValue)
+                painter.setOpacity(isEnabled ? 1.0 : kDisabledOpacity);
+                if (isSelected)
                 {
                     fillRoundedRect(&painter, cell, radius, shadTheme->getColor(ShadThemeType::Primary));
                     textColor = shadTheme->getColor(ShadThemeType::PrimaryForeground);
@@ -98,9 +104,10 @@ class ShadTimeColumnContent : public QWidget
                     textColor = shadTheme->getColor(ShadThemeType::AccentForeground);
                 }
                 painter.setPen(textColor);
-                painter.drawText(cell, Qt::AlignCenter, QStringLiteral("%1").arg(index, 2, 10, QLatin1Char('0')));
+                painter.drawText(cell, Qt::AlignCenter, _column->textAt(index));
+                painter.setOpacity(1.0);
                 // 键盘聚焦时选中格显示 border-ring + ring-[3px]，向内收缩以免被列边缘裁剪
-                if (index == _column->_selectedValue && _column->hasFocus() && _column->_isFocusVisible)
+                if (isSelected && _column->hasFocus() && _column->_isFocusVisible)
                 {
                     const QRectF ringRect = cell.adjusted(kFocusRingWidth, kFocusRingWidth, -kFocusRingWidth, -kFocusRingWidth);
                     strokeRoundedRect(&painter, ringRect, radius, shadTheme->getColor(ShadThemeType::Ring));
@@ -113,7 +120,7 @@ class ShadTimeColumnContent : public QWidget
         int indexAt(int y) const
         {
             const int index = y / ShadTimeColumn::kCellHeight;
-            return (y >= 0 && index < _column->_count) ? index : -1;
+            return (y >= 0 && index < _column->count() && _column->isIndexEnabled(index)) ? index : -1;
         }
 
         void setHoverIndex(int index)
@@ -132,13 +139,19 @@ class ShadTimeColumnContent : public QWidget
 };
 
 ShadTimeColumn::ShadTimeColumn(int count, QWidget* parent)
-    : ShadScrollArea(parent), _count(qMax(1, count))
+    : ShadScrollArea(parent)
 {
     setFocusPolicy(Qt::StrongFocus);
     setFixedSize(kColumnWidth, kVisibleRows * kCellHeight);
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
     _content = new ShadTimeColumnContent(this);
     setWidget(_content);
+    QList<int> values;
+    for (int value = 0; value < qMax(1, count); ++value)
+    {
+        values.append(value);
+    }
+    setValues(values);
     // 滚轮一格滚动一行
     verticalScrollBar()->setSingleStep(kCellHeight);
     _scrollAnimation = new QVariantAnimation(this);
@@ -152,9 +165,45 @@ ShadTimeColumn::~ShadTimeColumn()
 {
 }
 
+void ShadTimeColumn::setValues(const QList<int>& values, const QStringList& texts)
+{
+    _values = values;
+    _texts = texts;
+    _content->resetHover();
+    // 底部留出 kVisibleRows - 1 格的空白，最后一格也能滚动到列顶
+    _content->setFixedHeight((count() + kVisibleRows - 1) * kCellHeight);
+    if (indexOfValue(_selectedValue) < 0)
+    {
+        _selectedValue = -1;
+    }
+    _content->update();
+}
+
+QList<int> ShadTimeColumn::values() const
+{
+    return _values;
+}
+
+void ShadTimeColumn::setDisabledValues(const QSet<int>& values)
+{
+    if (_disabledValues == values)
+    {
+        return;
+    }
+    _disabledValues = values;
+    _content->resetHover();
+    _content->update();
+}
+
+int ShadTimeColumn::firstEnabledValue() const
+{
+    const int index = nextEnabledIndex(-1, 1);
+    return _values.at(qMax(0, index));
+}
+
 void ShadTimeColumn::setSelectedValue(int value)
 {
-    const int selected = (value >= 0 && value < _count) ? value : -1;
+    const int selected = indexOfValue(value) >= 0 ? value : -1;
     if (_selectedValue == selected)
     {
         return;
@@ -170,7 +219,7 @@ int ShadTimeColumn::selectedValue() const
 
 void ShadTimeColumn::scrollToValue(int value, bool animated)
 {
-    const int target = qBound(verticalScrollBar()->minimum(), qMax(0, value) * kCellHeight, verticalScrollBar()->maximum());
+    const int target = qBound(verticalScrollBar()->minimum(), qMax(0, indexOfValue(value)) * kCellHeight, verticalScrollBar()->maximum());
     _scrollAnimation->stop();
     if (!animated || !isVisible())
     {
@@ -189,19 +238,20 @@ bool ShadTimeColumn::isFocusVisible() const
 
 void ShadTimeColumn::keyPressEvent(QKeyEvent* event)
 {
+    const int current = indexOfValue(_selectedValue);
     switch (event->key())
     {
         case Qt::Key_Up:
-            selectByUser(_selectedValue < 0 ? 0 : (_selectedValue - 1 + _count) % _count);
+            selectIndexByUser(current < 0 ? nextEnabledIndex(-1, 1) : nextEnabledIndex(current, -1));
             break;
         case Qt::Key_Down:
-            selectByUser(_selectedValue < 0 ? 0 : (_selectedValue + 1) % _count);
+            selectIndexByUser(current < 0 ? nextEnabledIndex(-1, 1) : nextEnabledIndex(current, 1));
             break;
         case Qt::Key_Home:
-            selectByUser(0);
+            selectIndexByUser(nextEnabledIndex(-1, 1));
             break;
         case Qt::Key_End:
-            selectByUser(_count - 1);
+            selectIndexByUser(nextEnabledIndex(count(), -1));
             break;
         case Qt::Key_Left:
             Q_EMIT moveFocusRequested(-1);
@@ -236,8 +286,52 @@ void ShadTimeColumn::focusOutEvent(QFocusEvent* event)
     ShadScrollArea::focusOutEvent(event);
 }
 
-void ShadTimeColumn::selectByUser(int value)
+int ShadTimeColumn::count() const
 {
+    return int(_values.size());
+}
+
+int ShadTimeColumn::indexOfValue(int value) const
+{
+    return value < 0 ? -1 : int(_values.indexOf(value));
+}
+
+QString ShadTimeColumn::textAt(int index) const
+{
+    if (index < _texts.size())
+    {
+        return _texts.at(index);
+    }
+    return QStringLiteral("%1").arg(_values.at(index), 2, 10, QLatin1Char('0'));
+}
+
+bool ShadTimeColumn::isIndexEnabled(int index) const
+{
+    return !_disabledValues.contains(_values.at(index));
+}
+
+int ShadTimeColumn::nextEnabledIndex(int from, int step) const
+{
+    const int total = count();
+    int index = from;
+    for (int attempt = 0; attempt < total; ++attempt)
+    {
+        index = ((index + step) % total + total) % total;
+        if (isIndexEnabled(index))
+        {
+            return index;
+        }
+    }
+    return -1;
+}
+
+void ShadTimeColumn::selectIndexByUser(int index)
+{
+    if (index < 0 || index >= count() || !isIndexEnabled(index))
+    {
+        return;
+    }
+    const int value = _values.at(index);
     setSelectedValue(value);
     scrollToValue(value, true);
     Q_EMIT valueSelected(value);

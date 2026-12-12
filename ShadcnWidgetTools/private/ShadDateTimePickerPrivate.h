@@ -8,6 +8,7 @@
 
 class ShadDateTimePanel;
 class ShadDateTimePicker;
+class ShadPickerEditor;
 class ShadPopover;
 class ShadTransition;
 
@@ -23,7 +24,14 @@ class ShadDateTimePickerPrivate
         QString formatDateTime(const QDateTime& dateTime) const;
         QString displayText() const;
         QDateTime normalized(const QDateTime& dateTime) const;
+        // 按需创建输入框并同步状态
+        void updateEditor();
+        // 解析键入的文字，无法解析时恢复原值
+        void commitText(const QString& text);
 
+        ShadPickerEditor* _editor{nullptr};
+        bool _isEditable{false};
+        bool _isHour12{false};
         ShadPopover* _popover{nullptr};
         ShadDateTimePanel* _panel{nullptr};
         ShadTransition* _hoverTransition{nullptr};

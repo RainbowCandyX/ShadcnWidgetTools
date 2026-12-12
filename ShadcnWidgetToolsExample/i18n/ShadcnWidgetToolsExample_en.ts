@@ -1374,6 +1374,22 @@ Opened with the system default application when the attachment card is clicked.
         <translation>setLoading(true): shows a spinner and ignores clicks while loading</translation>
     </message>
     <message>
+        <source>自定义颜色</source>
+        <translation>Custom colors</translation>
+    </message>
+    <message>
+        <source>setTextColor / setBackgroundColor：覆盖变体的文字与背景颜色</source>
+        <translation>setTextColor / setBackgroundColor: override the variant&apos;s text and background colors</translation>
+    </message>
+    <message>
+        <source>红色文字</source>
+        <translation>Red text</translation>
+    </message>
+    <message>
+        <source>绿色背景</source>
+        <translation>Green background</translation>
+    </message>
+    <message>
         <source>提交</source>
         <translation>Submit</translation>
     </message>
@@ -3214,6 +3230,26 @@ echo &quot;Build complete&quot;
         <translation>The invalid state uses a destructive border, and the disabled state is semi-transparent</translation>
     </message>
     <message>
+        <source>可编辑</source>
+        <translation>Editable</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入文字，回车后把新的文字加入选项；上下方向键或点击箭头打开列表</source>
+        <translation>setEditable(true): type text directly; pressing Enter adds new text to the options; the arrow keys or the chevron open the list</translation>
+    </message>
+    <message>
+        <source>输入或选择水果</source>
+        <translation>Type or select a fruit</translation>
+    </message>
+    <message>
+        <source>当前文字: 无</source>
+        <translation>Current text: none</translation>
+    </message>
+    <message>
+        <source>当前文字: %1</source>
+        <translation>Current text: %1</translation>
+    </message>
+    <message>
         <source>必填项</source>
         <translation>Required</translation>
     </message>
@@ -3637,6 +3673,34 @@ echo &quot;Build complete&quot;
     <message>
         <source>ShadTimePicker 滚动或点击选择时间，可只选时与分</source>
         <translation>ShadTimePicker: scroll or click to pick a time, optionally hours and minutes only</translation>
+    </message>
+    <message>
+        <source>周数与禁用日期</source>
+        <translation>Week numbers and disabled dates</translation>
+    </message>
+    <message>
+        <source>setWeekNumbersVisible 显示周数，setDisabledDaysOfWeek 禁用周末，setDateTextFormat 标记日期</source>
+        <translation>setWeekNumbersVisible shows week numbers, setDisabledDaysOfWeek disables weekends, and setDateTextFormat marks a date</translation>
+    </message>
+    <message>
+        <source>发薪日</source>
+        <translation>Payday</translation>
+    </message>
+    <message>
+        <source>可键入</source>
+        <translation>Editable</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入日期或时间，回车或失去焦点时生效，格式不对时恢复原值</source>
+        <translation>setEditable(true): type a date or time directly; it applies on Enter or focus loss and reverts if the format is wrong</translation>
+    </message>
+    <message>
+        <source>时间范围与步长</source>
+        <translation>Time range and step</translation>
+    </message>
+    <message>
+        <source>09:00 到 18:00 之间每 15 分钟一档；setHour12(true) 使用 12 小时制</source>
+        <translation>15-minute steps between 09:00 and 18:00; setHour12(true) uses the 12-hour clock</translation>
     </message>
     <message>
         <source>尚未选择</source>
@@ -4656,6 +4720,42 @@ Chen Yi-chun 0912-345-678</translation>
     <message>
         <source>危险操作样式，菜单与按钮右对齐弹出</source>
         <translation>Destructive item style; the menu opens aligned to the right edge of the button</translation>
+    </message>
+    <message>
+        <source>已有 QAction 与同步弹出</source>
+        <translation>Existing QAction and synchronous popup</translation>
+    </message>
+    <message>
+        <source>addAction 加入已有的 QAction，exec 阻塞到菜单关闭并返回被点击的菜单项；带 QKeySequence 的菜单项在窗口内按快捷键即可触发</source>
+        <translation>addAction adds an existing QAction; exec blocks until the menu closes and returns the clicked item; an item with a QKeySequence can be triggered by its shortcut inside the window</translation>
+    </message>
+    <message>
+        <source>尚未选择</source>
+        <translation>Nothing selected yet</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>保存当前文档</source>
+        <translation>Save the current document</translation>
+    </message>
+    <message>
+        <source>打印</source>
+        <translation>Print</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>Export</translation>
+    </message>
+    <message>
+        <source>已触发：%1</source>
+        <translation>Triggered: %1</translation>
+    </message>
+    <message>
+        <source>已取消</source>
+        <translation>Canceled</translation>
     </message>
     <message>
         <source>编辑</source>
@@ -6999,6 +7099,14 @@ Chen Yi-chun 0912-345-678</translation>
         <translation>ShadKeySequenceEdit: click, then press a key combination to record it</translation>
     </message>
     <message>
+        <source>录制多段快捷键</source>
+        <translation>Record multi-chord shortcuts</translation>
+    </message>
+    <message>
+        <source>setMaximumSequenceLength(2)：连续按下两段组合键，间隔超过 1 秒结束录制</source>
+        <translation>setMaximumSequenceLength(2): press two key combinations in a row; recording ends after a 1-second pause</translation>
+    </message>
+    <message>
         <source>当前值：未设置</source>
         <translation>Current value: Not set</translation>
     </message>
@@ -7231,6 +7339,38 @@ Chen Yi-chun 0912-345-678</translation>
     <message>
         <source>模型没有行时显示 emptyState()，可设置图标、标题、描述与操作按钮</source>
         <translation>emptyState() is shown when the model has no rows; its icon, title, description and actions can be set</translation>
+    </message>
+    <message>
+        <source>图标模式</source>
+        <translation>Icon mode</translation>
+    </message>
+    <message>
+        <source>setViewMode(QListView::IconMode)：按网格显示，图标在上、标题在下</source>
+        <translation>setViewMode(QListView::IconMode): items are laid out in a grid with the icon above the title</translation>
+    </message>
+    <message>
+        <source>文档</source>
+        <translation>Documents</translation>
+    </message>
+    <message>
+        <source>图片</source>
+        <translation>Pictures</translation>
+    </message>
+    <message>
+        <source>音乐</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>视频</source>
+        <translation>Videos</translation>
+    </message>
+    <message>
+        <source>下载</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>桌面</source>
+        <translation>Desktop</translation>
     </message>
     <message>
         <source>添加任务</source>
@@ -9490,6 +9630,42 @@ Done.
     <message>
         <source>singleStep 为 10 时吸附到 10 的倍数</source>
         <translation>With singleStep set to 10, the value snaps to multiples of 10</translation>
+    </message>
+    <message>
+        <source>进度文字与范围</source>
+        <translation>Progress text and range</translation>
+    </message>
+    <message>
+        <source>setRange(0, 250) 与 setFormat：格式 %v / %m 显示当前值与总步数</source>
+        <translation>setRange(0, 250) and setFormat: the format %v / %m shows the current value and total steps</translation>
+    </message>
+    <message>
+        <source>增加 25</source>
+        <translation>Add 25</translation>
+    </message>
+    <message>
+        <source>不确定态</source>
+        <translation>Indeterminate</translation>
+    </message>
+    <message>
+        <source>setIndeterminate(true)：指示条循环移动，不反映数值</source>
+        <translation>setIndeterminate(true): the indicator loops and does not reflect the value</translation>
+    </message>
+    <message>
+        <source>纵向与反向</source>
+        <translation>Vertical and inverted</translation>
+    </message>
+    <message>
+        <source>setOrientation(Qt::Vertical) 从下往上填充，setInvertedAppearance(true) 反向填充</source>
+        <translation>setOrientation(Qt::Vertical) fills from bottom to top; setInvertedAppearance(true) fills in reverse</translation>
+    </message>
+    <message>
+        <source>刻度</source>
+        <translation>Tick marks</translation>
+    </message>
+    <message>
+        <source>setTickPosition 与 setTickInterval：在轨道一侧或两侧绘制刻度</source>
+        <translation>setTickPosition and setTickInterval: draw tick marks on one or both sides of the track</translation>
     </message>
 </context>
 <context>
@@ -12158,6 +12334,30 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
         <translation>setColumnImage: set the image size and shape per column</translation>
     </message>
     <message>
+        <source>编辑、排序与换列</source>
+        <translation>Editing, sorting and reordering columns</translation>
+    </message>
+    <message>
+        <source>双击单元格编辑，点击表头排序，拖动表头换列，起始侧显示行号</source>
+        <translation>Double-click a cell to edit, click a header to sort, drag a header to reorder columns; row numbers are shown at the start</translation>
+    </message>
+    <message>
+        <source>拖动行排序</source>
+        <translation>Drag rows to reorder</translation>
+    </message>
+    <message>
+        <source>setRowDragEnabled(true)：拖动行调整顺序，松开后发出 rowMoved</source>
+        <translation>setRowDragEnabled(true): drag a row to reorder it; rowMoved is emitted on release</translation>
+    </message>
+    <message>
+        <source>尚未移动</source>
+        <translation>Nothing moved yet</translation>
+    </message>
+    <message>
+        <source>已把第 %1 行移到第 %2 行</source>
+        <translation>Moved row %1 to row %2</translation>
+    </message>
+    <message>
         <source>商品</source>
         <translation>Product</translation>
     </message>
@@ -12351,6 +12551,26 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
     <message>
         <source>用方向键在标签间移动，可设置为移动时直接切换</source>
         <translation>Use the arrow keys to move between tabs, optionally activating them as focus moves</translation>
+    </message>
+    <message>
+        <source>溢出滚动</source>
+        <translation>Overflow scrolling</translation>
+    </message>
+    <message>
+        <source>标签总宽超过可用宽度时可用滚轮滚动，切换时自动滚到当前标签，还有内容的一侧渐隐</source>
+        <translation>When the tabs are wider than the available width, scroll them with the wheel; switching scrolls to the current tab, and the side with more content fades out</translation>
+    </message>
+    <message>
+        <source>成员</source>
+        <translation>Members</translation>
+    </message>
+    <message>
+        <source>集成</source>
+        <translation>Integrations</translation>
+    </message>
+    <message>
+        <source>日志</source>
+        <translation>Logs</translation>
     </message>
     <message>
         <source>回车或空格切换</source>
@@ -13431,6 +13651,30 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
     <message>
         <source>该操作当前不可用</source>
         <translation>This action is currently unavailable</translation>
+    </message>
+    <message>
+        <source>富文本与显示时长</source>
+        <translation>Rich text and duration</translation>
+    </message>
+    <message>
+        <source>提示文字为 HTML 时按富文本显示；setToolTipDuration 设置自动关闭的时间</source>
+        <translation>HTML tooltip text is shown as rich text; setToolTipDuration sets when it closes automatically</translation>
+    </message>
+    <message>
+        <source>富文本</source>
+        <translation>Rich text</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;保存&lt;/b&gt;到&lt;i&gt;当前项目&lt;/i&gt;</source>
+        <translation>&lt;b&gt;Save&lt;/b&gt; to the &lt;i&gt;current project&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <source>2 秒后关闭</source>
+        <translation>Closes after 2 s</translation>
+    </message>
+    <message>
+        <source>这条提示 2 秒后自动关闭</source>
+        <translation>This tooltip closes automatically after 2 seconds</translation>
     </message>
 </context>
 <context>

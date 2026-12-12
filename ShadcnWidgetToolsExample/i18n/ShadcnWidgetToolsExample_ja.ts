@@ -1374,6 +1374,22 @@
         <translation>setLoading(true)：読み込みアイコンを表示し、その間はクリックに反応しません</translation>
     </message>
     <message>
+        <source>自定义颜色</source>
+        <translation>カスタムカラー</translation>
+    </message>
+    <message>
+        <source>setTextColor / setBackgroundColor：覆盖变体的文字与背景颜色</source>
+        <translation>setTextColor / setBackgroundColor：バリアントの文字色と背景色を上書きします</translation>
+    </message>
+    <message>
+        <source>红色文字</source>
+        <translation>赤い文字</translation>
+    </message>
+    <message>
+        <source>绿色背景</source>
+        <translation>緑の背景</translation>
+    </message>
+    <message>
         <source>提交</source>
         <translation>送信</translation>
     </message>
@@ -3214,6 +3230,26 @@ echo &quot;ビルド完了&quot;
         <translation>エラー状態では枠線が危険を示す色になり、無効にすると半透明になります</translation>
     </message>
     <message>
+        <source>可编辑</source>
+        <translation>編集可能</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入文字，回车后把新的文字加入选项；上下方向键或点击箭头打开列表</source>
+        <translation>setEditable(true)：文字を直接入力できます。Enter を押すと新しい文字が選択肢に追加されます。上下の矢印キーまたは矢印のクリックでリストを開きます</translation>
+    </message>
+    <message>
+        <source>输入或选择水果</source>
+        <translation>フルーツを入力または選択</translation>
+    </message>
+    <message>
+        <source>当前文字: 无</source>
+        <translation>現在の文字: なし</translation>
+    </message>
+    <message>
+        <source>当前文字: %1</source>
+        <translation>現在の文字: %1</translation>
+    </message>
+    <message>
         <source>必填项</source>
         <translation>必須項目</translation>
     </message>
@@ -3637,6 +3673,34 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>ShadTimePicker 滚动或点击选择时间，可只选时与分</source>
         <translation>ShadTimePicker：スクロールまたはクリックで時刻を選択します。時と分のみの選択も可能です</translation>
+    </message>
+    <message>
+        <source>周数与禁用日期</source>
+        <translation>週番号と無効な日付</translation>
+    </message>
+    <message>
+        <source>setWeekNumbersVisible 显示周数，setDisabledDaysOfWeek 禁用周末，setDateTextFormat 标记日期</source>
+        <translation>setWeekNumbersVisible で週番号を表示し、setDisabledDaysOfWeek で週末を無効にし、setDateTextFormat で日付に印を付けます</translation>
+    </message>
+    <message>
+        <source>发薪日</source>
+        <translation>給料日</translation>
+    </message>
+    <message>
+        <source>可键入</source>
+        <translation>入力可能</translation>
+    </message>
+    <message>
+        <source>setEditable(true)：直接键入日期或时间，回车或失去焦点时生效，格式不对时恢复原值</source>
+        <translation>setEditable(true)：日付や時刻を直接入力できます。Enter またはフォーカスが外れたときに反映され、形式が正しくない場合は元の値に戻ります</translation>
+    </message>
+    <message>
+        <source>时间范围与步长</source>
+        <translation>時刻の範囲と刻み</translation>
+    </message>
+    <message>
+        <source>09:00 到 18:00 之间每 15 分钟一档；setHour12(true) 使用 12 小时制</source>
+        <translation>09:00 から 18:00 までを 15 分刻みで選択します。setHour12(true) で 12 時間制になります</translation>
     </message>
     <message>
         <source>尚未选择</source>
@@ -4656,6 +4720,42 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>危险操作样式，菜单与按钮右对齐弹出</source>
         <translation>危険な操作のスタイルです。メニューはボタンの右端に揃えて表示されます</translation>
+    </message>
+    <message>
+        <source>已有 QAction 与同步弹出</source>
+        <translation>既存の QAction と同期表示</translation>
+    </message>
+    <message>
+        <source>addAction 加入已有的 QAction，exec 阻塞到菜单关闭并返回被点击的菜单项；带 QKeySequence 的菜单项在窗口内按快捷键即可触发</source>
+        <translation>addAction で既存の QAction を追加します。exec はメニューが閉じるまでブロックし、クリックされた項目を返します。QKeySequence 付きの項目はウィンドウ内でショートカットを押すと実行されます</translation>
+    </message>
+    <message>
+        <source>尚未选择</source>
+        <translation>まだ選択されていません</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>保存当前文档</source>
+        <translation>現在のドキュメントを保存します</translation>
+    </message>
+    <message>
+        <source>打印</source>
+        <translation>印刷</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>エクスポート</translation>
+    </message>
+    <message>
+        <source>已触发：%1</source>
+        <translation>実行されました：%1</translation>
+    </message>
+    <message>
+        <source>已取消</source>
+        <translation>キャンセルしました</translation>
     </message>
     <message>
         <source>编辑</source>
@@ -6999,6 +7099,14 @@ echo &quot;ビルド完了&quot;
         <translation>ShadKeySequenceEdit：クリックしてからキーの組み合わせを押すと記録されます</translation>
     </message>
     <message>
+        <source>录制多段快捷键</source>
+        <translation>複数段のショートカットを記録</translation>
+    </message>
+    <message>
+        <source>setMaximumSequenceLength(2)：连续按下两段组合键，间隔超过 1 秒结束录制</source>
+        <translation>setMaximumSequenceLength(2)：キーの組み合わせを続けて 2 つ押します。1 秒以上間が空くと記録を終了します</translation>
+    </message>
+    <message>
         <source>当前值：未设置</source>
         <translation>現在の値：未設定</translation>
     </message>
@@ -7231,6 +7339,38 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>模型没有行时显示 emptyState()，可设置图标、标题、描述与操作按钮</source>
         <translation>モデルに行がないとき emptyState() が表示されます。アイコン、タイトル、説明、操作ボタンを設定できます</translation>
+    </message>
+    <message>
+        <source>图标模式</source>
+        <translation>アイコンモード</translation>
+    </message>
+    <message>
+        <source>setViewMode(QListView::IconMode)：按网格显示，图标在上、标题在下</source>
+        <translation>setViewMode(QListView::IconMode)：グリッド状に表示し、アイコンが上、タイトルが下になります</translation>
+    </message>
+    <message>
+        <source>文档</source>
+        <translation>ドキュメント</translation>
+    </message>
+    <message>
+        <source>图片</source>
+        <translation>ピクチャ</translation>
+    </message>
+    <message>
+        <source>音乐</source>
+        <translation>ミュージック</translation>
+    </message>
+    <message>
+        <source>视频</source>
+        <translation>ビデオ</translation>
+    </message>
+    <message>
+        <source>下载</source>
+        <translation>ダウンロード</translation>
+    </message>
+    <message>
+        <source>桌面</source>
+        <translation>デスクトップ</translation>
     </message>
     <message>
         <source>添加任务</source>
@@ -9490,6 +9630,42 @@ def fibonacci(count):
     <message>
         <source>singleStep 为 10 时吸附到 10 的倍数</source>
         <translation>singleStep が 10 の場合、値は 10 の倍数にスナップします</translation>
+    </message>
+    <message>
+        <source>进度文字与范围</source>
+        <translation>進捗テキストと範囲</translation>
+    </message>
+    <message>
+        <source>setRange(0, 250) 与 setFormat：格式 %v / %m 显示当前值与总步数</source>
+        <translation>setRange(0, 250) と setFormat：書式 %v / %m で現在値と総ステップ数を表示します</translation>
+    </message>
+    <message>
+        <source>增加 25</source>
+        <translation>25 増やす</translation>
+    </message>
+    <message>
+        <source>不确定态</source>
+        <translation>不確定状態</translation>
+    </message>
+    <message>
+        <source>setIndeterminate(true)：指示条循环移动，不反映数值</source>
+        <translation>setIndeterminate(true)：インジケーターが繰り返し移動し、値は反映しません</translation>
+    </message>
+    <message>
+        <source>纵向与反向</source>
+        <translation>縦方向と反転</translation>
+    </message>
+    <message>
+        <source>setOrientation(Qt::Vertical) 从下往上填充，setInvertedAppearance(true) 反向填充</source>
+        <translation>setOrientation(Qt::Vertical) は下から上へ、setInvertedAppearance(true) は逆方向に塗りつぶします</translation>
+    </message>
+    <message>
+        <source>刻度</source>
+        <translation>目盛り</translation>
+    </message>
+    <message>
+        <source>setTickPosition 与 setTickInterval：在轨道一侧或两侧绘制刻度</source>
+        <translation>setTickPosition と setTickInterval：トラックの片側または両側に目盛りを描画します</translation>
     </message>
 </context>
 <context>
@@ -12158,6 +12334,30 @@ def fibonacci(count):
         <translation>setColumnImage：列ごとに画像のサイズと形状を設定します</translation>
     </message>
     <message>
+        <source>编辑、排序与换列</source>
+        <translation>編集、並べ替え、列の入れ替え</translation>
+    </message>
+    <message>
+        <source>双击单元格编辑，点击表头排序，拖动表头换列，起始侧显示行号</source>
+        <translation>セルをダブルクリックして編集、ヘッダーをクリックして並べ替え、ヘッダーをドラッグして列を入れ替えます。先頭側に行番号を表示します</translation>
+    </message>
+    <message>
+        <source>拖动行排序</source>
+        <translation>行をドラッグして並べ替え</translation>
+    </message>
+    <message>
+        <source>setRowDragEnabled(true)：拖动行调整顺序，松开后发出 rowMoved</source>
+        <translation>setRowDragEnabled(true)：行をドラッグして順序を変更します。離すと rowMoved が発行されます</translation>
+    </message>
+    <message>
+        <source>尚未移动</source>
+        <translation>まだ移動していません</translation>
+    </message>
+    <message>
+        <source>已把第 %1 行移到第 %2 行</source>
+        <translation>%1 行目を %2 行目に移動しました</translation>
+    </message>
+    <message>
         <source>商品</source>
         <translation>商品</translation>
     </message>
@@ -12351,6 +12551,26 @@ def fibonacci(count):
     <message>
         <source>用方向键在标签间移动，可设置为移动时直接切换</source>
         <translation>矢印キーでタブ間を移動します。移動と同時にタブを切り替えるように設定することもできます</translation>
+    </message>
+    <message>
+        <source>溢出滚动</source>
+        <translation>はみ出し時のスクロール</translation>
+    </message>
+    <message>
+        <source>标签总宽超过可用宽度时可用滚轮滚动，切换时自动滚到当前标签，还有内容的一侧渐隐</source>
+        <translation>タブの合計幅が利用可能な幅を超えるとホイールでスクロールできます。切り替えると現在のタブまで自動でスクロールし、続きがある側はフェードします</translation>
+    </message>
+    <message>
+        <source>成员</source>
+        <translation>メンバー</translation>
+    </message>
+    <message>
+        <source>集成</source>
+        <translation>連携</translation>
+    </message>
+    <message>
+        <source>日志</source>
+        <translation>ログ</translation>
     </message>
     <message>
         <source>回车或空格切换</source>
@@ -13431,6 +13651,30 @@ def fibonacci(count):
     <message>
         <source>该操作当前不可用</source>
         <translation>この操作は現在利用できません</translation>
+    </message>
+    <message>
+        <source>富文本与显示时长</source>
+        <translation>リッチテキストと表示時間</translation>
+    </message>
+    <message>
+        <source>提示文字为 HTML 时按富文本显示；setToolTipDuration 设置自动关闭的时间</source>
+        <translation>ツールチップの文字が HTML の場合はリッチテキストで表示します。setToolTipDuration で自動的に閉じるまでの時間を設定します</translation>
+    </message>
+    <message>
+        <source>富文本</source>
+        <translation>リッチテキスト</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;保存&lt;/b&gt;到&lt;i&gt;当前项目&lt;/i&gt;</source>
+        <translation>&lt;i&gt;現在のプロジェクト&lt;/i&gt;に&lt;b&gt;保存&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>2 秒后关闭</source>
+        <translation>2 秒後に閉じる</translation>
+    </message>
+    <message>
+        <source>这条提示 2 秒后自动关闭</source>
+        <translation>このツールチップは 2 秒後に自動的に閉じます</translation>
     </message>
 </context>
 <context>

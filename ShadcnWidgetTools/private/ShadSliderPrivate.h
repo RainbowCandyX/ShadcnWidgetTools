@@ -4,6 +4,7 @@
 #include <QPoint>
 #include <QPointF>
 #include <QRectF>
+#include <QtGlobal>
 
 #include "ShadProperty.h"
 
@@ -27,6 +28,12 @@ class ShadSliderPrivate
 
         // 是否从轨道末端开始计算（垂直方向默认最小值在底部）
         bool isUpsideDown() const;
+        // 刻度在轨道一侧占用的厚度，isLeading 表示上方或左侧
+        int tickExtent(bool isLeading) const;
+        // 轨道中心，只有一侧有刻度时偏向另一侧
+        qreal crossCenter() const;
+        // tickInterval 为 0 时取 pageStep，相邻刻度至少相隔 4 像素
+        qint64 effectiveTickInterval() const;
         // 滑块中心可移动的像素跨度
         int thumbSpan() const;
         int positionOfValue(int value) const;

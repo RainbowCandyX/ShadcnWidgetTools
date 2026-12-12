@@ -4,6 +4,7 @@
 #include <QDate>
 #include <QList>
 #include <QSize>
+#include <QTextCharFormat>
 #include <QWidget>
 #include <QtCore/qnamespace.h>
 
@@ -39,6 +40,7 @@ class SHADCN_EXPORT ShadCalendar : public QWidget
     Q_PROPERTY(QDate minimumDate READ getMinimumDate WRITE setMinimumDate)
     Q_PROPERTY(QDate maximumDate READ getMaximumDate WRITE setMaximumDate)
     Q_PROPERTY(Qt::DayOfWeek firstDayOfWeek READ getFirstDayOfWeek WRITE setFirstDayOfWeek)
+    Q_PROPERTY(bool weekNumbersVisible READ isWeekNumbersVisible WRITE setWeekNumbersVisible)
 
     public:
         explicit ShadCalendar(QWidget* parent = nullptr);
@@ -81,6 +83,23 @@ class SHADCN_EXPORT ShadCalendar : public QWidget
         // 每周第一天，默认跟随 locale；显式设置后不再随 locale 变化
         void setFirstDayOfWeek(Qt::DayOfWeek day);
         Qt::DayOfWeek getFirstDayOfWeek() const;
+
+        // 周数列：每行起始侧显示 ISO 周数，默认不显示
+        void setWeekNumbersVisible(bool visible);
+        bool isWeekNumbersVisible() const;
+
+        // 禁用的日期与星期：不可选择，键盘移动焦点时跳过
+        void setDisabledDates(const QList<QDate>& dates);
+        QList<QDate> getDisabledDates() const;
+        void setDisabledDaysOfWeek(const QList<Qt::DayOfWeek>& days);
+        QList<Qt::DayOfWeek> getDisabledDaysOfWeek() const;
+        // 日期在范围内并且没有被禁用
+        bool isDateSelectable(const QDate& date) const;
+
+        // 单日格式：取 format 的前景色、背景色、字重与 toolTip，传空的 format 清除
+        void setDateTextFormat(const QDate& date, const QTextCharFormat& format);
+        QTextCharFormat getDateTextFormat(const QDate& date) const;
+        void clearDateTextFormats();
 
         QSize sizeHint() const override;
         QSize minimumSizeHint() const override;

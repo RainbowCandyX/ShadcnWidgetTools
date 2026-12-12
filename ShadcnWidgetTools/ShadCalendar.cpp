@@ -4,6 +4,7 @@
 #include <QEvent>
 #include <QFocusEvent>
 #include <QFont>
+#include <QHelpEvent>
 #include <QKeyEvent>
 #include <QLocale>
 #include <QMouseEvent>
@@ -13,7 +14,11 @@
 #include <QRect>
 #include <QRectF>
 #include <QResizeEvent>
+#include <QSet>
 #include <QSizePolicy>
+#include <QString>
+#include <QTextCharFormat>
+#include <QTextFormat>
 #include <QVariant>
 #include <QtGlobal>
 #include <algorithm>
@@ -25,6 +30,7 @@
 #include "ShadComboBox.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTooltip.h"
 
 ShadCalendar::ShadCalendar(QWidget* parent)
     : QWidget(parent), d_ptr(new ShadCalendarPrivate())
@@ -371,6 +377,92 @@ Qt::DayOfWeek ShadCalendar::getFirstDayOfWeek() const
     return d->_firstDayOfWeek;
 }
 
+void ShadCalendar::setWeekNumbersVisible(bool visible)
+{
+    Q_D(ShadCalendar);
+    if (d->_isWeekNumbersVisible == visible)
+    {
+        return;
+    }
+    d->_isWeekNumbersVisible = visible;
+    d->refresh();
+}
+
+bool ShadCalendar::isWeekNumbersVisible() const
+{
+    Q_D(const ShadCalendar);
+    return d->_isWeekNumbersVisible;
+}
+
+void ShadCalendar::setDisabledDates(const QList<QDate>& dates)
+{
+    Q_D(ShadCalendar);
+    d->_disabledDates = QSet<QDate>(dates.cbegin(), dates.cend());
+    d->_hoverDate = QDate();
+    update();
+}
+
+QList<QDate> ShadCalendar::getDisabledDates() const
+{
+    Q_D(const ShadCalendar);
+    QList<QDate> dates = d->_disabledDates.values();
+    std::sort(dates.begin(), dates.end());
+    return dates;
+}
+
+void ShadCalendar::setDisabledDaysOfWeek(const QList<Qt::DayOfWeek>& days)
+{
+    Q_D(ShadCalendar);
+    d->_disabledDaysOfWeek = days;
+    d->_hoverDate = QDate();
+    update();
+}
+
+QList<Qt::DayOfWeek> ShadCalendar::getDisabledDaysOfWeek() const
+{
+    Q_D(const ShadCalendar);
+    return d->_disabledDaysOfWeek;
+}
+
+bool ShadCalendar::isDateSelectable(const QDate& date) const
+{
+    Q_D(const ShadCalendar);
+    return d->isSelectable(date);
+}
+
+void ShadCalendar::setDateTextFormat(const QDate& date, const QTextCharFormat& format)
+{
+    Q_D(ShadCalendar);
+    if (!date.isValid())
+    {
+        return;
+    }
+    if (format.isEmpty())
+    {
+        d->_dateFormats.remove(date);
+    }
+    else
+    {
+        d->_dateFormats.insert(date, format);
+    }
+    setProperty(ShadStyleHelper::kCustomToolTipProperty, !d->_dateFormats.isEmpty());
+    update();
+}
+
+QTextCharFormat ShadCalendar::getDateTextFormat(const QDate& date) const
+{
+    Q_D(const ShadCalendar);
+    return d->_dateFormats.value(date);
+}
+
+void ShadCalendar::clearDateTextFormats()
+{
+    Q_D(ShadCalendar);
+    d->_dateFormats.clear();
+    setProperty(ShadStyleHelper::kCustomToolTipProperty, false);
+    update();
+}
+
 QSize ShadCalendar::sizeHint() const
 {
     Q_D(const ShadCalendar);
@@ -412,6 +504,30 @@ bool ShadCalendar::event(QEvent* event)
                 d->_monthCombo->setAccessibleName(tr("月份"));
                 d->_yearCombo->setAccessibleName(tr("年份"));
                 break;
+            }
+        case QEvent::ToolTip:
+            {
+                if (d->_dateFormats.isEmpty())
+                {
+                    break;
+                }
+                int monthIndex = 0;
+                int week = 0;
+                int column = 0;
+                const QDate date = d->dateAt(static_cast<QHelpEvent*>(event)->pos(), nullptr);
+                const QString dateToolTip = d->_dateFormats.value(date).toolTip();
+                if (!dateToolTip.isEmpty() && d->locateDate(date, &monthIndex, &week, &column))
+                {
+                    shadTooltip->showText(this, d->visualRect(d->cellRect(monthIndex, week, column)), dateToolTip);
+                    return true;
+                }
+                if (!toolTip().isEmpty())
+                {
+                    shadTooltip->showText(this, rect(), toolTip());
+                    return true;
+                }
+                event->ignore();
+                return false;
             }
         default:
             {
@@ -579,6 +695,7 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
     {
         const QDate month = d->monthAt(index);
         const int left = d->monthLeft(index);
+        const int gridLeft = d->gridLeft(index);
         // 标题：年月文字，下拉模式时由下拉框显示
         if (!d->isDropdownActive())
         {
@@ -591,15 +708,22 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
         painter.setPen(mutedForeground);
         for (int column = 0; column < Private::kDaysPerWeek; ++column)
         {
-            const QRect weekdayRect(left + column * Private::kCellSize, d->weekdayTop(), Private::kCellSize, Private::kWeekdayHeight);
+            const QRect weekdayRect(gridLeft + column * Private::kCellSize, d->weekdayTop(), Private::kCellSize, Private::kWeekdayHeight);
             painter.drawText(d->visualRect(weekdayRect), Qt::AlignCenter, d->weekdayText(d->dayOfWeekAt(column)));
         }
 
-        painter.setFont(font());
         const QDate start = d->gridStart(month);
         const int weeks = d->weekCount(month);
         for (int week = 0; week < weeks; ++week)
         {
+            // 周数：text-[0.8rem] text-muted-foreground
+            if (d->_isWeekNumbersVisible)
+            {
+                painter.setFont(weekdayFont);
+                painter.setPen(mutedForeground);
+                painter.drawText(d->visualRect(QRect(left, d->weekTop(week), Private::kCellSize, Private::kCellSize)), Qt::AlignCenter, d->weekNumberText(month, week));
+            }
+            painter.setFont(font());
             // 范围中间的背景：同一行内连续的本月日期连成一条 bg-muted 圆角条，两端为行首 / 行尾或范围端点
             if (hasCompleteRange)
             {
@@ -649,6 +773,8 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
                             break;
                     }
                 }
+                const QTextCharFormat dateFormat = isInMonth && isSelectable ? d->_dateFormats.value(date) : QTextCharFormat();
+                const bool hasFormatForeground = dateFormat.hasProperty(QTextFormat::ForegroundBrush);
                 QColor textColor = isInMonth ? foreground : mutedForeground;
                 if (isPrimary)
                 {
@@ -663,15 +789,34 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
                         fillRoundedRect(&painter, cell, radius, accent);
                         textColor = isInMonth ? accentForeground : mutedForeground;
                     }
+                    else if (dateFormat.hasProperty(QTextFormat::BackgroundBrush))
+                    {
+                        fillRoundedRect(&painter, cell, radius, dateFormat.background().color());
+                    }
                     else if (date == today && isInMonth)
                     {
                         fillRoundedRect(&painter, cell, radius, muted);
                     }
+                    if (hasFormatForeground)
+                    {
+                        textColor = dateFormat.foreground().color();
+                    }
+                }
+                else if (hasFormatForeground)
+                {
+                    textColor = dateFormat.foreground().color();
+                }
+                if (dateFormat.hasProperty(QTextFormat::FontWeight))
+                {
+                    QFont dateFont = font();
+                    dateFont.setWeight(static_cast<QFont::Weight>(dateFormat.fontWeight()));
+                    painter.setFont(dateFont);
                 }
                 painter.setOpacity(isSelectable ? baseOpacity : baseOpacity * kDisabledOpacity);
                 painter.setPen(isSelectable ? textColor : mutedForeground);
                 painter.drawText(cell, Qt::AlignCenter, d->dayText(date));
                 painter.setOpacity(baseOpacity);
+                painter.setFont(font());
             }
         }
     }

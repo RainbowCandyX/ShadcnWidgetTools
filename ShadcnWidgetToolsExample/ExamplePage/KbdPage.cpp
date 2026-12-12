@@ -168,6 +168,12 @@ KbdPage::KbdPage(ShadToaster* toaster, QWidget* parent)
     ExampleI18n::bind(recordedLabel, updateRecordedLabel);
     addRow(recordCard, {recorder, recordedLabel});
 
+    ShadCard* chordCard = addSection([] { return tr("录制多段快捷键"); }, [] { return tr("setMaximumSequenceLength(2)：连续按下两段组合键，间隔超过 1 秒结束录制"); });
+    ShadKeySequenceEdit* chordRecorder = new ShadKeySequenceEdit(this);
+    chordRecorder->setMaximumSequenceLength(2);
+    chordRecorder->setFixedWidth(ExampleLayout::kFieldWidth + 2 * ExampleLayout::kFocusRingWidth);
+    addItem(chordCard, chordRecorder);
+
     // kbd-input-group：Ctrl+K（macOS 为 ⌘K）聚焦搜索框
     ShadCard* inputCard = addSection([] { return tr("输入组中"); }, [] { return tr("绑定快捷键，按下后聚焦搜索框"); });
     ShadInputGroup* searchGroup = new ShadInputGroup(this);

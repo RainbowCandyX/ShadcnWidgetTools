@@ -8,6 +8,7 @@
 #include <QList>
 #include <QPainter>
 #include <QPixmap>
+#include <QPoint>
 #include <QPointF>
 #include <QPointer>
 #include <QRect>
@@ -225,6 +226,65 @@ TablePage::TablePage(QWidget* parent)
     goodsTable->setColumnImage(0, QSize(40, 40), ShadTableType::Rounded);
     goodsTable->setColumnImage(1, QSize(24, 24), ShadTableType::Circle);
     imageCard->contentLayout()->addWidget(goodsTable);
+
+    struct Stock
+    {
+        QString name;
+        int quantity;
+        double price;
+    };
+    const QList<Stock> stocks = {
+        {QStringLiteral("Keyboard"), 24, 499.0},
+        {QStringLiteral("Mouse"), 128, 129.0},
+        {QStringLiteral("Monitor"), 12, 1899.0},
+        {QStringLiteral("Webcam"), 56, 259.5},
+    };
+    const auto createStockModel = [this, &stocks]()
+    {
+        QStandardItemModel* model = new QStandardItemModel(0, 3, this);
+        model->setHorizontalHeaderLabels({QStringLiteral("Name"), QStringLiteral("Quantity"), QStringLiteral("Price")});
+        for (const Stock& stock : stocks)
+        {
+            QStandardItem* quantityItem = new QStandardItem();
+            quantityItem->setData(stock.quantity, Qt::EditRole);
+            QStandardItem* priceItem = new QStandardItem();
+            priceItem->setData(stock.price, Qt::EditRole);
+            model->appendRow({createItem(stock.name), quantityItem, priceItem});
+        }
+        return model;
+    };
+
+    ShadCard* editCard = addSection([] { return tr("编辑、排序与换列"); }, [] { return tr("双击单元格编辑，点击表头排序，拖动表头换列，起始侧显示行号"); });
+    ShadTable* editTable = new ShadTable(this);
+    editTable->setModel(createStockModel());
+    editTable->setEditable(true);
+    editTable->setColumnsMovable(true);
+    editTable->setRowHeaderVisible(true);
+    for (int column = 0; column < 3; ++column)
+    {
+        editTable->setColumnSortable(column, true);
+    }
+    editTable->setSortingEnabled(true);
+    editTable->sortByColumn(0, Qt::AscendingOrder);
+    editCard->contentLayout()->addWidget(editTable);
+
+    ShadCard* dragCard = addSection([] { return tr("拖动行排序"); }, [] { return tr("setRowDragEnabled(true)：拖动行调整顺序，松开后发出 rowMoved"); });
+    ShadTable* dragTable = new ShadTable(this);
+    dragTable->setModel(createStockModel());
+    dragTable->setRowDragEnabled(true);
+    ShadLabel* dragLabel = new ShadLabel(this);
+    dragLabel->setColorRole(ShadThemeType::MutedForeground);
+    // 最近一次移动的起止行号，-1 表示还没有移动
+    const std::shared_ptr<QPoint> lastMove = std::make_shared<QPoint>(-1, -1);
+    const auto updateDragLabel = [dragLabel, lastMove]() { dragLabel->setText(lastMove->x() < 0 ? tr("尚未移动") : tr("已把第 %1 行移到第 %2 行").arg(lastMove->x() + 1).arg(lastMove->y() + 1)); };
+    connect(dragTable, &ShadTable::rowMoved, dragLabel, [lastMove, updateDragLabel](int from, int to)
+    {
+        *lastMove = QPoint(from, to);
+        updateDragLabel();
+    });
+    ExampleI18n::bind(dragLabel, updateDragLabel);
+    dragCard->contentLayout()->addWidget(dragTable);
+    addItem(dragCard, dragLabel);
 }
 
 TablePage::~TablePage()

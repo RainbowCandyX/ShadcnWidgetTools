@@ -1,8 +1,10 @@
 #include "ShadTableHeader.h"
 
 #include <QAbstractItemModel>
+#include <QApplication>
 #include <QColor>
 #include <QEvent>
+#include <QList>
 #include <QModelIndex>
 #include <QMouseEvent>
 #include <QPaintEvent>
@@ -46,6 +48,7 @@ ShadTableHeader::ShadTableHeader(QWidget* parent)
     viewport()->setMouseTracking(true);
     viewport()->setAutoFillBackground(false);
     ShadStyleHelper::applyFont(this, 14, QFont::Medium);
+    connect(this, &QHeaderView::sortIndicatorChanged, this, [this]() { viewport()->update(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { viewport()->update(); });
 }
 
@@ -143,6 +146,36 @@ void ShadTableHeader::setNonResizableColumns(const QSet<int>& columns)
     _nonResizableColumns = columns;
 }
 
+int ShadTableHeader::sortStateColumn() const
+{
+    return isSortIndicatorShown() ? sortIndicatorSection() : _sortColumn;
+}
+
+Qt::SortOrder ShadTableHeader::sortStateOrder() const
+{
+    return isSortIndicatorShown() ? sortIndicatorOrder() : _sortOrder;
+}
+
+void ShadTableHeader::setMoveEnabled(bool enabled)
+{
+    if (_isMoveEnabled == enabled)
+    {
+        return;
+    }
+    _isMoveEnabled = enabled;
+    finishMove(false);
+}
+
+bool ShadTableHeader::isMoveEnabled() const
+{
+    return _isMoveEnabled;
+}
+
+void ShadTableHeader::setNonMovableColumns(const QSet<int>& columns)
+{
+    _nonMovableColumns = columns;
+}
+
 QSize ShadTableHeader::sizeHint() const
 {
     return QSize(QHeaderView::sizeHint().width(), kHeaderHeight);
@@ -154,6 +187,10 @@ void ShadTableHeader::paintEvent(QPaintEvent* event)
     // 不调用 QHeaderView::paintEvent，避免绘制原生样式的表头背景
     QPainter painter(viewport());
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    if (_movingColumn >= 0 && _movingColumn < count())
+    {
+        painter.fillRect(sectionRect(_movingColumn), ShadStyleHelper::withAlpha(shadTheme->getColor(ShadThemeType::Muted), 0.5));
+    }
     for (int visualIndex = 0; visualIndex < count(); ++visualIndex)
     {
         const int column = logicalIndex(visualIndex);
@@ -170,6 +207,11 @@ void ShadTableHeader::paintEvent(QPaintEvent* event)
     {
         const QColor barColor = shadTheme->getColor(_resizingColumn >= 0 ? ShadThemeType::Primary : ShadThemeType::Border);
         painter.fillRect(QRect(resizeEdge(barColumn) - kResizeBarWidth / 2, 0, kResizeBarWidth, viewport()->height()), barColor);
+    }
+    if (_movingColumn >= 0 && _moveSlot >= 0)
+    {
+        const int edge = qBound(kResizeBarWidth / 2, moveSlotEdge(_moveSlot), qMax(kResizeBarWidth / 2, viewport()->width() - kResizeBarWidth / 2));
+        painter.fillRect(QRect(edge - kResizeBarWidth / 2, 0, kResizeBarWidth, viewport()->height()), shadTheme->getColor(ShadThemeType::Primary));
     }
 }
 
@@ -208,9 +250,9 @@ void ShadTableHeader::paintSection(QPainter* painter, const QRect& rect, int log
     painter->drawText(ShadStyleHelper::visualRect(direction, buttonRect, textRect), Qt::AlignCenter, text);
     // 未排序显示 arrow-up-down，升序 arrow-up，降序 arrow-down
     ShadIconType::IconName icon = ShadIconType::ArrowUpDown;
-    if (logicalIndex == _sortColumn)
+    if (logicalIndex == sortStateColumn())
     {
-        icon = _sortOrder == Qt::AscendingOrder ? ShadIconType::ArrowUp : ShadIconType::ArrowDown;
+        icon = sortStateOrder() == Qt::AscendingOrder ? ShadIconType::ArrowUp : ShadIconType::ArrowDown;
     }
     const QRectF iconRect(textRect.right() + 1 + kIconGap, buttonRect.top() + (buttonRect.height() - kIconSize) / 2.0, kIconSize, kIconSize);
     ShadIcon::paint(painter, ShadStyleHelper::visualRect(direction, QRectF(buttonRect), iconRect), icon, color, kIconSize);
@@ -224,6 +266,25 @@ void ShadTableHeader::mouseMoveEvent(QMouseEvent* event)
         // 向结束方向拖动变宽，RTL 时结束方向为左侧
         const int delta = isRightToLeft() ? _resizeStartX - pos.x() : pos.x() - _resizeStartX;
         Q_EMIT columnResizing(_resizingColumn, qMax(kMinimumResizeWidth, _resizeStartWidth + delta));
+        event->accept();
+        return;
+    }
+    if (_movingColumn >= 0)
+    {
+        _moveSlot = moveSlotAt(pos);
+        viewport()->update();
+        event->accept();
+        return;
+    }
+    if (_movePressColumn >= 0 && event->buttons().testFlag(Qt::LeftButton) && (pos - _movePressPos).manhattanLength() >= QApplication::startDragDistance())
+    {
+        _movingColumn = _movePressColumn;
+        _moveSlot = moveSlotAt(pos);
+        _pressedSortColumn = -1;
+        setHoveredSortColumn(-1);
+        setHoveredResizeColumn(-1);
+        viewport()->setCursor(Qt::ClosedHandCursor);
+        viewport()->update();
         event->accept();
         return;
     }
@@ -267,8 +328,13 @@ void ShadTableHeader::mousePressEvent(QMouseEvent* event)
     }
     if (event->button() == Qt::LeftButton)
     {
+        const QPoint pos = event->position().toPoint();
         _pressedSortColumn = _hoveredSortColumn;
-        _isCheckboxPressed = _selectionColumn >= 0 && checkboxRect().contains(event->position().toPoint());
+        _isCheckboxPressed = _selectionColumn >= 0 && checkboxRect().contains(pos);
+        const int column = logicalIndexAt(pos);
+        const bool isMovable = _isMoveEnabled && !_isCheckboxPressed && column >= 0 && !_nonMovableColumns.contains(column);
+        _movePressColumn = isMovable ? column : -1;
+        _movePressPos = pos;
     }
     event->accept();
 }
@@ -287,6 +353,14 @@ void ShadTableHeader::mouseReleaseEvent(QMouseEvent* event)
         event->accept();
         return;
     }
+    if (event->button() == Qt::LeftButton && _movingColumn >= 0)
+    {
+        finishMove(true);
+        viewport()->setCursor(Qt::ArrowCursor);
+        event->accept();
+        return;
+    }
+    _movePressColumn = -1;
     if (event->button() == Qt::LeftButton)
     {
         if (_pressedSortColumn >= 0 && sortButtonRect(_pressedSortColumn).contains(pos))
@@ -368,6 +442,72 @@ void ShadTableHeader::setHoveredResizeColumn(int column)
     }
     _hoveredResizeColumn = column;
     viewport()->update();
+}
+
+QList<int> ShadTableHeader::visibleColumns() const
+{
+    QList<int> columns;
+    for (int visual = 0; visual < count(); ++visual)
+    {
+        const int column = logicalIndex(visual);
+        if (!isSectionHidden(column))
+        {
+            columns.append(column);
+        }
+    }
+    return columns;
+}
+
+int ShadTableHeader::moveSlotAt(const QPoint& pos) const
+{
+    const QList<int> columns = visibleColumns();
+    for (int slot = 0; slot < columns.size(); ++slot)
+    {
+        const int center = sectionRect(columns.at(slot)).center().x();
+        if (isRightToLeft() ? pos.x() > center : pos.x() < center)
+        {
+            return slot;
+        }
+    }
+    return int(columns.size());
+}
+
+int ShadTableHeader::moveSlotEdge(int slot) const
+{
+    const QList<int> columns = visibleColumns();
+    if (columns.isEmpty())
+    {
+        return 0;
+    }
+    if (slot >= columns.size())
+    {
+        return resizeEdge(columns.last());
+    }
+    const int column = columns.at(slot);
+    const int position = sectionViewportPosition(column);
+    return isRightToLeft() ? position + sectionSize(column) : position;
+}
+
+void ShadTableHeader::finishMove(bool apply)
+{
+    const int column = _movingColumn;
+    const int slot = _moveSlot;
+    _movingColumn = -1;
+    _moveSlot = -1;
+    _movePressColumn = -1;
+    viewport()->update();
+    const QList<int> columns = visibleColumns();
+    if (!apply || column < 0 || slot < 0 || columns.isEmpty())
+    {
+        return;
+    }
+    const int from = visualIndex(column);
+    const int slotVisual = slot < columns.size() ? visualIndex(columns.at(slot)) : visualIndex(columns.last()) + 1;
+    const int to = slotVisual > from ? slotVisual - 1 : slotVisual;
+    if (to != from)
+    {
+        moveSection(from, to);
+    }
 }
 
 QRect ShadTableHeader::sortButtonRect(int column) const
