@@ -11293,6 +11293,14 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
         <translation>Transition duration</translation>
     </message>
     <message>
+        <source>主题切换</source>
+        <translation>Theme transition</translation>
+    </message>
+    <message>
+        <source>主题切换时长</source>
+        <translation>Theme transition duration</translation>
+    </message>
+    <message>
         <source>侧栏指示条</source>
         <translation>Sidebar indicator</translation>
     </message>

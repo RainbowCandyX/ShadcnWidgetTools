@@ -4,6 +4,7 @@
 #include <QStyleHints>
 
 #include "ShadTheme.h"
+#include "ShadThemeTransition.h"
 #include "ShadWindowEffect.h"
 
 namespace
@@ -157,6 +158,22 @@ ShadThemeType::ThemeMode ShadThemePrivate::systemThemeMode()
     return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark ? ShadThemeType::Dark : ShadThemeType::Light;
 }
 
+void ShadThemePrivate::applyThemeMode(ShadThemeType::ThemeMode themeMode)
+{
+    Q_Q(ShadTheme);
+    if (_themeMode == themeMode)
+    {
+        return;
+    }
+    if (_isThemeTransitionEnabled && _themeTransitionDuration > 0)
+    {
+        ShadThemeTransition::start(_themeTransitionDuration);
+    }
+    _themeMode = themeMode;
+    Q_EMIT q->themeModeChanged(themeMode);
+    Q_EMIT q->themeChanged();
+}
+
 bool ShadThemePrivate::isEffectActive() const
 {
     if (_windowEffect == ShadWindowType::NoEffect)
@@ -194,17 +211,9 @@ bool ShadThemePrivate::isSurfaceColor(ShadThemeType::ThemeColor themeColor)
 
 void ShadThemePrivate::onSystemColorSchemeChanged(Qt::ColorScheme colorScheme)
 {
-    Q_Q(ShadTheme);
     if (!_isFollowSystemTheme)
     {
         return;
     }
-    const ShadThemeType::ThemeMode themeMode = colorScheme == Qt::ColorScheme::Dark ? ShadThemeType::Dark : ShadThemeType::Light;
-    if (_themeMode == themeMode)
-    {
-        return;
-    }
-    _themeMode = themeMode;
-    Q_EMIT q->themeModeChanged(themeMode);
-    Q_EMIT q->themeChanged();
+    applyThemeMode(colorScheme == Qt::ColorScheme::Dark ? ShadThemeType::Dark : ShadThemeType::Light);
 }

@@ -13,7 +13,7 @@
 - **图标**：内置 Lucide 图标字体（2191 个），通过 `ShadIconType` 枚举使用。
 - **Emoji**：Windows 与 Linux 上内置 Twemoji 彩色 emoji 字体。
 - **交互**：hover 过渡动画，仅键盘导航时显示焦点环，完整的键盘操作。
-- **动画**：标签与页面切换带过渡动画，开关、时长与风格由 `ShadTheme` 统一配置；侧栏指示条、手风琴等动画时长可调。
+- **动画**：标签与页面切换带过渡动画，开关、时长与风格由 `ShadTheme` 统一配置；亮色与暗色切换时窗口淡入新主题，开关与时长同样由 `ShadTheme` 配置；侧栏指示条、手风琴等动画时长可调。
 - **RTL**：跟随 Qt 的 `layoutDirection`，从右到左界面中绘制与交互全部镜像。
 - **多语言**：内置文字原文为简体中文，附带英文、繁体中文、日语与韩语翻译；`ShadI18n` 切换语言后组件文字即时刷新，也可注册应用自己的翻译。
 - **GPU 图表**：面积图、折线图、柱状图、散点图、热力图与 K 线图通过 QRhi 由 GPU 绘制，可选绘制 API，支持数十万个实时数据点，GPU 不可用时改用 CPU。
@@ -27,7 +27,7 @@
 
 | 类 | 名称 | 要点 |
 |---|---|---|
-| ShadTheme | 主题管理器 | 亮色 / 暗色 / 跟随系统，五种基色，圆角、页面切换动画与窗口特效配置 |
+| ShadTheme | 主题管理器 | 亮色 / 暗色 / 跟随系统，五种基色，圆角、页面切换动画、主题切换动画与窗口特效配置 |
 | ShadI18n | 语言管理器 | 切换界面语言，组件内置文字即时刷新；`addTranslations` 注册应用自己的翻译 |
 | ShadIcon | 图标 | 2191 个 Lucide 图标，通过 `ShadIconType` 使用 |
 
@@ -249,7 +249,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.8.2
+    GIT_TAG v1.8.3
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

@@ -30,6 +30,8 @@ class ShadThemePrivate
         bool _isPageTransitionEnabled{true};
         int _pageTransitionDuration{300};
         ShadThemeType::PageTransitionStyle _pageTransitionStyle{ShadThemeType::Slide};
+        bool _isThemeTransitionEnabled{true};
+        int _themeTransitionDuration{300};
         static constexpr int kWindowEffectCount = ShadWindowType::LiquidGlass + 1;
         static constexpr qreal kMutedTextOpacityThreshold = 0.5;
 
@@ -47,6 +49,8 @@ class ShadThemePrivate
         static void buildColorTables(ShadThemeType::BaseColor baseColor, ColorTable& light, ColorTable& dark);
         // 无法判断时视为亮色
         static ShadThemeType::ThemeMode systemThemeMode();
+        // 与当前主题相同时不处理
+        void applyThemeMode(ShadThemeType::ThemeMode themeMode);
         void onSystemColorSchemeChanged(Qt::ColorScheme colorScheme);
         bool isEffectActive() const;
         bool isEffectBackgroundTranslucent() const;

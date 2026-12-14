@@ -71,13 +71,7 @@ void ShadTheme::setThemeMode(ShadThemeType::ThemeMode themeMode)
 {
     Q_D(ShadTheme);
     setFollowSystemTheme(false);
-    if (d->_themeMode == themeMode)
-    {
-        return;
-    }
-    d->_themeMode = themeMode;
-    Q_EMIT themeModeChanged(themeMode);
-    Q_EMIT themeChanged();
+    d->applyThemeMode(themeMode);
 }
 
 ShadThemeType::ThemeMode ShadTheme::getThemeMode() const
@@ -105,13 +99,7 @@ void ShadTheme::setFollowSystemTheme(bool isFollow)
     {
         return;
     }
-    const ShadThemeType::ThemeMode systemMode = ShadThemePrivate::systemThemeMode();
-    if (d->_themeMode != systemMode)
-    {
-        d->_themeMode = systemMode;
-        Q_EMIT themeModeChanged(systemMode);
-        Q_EMIT themeChanged();
-    }
+    d->applyThemeMode(ShadThemePrivate::systemThemeMode());
 }
 
 bool ShadTheme::isFollowSystemTheme() const
@@ -283,6 +271,41 @@ ShadThemeType::PageTransitionStyle ShadTheme::getPageTransitionStyle() const
 {
     Q_D(const ShadTheme);
     return d->_pageTransitionStyle;
+}
+
+void ShadTheme::setThemeTransitionEnabled(bool enabled)
+{
+    Q_D(ShadTheme);
+    if (d->_isThemeTransitionEnabled == enabled)
+    {
+        return;
+    }
+    d->_isThemeTransitionEnabled = enabled;
+    Q_EMIT themeTransitionChanged();
+}
+
+bool ShadTheme::isThemeTransitionEnabled() const
+{
+    Q_D(const ShadTheme);
+    return d->_isThemeTransitionEnabled;
+}
+
+void ShadTheme::setThemeTransitionDuration(int msecs)
+{
+    Q_D(ShadTheme);
+    msecs = qBound(0, msecs, 1000);
+    if (d->_themeTransitionDuration == msecs)
+    {
+        return;
+    }
+    d->_themeTransitionDuration = msecs;
+    Q_EMIT themeTransitionChanged();
+}
+
+int ShadTheme::getThemeTransitionDuration() const
+{
+    Q_D(const ShadTheme);
+    return d->_themeTransitionDuration;
 }
 
 void ShadTheme::setWindowEffect(ShadWindowType::Effect effect)

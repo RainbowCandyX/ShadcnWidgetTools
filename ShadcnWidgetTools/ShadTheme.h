@@ -23,6 +23,8 @@ class SHADCN_EXPORT ShadTheme : public QObject
     Q_PROPERTY(bool pageTransitionEnabled READ isPageTransitionEnabled WRITE setPageTransitionEnabled NOTIFY pageTransitionChanged)
     Q_PROPERTY(int pageTransitionDuration READ getPageTransitionDuration WRITE setPageTransitionDuration NOTIFY pageTransitionChanged)
     Q_PROPERTY(ShadThemeType::PageTransitionStyle pageTransitionStyle READ getPageTransitionStyle WRITE setPageTransitionStyle NOTIFY pageTransitionChanged)
+    Q_PROPERTY(bool themeTransitionEnabled READ isThemeTransitionEnabled WRITE setThemeTransitionEnabled NOTIFY themeTransitionChanged)
+    Q_PROPERTY(int themeTransitionDuration READ getThemeTransitionDuration WRITE setThemeTransitionDuration NOTIFY themeTransitionChanged)
     Q_PROPERTY(ShadWindowType::Effect windowEffect READ getWindowEffect WRITE setWindowEffect NOTIFY windowEffectChanged)
 
     public:
@@ -60,6 +62,12 @@ class SHADCN_EXPORT ShadTheme : public QObject
         void setPageTransitionStyle(ShadThemeType::PageTransitionStyle style);
         ShadThemeType::PageTransitionStyle getPageTransitionStyle() const;
 
+        // 亮色与暗色切换时，可见的窗口与对话框从切换前的画面淡入新主题，默认开启，时长默认 300ms
+        void setThemeTransitionEnabled(bool enabled);
+        bool isThemeTransitionEnabled() const;
+        void setThemeTransitionDuration(int msecs);
+        int getThemeTransitionDuration() const;
+
         // 当前平台不支持的特效会被忽略
         void setWindowEffect(ShadWindowType::Effect effect);
         ShadWindowType::Effect getWindowEffect() const;
@@ -85,6 +93,7 @@ class SHADCN_EXPORT ShadTheme : public QObject
         void followSystemThemeChanged(bool isFollow);
         void themeChanged();
         void pageTransitionChanged();
+        void themeTransitionChanged();
         void windowEffectChanged(ShadWindowType::Effect effect);
 
     private:

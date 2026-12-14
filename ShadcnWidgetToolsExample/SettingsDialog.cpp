@@ -423,6 +423,16 @@ SettingsDialog::SettingsDialog(ShadSidebar* sidebar, ShadToaster* toaster, QWidg
     {
         shadTheme->setPageTransitionDuration(msecs);
     });
+    ShadSwitch* themeTransitionSwitch = new ShadSwitch(this);
+    themeTransitionSwitch->setChecked(shadTheme->isThemeTransitionEnabled());
+    connect(themeTransitionSwitch, &ShadSwitch::toggled, this, [](bool checked)
+    {
+        shadTheme->setThemeTransitionEnabled(checked);
+    });
+    QWidget* themeDurationSlider = createValueSlider(shadTheme->getThemeTransitionDuration(), kMaxTransitionDuration, kTransitionDurationStep, this, durationText, [](int msecs)
+    {
+        shadTheme->setThemeTransitionDuration(msecs);
+    });
     QWidget* indicatorSlider = createValueSlider(sidebar->getIndicatorDuration(), kMaxTransitionDuration, kTransitionDurationStep, this, durationText, [sidebar](int msecs)
     {
         sidebar->setIndicatorDuration(msecs);
@@ -430,6 +440,8 @@ SettingsDialog::SettingsDialog(ShadSidebar* sidebar, ShadToaster* toaster, QWidg
     const QList<ShadField*> animationFields{
         createField([] { return tr("页面切换"); }, transitionGroup, this),
         createField([] { return tr("切换时长"); }, durationSlider, this),
+        createField([] { return tr("主题切换"); }, themeTransitionSwitch, this),
+        createField([] { return tr("主题切换时长"); }, themeDurationSlider, this),
         createField([] { return tr("侧栏指示条"); }, indicatorSlider, this),
     };
 

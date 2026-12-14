@@ -11293,6 +11293,14 @@ def fibonacci(count):
         <translation>전환 시간</translation>
     </message>
     <message>
+        <source>主题切换</source>
+        <translation>테마 전환</translation>
+    </message>
+    <message>
+        <source>主题切换时长</source>
+        <translation>테마 전환 시간</translation>
+    </message>
+    <message>
         <source>侧栏指示条</source>
         <translation>사이드바 표시 막대</translation>
     </message>
