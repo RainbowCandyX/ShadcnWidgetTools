@@ -1,12 +1,19 @@
 #include "ShadFieldSet.h"
 
 #include <QBoxLayout>
+#include <QCheckBox>
+#include <QEvent>
 #include <QFont>
+#include <QHBoxLayout>
+#include <QMouseEvent>
+#include <QObject>
 #include <QSizePolicy>
 #include <QSpacerItem>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QtCore/qnamespace.h>
 
+#include "ShadCheckbox.h"
 #include "ShadFieldSetPrivate.h"
 #include "ShadLabel.h"
 #include "ShadMaxWidthBoxLayout.h"
@@ -22,8 +29,17 @@ ShadFieldSet::ShadFieldSet(QWidget* parent)
     d->_layout->setContentsMargins(0, 0, 0, 0);
     d->_layout->setSpacing(0);
 
+    d->_checkbox = new ShadCheckbox(this);
+    d->_checkbox->setChecked(true);
+    d->_checkbox->hide();
+    connect(d->_checkbox, &QCheckBox::toggled, this, [this, d](bool checked)
+    {
+        d->_content->setEnabled(!d->_isCheckable || checked);
+        Q_EMIT toggled(checked);
+    });
     d->_legendLabel = new ShadLabel(this);
     d->_legendLabel->setWordWrap(true);
+    d->_legendLabel->installEventFilter(this);
     d->applyLegendFont();
     d->_descriptionLabel = new ShadLabel(this);
     d->_descriptionLabel->setColorRole(ShadThemeType::MutedForeground);
@@ -36,7 +52,12 @@ ShadFieldSet::ShadFieldSet(QWidget* parent)
 
     d->_legendSpacer = new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Fixed);
     d->_descriptionSpacer = new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Fixed);
-    d->_layout->addWidget(d->_legendLabel);
+    QHBoxLayout* legendRow = new QHBoxLayout();
+    legendRow->setContentsMargins(0, 0, 0, 0);
+    legendRow->setSpacing(ShadFieldSetPrivate::kCheckboxGap);
+    legendRow->addWidget(d->_checkbox, 0, Qt::AlignTop);
+    legendRow->addWidget(d->_legendLabel, 1);
+    d->_layout->addLayout(legendRow);
     d->_layout->addItem(d->_legendSpacer);
     d->_layout->addWidget(d->_descriptionLabel);
     d->_layout->addItem(d->_descriptionSpacer);
@@ -107,4 +128,45 @@ QVBoxLayout* ShadFieldSet::contentLayout() const
 {
     Q_D(const ShadFieldSet);
     return d->_contentLayout;
+}
+
+void ShadFieldSet::setCheckable(bool checkable)
+{
+    Q_D(ShadFieldSet);
+    if (d->_isCheckable == checkable)
+    {
+        return;
+    }
+    d->_isCheckable = checkable;
+    d->_content->setEnabled(!checkable || d->_checkbox->isChecked());
+    d->updateHeader();
+}
+
+bool ShadFieldSet::isCheckable() const
+{
+    Q_D(const ShadFieldSet);
+    return d->_isCheckable;
+}
+
+void ShadFieldSet::setChecked(bool checked)
+{
+    Q_D(ShadFieldSet);
+    d->_checkbox->setChecked(checked);
+}
+
+bool ShadFieldSet::isChecked() const
+{
+    Q_D(const ShadFieldSet);
+    return d->_checkbox->isChecked();
+}
+
+bool ShadFieldSet::eventFilter(QObject* watched, QEvent* event)
+{
+    Q_D(ShadFieldSet);
+    if (watched == d->_legendLabel && d->_isCheckable && event->type() == QEvent::MouseButtonRelease && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton)
+    {
+        d->_checkbox->toggle();
+        return true;
+    }
+    return QWidget::eventFilter(watched, event);
 }

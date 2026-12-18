@@ -488,6 +488,94 @@
         <source>confirm 返回 false：已取消</source>
         <translation>confirm returned false: Canceled</translation>
     </message>
+    <message>
+        <source>消息框</source>
+        <translation>Message boxes</translation>
+    </message>
+    <message>
+        <source>information / warning / critical 只有一个按钮，question 返回是否确认，choose 返回被点击按钮的序号</source>
+        <translation>information / warning / critical show a single button, question returns whether it was confirmed, choose returns the index of the clicked button</translation>
+    </message>
+    <message>
+        <source>已确认</source>
+        <translation>Confirmed</translation>
+    </message>
+    <message>
+        <source>点击了第 %1 个按钮</source>
+        <translation>Clicked button %1</translation>
+    </message>
+    <message>
+        <source>已保存</source>
+        <translation>Saved</translation>
+    </message>
+    <message>
+        <source>更改已保存到本地。</source>
+        <translation>Your changes have been saved locally.</translation>
+    </message>
+    <message>
+        <source>磁盘空间不足</source>
+        <translation>Low disk space</translation>
+    </message>
+    <message>
+        <source>请清理磁盘后重试。</source>
+        <translation>Free up some disk space and try again.</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Save failed</translation>
+    </message>
+    <message>
+        <source>文件正在被其他程序使用。</source>
+        <translation>The file is in use by another program.</translation>
+    </message>
+    <message>
+        <source>放弃更改？</source>
+        <translation>Discard changes?</translation>
+    </message>
+    <message>
+        <source>未保存的更改将会丢失。</source>
+        <translation>Unsaved changes will be lost.</translation>
+    </message>
+    <message>
+        <source>保存更改？</source>
+        <translation>Save changes?</translation>
+    </message>
+    <message>
+        <source>关闭前可以保存对文档的更改。</source>
+        <translation>You can save your changes to the document before closing.</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>不保存</source>
+        <translation>Don&apos;t save</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>提示</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>警告</source>
+        <translation>Warning</translation>
+    </message>
+    <message>
+        <source>错误</source>
+        <translation>Error</translation>
+    </message>
+    <message>
+        <source>询问</source>
+        <translation>Question</translation>
+    </message>
+    <message>
+        <source>三个按钮</source>
+        <translation>Three buttons</translation>
+    </message>
 </context>
 <context>
     <name>AlertPage</name>
@@ -1388,6 +1476,26 @@ Opened with the system default application when the attachment card is clicked.
     <message>
         <source>绿色背景</source>
         <translation>Green background</translation>
+    </message>
+    <message>
+        <source>下拉菜单</source>
+        <translation>Dropdown menu</translation>
+    </message>
+    <message>
+        <source>setDropdownMenu：点击按钮弹出菜单，结束侧显示箭头；setMenuIndicatorVisible(false) 隐藏箭头</source>
+        <translation>setDropdownMenu: click the button to open a menu, with a chevron on the trailing side; setMenuIndicatorVisible(false) hides the chevron</translation>
+    </message>
+    <message>
+        <source>导出为 PDF</source>
+        <translation>Export as PDF</translation>
+    </message>
+    <message>
+        <source>导出为 CSV</source>
+        <translation>Export as CSV</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>Export</translation>
     </message>
     <message>
         <source>提交</source>
@@ -5197,6 +5305,34 @@ Chen Yi-chun 0912-345-678</translation>
     <message>
         <source>邮编</source>
         <translation>Postal Code</translation>
+    </message>
+    <message>
+        <source>可勾选分组</source>
+        <translation>Checkable group</translation>
+    </message>
+    <message>
+        <source>setCheckable(true)：标题前显示复选框，取消勾选时内容区禁用</source>
+        <translation>setCheckable(true): shows a checkbox before the legend; the content is disabled when unchecked</translation>
+    </message>
+    <message>
+        <source>公司名称</source>
+        <translation>Company name</translation>
+    </message>
+    <message>
+        <source>需要发票</source>
+        <translation>Invoice required</translation>
+    </message>
+    <message>
+        <source>勾选后填写开票信息。</source>
+        <translation>Check to fill in the invoice details.</translation>
+    </message>
+    <message>
+        <source>发票抬头</source>
+        <translation>Invoice title</translation>
+    </message>
+    <message>
+        <source>税号</source>
+        <translation>Tax ID</translation>
     </message>
     <message>
         <source>复选框</source>
@@ -12116,6 +12252,14 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
         <source>签收</source>
         <translation>Received</translation>
     </message>
+    <message>
+        <source>关联页面</source>
+        <translation>Linked pages</translation>
+    </message>
+    <message>
+        <source>setPageStack：当前步骤与 QStackedWidget 的当前页双向同步，配合上一步与下一步组成向导</source>
+        <translation>setPageStack: keeps the current step and the current page of a QStackedWidget in sync; add Previous and Next buttons to build a wizard</translation>
+    </message>
 </context>
 <context>
     <name>SwitchPage</name>
@@ -12364,6 +12508,26 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
     <message>
         <source>已把第 %1 行移到第 %2 行</source>
         <translation>Moved row %1 to row %2</translation>
+    </message>
+    <message>
+        <source>按单元格读写</source>
+        <translation>Cell-based access</translation>
+    </message>
+    <message>
+        <source>不需要创建模型：setHeaderLabels 设置表头，addRow 添加一行，setItemText 修改单元格</source>
+        <translation>No model needed: setHeaderLabels sets the header, addRow appends a row, setItemText changes a cell</translation>
+    </message>
+    <message>
+        <source>添加一行</source>
+        <translation>Add row</translation>
+    </message>
+    <message>
+        <source>删除最后一行</source>
+        <translation>Remove last row</translation>
+    </message>
+    <message>
+        <source>首行数量加 1</source>
+        <translation>First row quantity +1</translation>
     </message>
     <message>
         <source>商品</source>

@@ -264,6 +264,27 @@ FieldPage::FieldPage(QWidget* parent)
     addressSet->addWidget(addressFields);
     addItem(fieldSetSection, addressSet);
 
+    ShadCard* checkableSection = addSection([] { return tr("可勾选分组"); }, [] { return tr("setCheckable(true)：标题前显示复选框，取消勾选时内容区禁用"); });
+    ShadFieldSet* invoiceSet = new ShadFieldSet(this);
+    invoiceSet->setFixedWidth(kWideFormWidth);
+    invoiceSet->setCheckable(true);
+    invoiceSet->setChecked(false);
+    ShadFieldGroup* invoiceFields = new ShadFieldGroup(invoiceSet);
+    invoiceFields->setSpacing(kNestedGroupSpacing);
+    ShadField* invoiceTitleField = new ShadField(QString(), createInput([] { return tr("公司名称"); }, invoiceFields), invoiceFields);
+    ShadField* invoiceTaxField = new ShadField(QString(), createInput([] { return QStringLiteral("91310000XXXXXXXXXX"); }, invoiceFields), invoiceFields);
+    ExampleI18n::bind(invoiceSet, [invoiceSet, invoiceTitleField, invoiceTaxField]()
+    {
+        invoiceSet->setLegend(tr("需要发票"));
+        invoiceSet->setDescription(tr("勾选后填写开票信息。"));
+        invoiceTitleField->setLabel(tr("发票抬头"));
+        invoiceTaxField->setLabel(tr("税号"));
+    });
+    invoiceFields->addWidget(invoiceTitleField);
+    invoiceFields->addWidget(invoiceTaxField);
+    invoiceSet->addWidget(invoiceFields);
+    addItem(checkableSection, invoiceSet);
+
     // 复选框
     ShadCard* checkboxSection = addSection([] { return tr("复选框"); }, [] { return tr("横排，复选框位于起始侧"); });
     ShadFieldGroup* checkboxForm = new ShadFieldGroup(this);

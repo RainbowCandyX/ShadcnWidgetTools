@@ -488,6 +488,94 @@
         <source>confirm 返回 false：已取消</source>
         <translation>confirm이 false를 반환: 취소되었습니다</translation>
     </message>
+    <message>
+        <source>消息框</source>
+        <translation>메시지 상자</translation>
+    </message>
+    <message>
+        <source>information / warning / critical 只有一个按钮，question 返回是否确认，choose 返回被点击按钮的序号</source>
+        <translation>information / warning / critical은 버튼이 하나뿐이고, question은 확인 여부를 반환하며, choose는 클릭한 버튼의 번호를 반환합니다</translation>
+    </message>
+    <message>
+        <source>已确认</source>
+        <translation>확인했습니다</translation>
+    </message>
+    <message>
+        <source>点击了第 %1 个按钮</source>
+        <translation>%1번째 버튼을 클릭했습니다</translation>
+    </message>
+    <message>
+        <source>已保存</source>
+        <translation>저장되었습니다</translation>
+    </message>
+    <message>
+        <source>更改已保存到本地。</source>
+        <translation>변경 사항이 로컬에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>磁盘空间不足</source>
+        <translation>디스크 공간 부족</translation>
+    </message>
+    <message>
+        <source>请清理磁盘后重试。</source>
+        <translation>디스크를 정리한 뒤 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>저장 실패</translation>
+    </message>
+    <message>
+        <source>文件正在被其他程序使用。</source>
+        <translation>다른 프로그램에서 파일을 사용 중입니다.</translation>
+    </message>
+    <message>
+        <source>放弃更改？</source>
+        <translation>변경 사항을 버릴까요?</translation>
+    </message>
+    <message>
+        <source>未保存的更改将会丢失。</source>
+        <translation>저장하지 않은 변경 사항은 사라집니다.</translation>
+    </message>
+    <message>
+        <source>保存更改？</source>
+        <translation>변경 사항을 저장할까요?</translation>
+    </message>
+    <message>
+        <source>关闭前可以保存对文档的更改。</source>
+        <translation>닫기 전에 문서의 변경 사항을 저장할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>不保存</source>
+        <translation>저장 안 함</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>提示</source>
+        <translation>정보</translation>
+    </message>
+    <message>
+        <source>警告</source>
+        <translation>경고</translation>
+    </message>
+    <message>
+        <source>错误</source>
+        <translation>오류</translation>
+    </message>
+    <message>
+        <source>询问</source>
+        <translation>질문</translation>
+    </message>
+    <message>
+        <source>三个按钮</source>
+        <translation>버튼 세 개</translation>
+    </message>
 </context>
 <context>
     <name>AlertPage</name>
@@ -1388,6 +1476,26 @@
     <message>
         <source>绿色背景</source>
         <translation>초록색 배경</translation>
+    </message>
+    <message>
+        <source>下拉菜单</source>
+        <translation>드롭다운 메뉴</translation>
+    </message>
+    <message>
+        <source>setDropdownMenu：点击按钮弹出菜单，结束侧显示箭头；setMenuIndicatorVisible(false) 隐藏箭头</source>
+        <translation>setDropdownMenu: 버튼을 클릭하면 메뉴가 열리고 끝쪽에 화살표가 표시됩니다. setMenuIndicatorVisible(false)로 화살표를 숨깁니다</translation>
+    </message>
+    <message>
+        <source>导出为 PDF</source>
+        <translation>PDF로 내보내기</translation>
+    </message>
+    <message>
+        <source>导出为 CSV</source>
+        <translation>CSV로 내보내기</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>내보내기</translation>
     </message>
     <message>
         <source>提交</source>
@@ -5197,6 +5305,34 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>邮编</source>
         <translation>우편번호</translation>
+    </message>
+    <message>
+        <source>可勾选分组</source>
+        <translation>선택 가능한 그룹</translation>
+    </message>
+    <message>
+        <source>setCheckable(true)：标题前显示复选框，取消勾选时内容区禁用</source>
+        <translation>setCheckable(true): 제목 앞에 체크박스를 표시하고, 선택을 해제하면 내용이 비활성화됩니다</translation>
+    </message>
+    <message>
+        <source>公司名称</source>
+        <translation>회사 이름</translation>
+    </message>
+    <message>
+        <source>需要发票</source>
+        <translation>세금계산서 필요</translation>
+    </message>
+    <message>
+        <source>勾选后填写开票信息。</source>
+        <translation>선택하면 세금계산서 정보를 입력할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>发票抬头</source>
+        <translation>세금계산서 수신인</translation>
+    </message>
+    <message>
+        <source>税号</source>
+        <translation>사업자 등록 번호</translation>
     </message>
     <message>
         <source>复选框</source>
@@ -12116,6 +12252,14 @@ def fibonacci(count):
         <source>签收</source>
         <translation>수령</translation>
     </message>
+    <message>
+        <source>关联页面</source>
+        <translation>페이지 연동</translation>
+    </message>
+    <message>
+        <source>setPageStack：当前步骤与 QStackedWidget 的当前页双向同步，配合上一步与下一步组成向导</source>
+        <translation>setPageStack: 현재 단계와 QStackedWidget의 현재 페이지를 양방향으로 동기화합니다. 이전, 다음 버튼과 함께 마법사를 구성합니다</translation>
+    </message>
 </context>
 <context>
     <name>SwitchPage</name>
@@ -12364,6 +12508,26 @@ def fibonacci(count):
     <message>
         <source>已把第 %1 行移到第 %2 行</source>
         <translation>%1번째 행을 %2번째 행으로 옮겼습니다</translation>
+    </message>
+    <message>
+        <source>按单元格读写</source>
+        <translation>셀 단위 읽기와 쓰기</translation>
+    </message>
+    <message>
+        <source>不需要创建模型：setHeaderLabels 设置表头，addRow 添加一行，setItemText 修改单元格</source>
+        <translation>모델을 만들 필요가 없습니다. setHeaderLabels로 헤더를 설정하고, addRow로 행을 추가하고, setItemText로 셀을 수정합니다</translation>
+    </message>
+    <message>
+        <source>添加一行</source>
+        <translation>행 추가</translation>
+    </message>
+    <message>
+        <source>删除最后一行</source>
+        <translation>마지막 행 삭제</translation>
+    </message>
+    <message>
+        <source>首行数量加 1</source>
+        <translation>첫 행 수량 1 증가</translation>
     </message>
     <message>
         <source>商品</source>

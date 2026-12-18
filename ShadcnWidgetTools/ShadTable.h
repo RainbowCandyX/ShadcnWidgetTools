@@ -6,6 +6,7 @@
 #include <QRect>
 #include <QSize>
 #include <QString>
+#include <QStringList>
 #include <QTableView>
 #include <QtCore/qnamespace.h>
 
@@ -51,6 +52,22 @@ class SHADCN_EXPORT ShadTable : public QTableView
         ~ShadTable() override;
 
         void setModel(QAbstractItemModel* model) override;
+
+        // 按行列读写文字：没有模型时自动创建 QStandardItemModel，模型只读时不处理
+        void setHeaderLabels(const QStringList& labels);
+        // 返回行号，失败时返回 -1；texts 多于列数时补列
+        int addRow(const QStringList& texts);
+        // row 超出范围时加到末尾
+        void insertRow(int row, const QStringList& texts);
+        void removeRow(int row);
+        // 保留表头
+        void clearRows();
+        int getRowCount() const;
+        int getColumnCount() const;
+        void setItemText(int row, int column, const QString& text);
+        QString getItemText(int row, int column) const;
+        void setRowTexts(int row, const QStringList& texts);
+        QStringList getRowTexts(int row) const;
 
         // 固定列宽（对应 w-[100px]），不参与剩余宽度分配；width 小于 0 时取消
         void setColumnFixedWidth(int column, int width);

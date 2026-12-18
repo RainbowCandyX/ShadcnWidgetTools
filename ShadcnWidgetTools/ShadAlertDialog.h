@@ -4,6 +4,7 @@
 #include <QPixmap>
 #include <QScopedPointer>
 #include <QString>
+#include <QStringList>
 
 #include "ShadDef.h"
 #include "ShadDialog.h"
@@ -56,6 +57,15 @@ class SHADCN_EXPORT ShadAlertDialog : public ShadDialog
         // 以应用模态打开并阻塞，点击确认按钮返回 true；取消、Esc 或对话框被销毁时返回 false，关闭后删除对话框
         // actionText / cancelText 为空时使用默认文字
         static bool confirm(QWidget* parent, const QString& title, const QString& description, const QString& actionText = QString(), const QString& cancelText = QString(), ShadButtonType::Variant actionVariant = ShadButtonType::Default);
+
+        // 只有一个按钮的消息框，阻塞到关闭；actionText 为空时为 "确定"
+        static void information(QWidget* parent, const QString& title, const QString& description, const QString& actionText = QString(), ShadAlertDialogType::Size size = ShadAlertDialogType::Small);
+        static void warning(QWidget* parent, const QString& title, const QString& description, const QString& actionText = QString(), ShadAlertDialogType::Size size = ShadAlertDialogType::Small);
+        static void critical(QWidget* parent, const QString& title, const QString& description, const QString& actionText = QString(), ShadAlertDialogType::Size size = ShadAlertDialogType::Small);
+        // 返回是否确认
+        static bool question(QWidget* parent, const QString& title, const QString& description, const QString& actionText = QString(), const QString& cancelText = QString());
+        // 最后一个为主按钮，返回按钮序号，Esc 或关闭时返回 -1
+        static int choose(QWidget* parent, const QString& title, const QString& description, const QStringList& buttons, ShadIconType::IconName icon = ShadIconType::None);
 
         // 打开时按尺寸设置宽度、按内容计算高度并固定
         void setVisible(bool visible) override;

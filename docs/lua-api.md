@@ -230,9 +230,14 @@ actionButton() -> Button
 cancelButton() -> Button
 
 shad.AlertDialog.confirm(parent, title, description, [actionText], [cancelText], [actionVariant]) -> boolean
+shad.AlertDialog.information(parent, title, description, [actionText], [size])
+shad.AlertDialog.warning(parent, title, description, [actionText], [size])
+shad.AlertDialog.critical(parent, title, description, [actionText], [size])
+shad.AlertDialog.question(parent, title, description, [actionText], [cancelText]) -> boolean
+shad.AlertDialog.choose(parent, title, description, buttons, [icon]) -> index
 ```
 
-`confirm` 会阻塞到对话框关闭。
+这些静态函数都会阻塞到对话框关闭。`information`、`warning`、`critical` 只有一个按钮，`size` 取 `shad.AlertDialogType.Small` 或 `Medium`，省略时为 `Small`；`choose` 的 `buttons` 为按钮文字的数组，最后一个是主按钮，返回被点击按钮的序号，取消时返回 -1。
 
 ### InputDialog
 
@@ -345,6 +350,7 @@ removeItem(index)
 ```
 Button          shad.Button.new([text], [parent])                textColor / backgroundColor 属性设为颜色字符串后覆盖变体配色
   setShadIcon(icon)
+  setDropdownMenu(menu)    getDropdownMenu() -> DropdownMenu     点击按钮弹出菜单，menuIndicatorVisible 属性控制是否显示箭头
 
 Badge           shad.Badge.new([text], [parent])
   setShadIcon(icon)
@@ -574,7 +580,7 @@ FieldGroup      shad.FieldGroup.new([parent])
   addSeparator([text]) -> FieldSeparator
   removeWidget(widget)
 
-FieldSet        shad.FieldSet.new([legend, description], [parent])
+FieldSet        shad.FieldSet.new([legend, description], [parent])     checkable、checked 是属性，toggled(checked) 是信号；取消勾选时内容区禁用
   addWidget(widget)
   contentLayout() -> layout
 ```
@@ -1011,6 +1017,16 @@ Table           shad.Table.new([parent])                         textSelectable 
   clearFooter()
   selectedText() -> string                       同一行用制表符分隔，行之间换行
 
+Table 与 DataTable 共用                           按行列读写文字，没有模型时自动创建；DataTable 的行列号为源模型的行列号
+  setHeaderLabels(labels)
+  addRow(texts) -> row                           失败时返回 -1
+  insertRow(row, texts)
+  removeRow(row)
+  clearRows()                                    保留表头
+  getRowCount() -> number              getColumnCount() -> number
+  setItemText(row, column, text)       getItemText(row, column) -> string
+  setRowTexts(row, texts)              getRowTexts(row) -> 数组
+
 DataTable       shad.DataTable.new([parent])
   setSourceModel(model)
   getSelectedRows() -> 数组
@@ -1139,6 +1155,7 @@ setStepDisabled(index, disabled)         isStepDisabled(index) -> boolean
 getStepStatus(index) -> number           取值见 shad.StepsType
 count() -> number
 clear()
+setPageStack(stack)                      getPageStack() -> StackedWidget     当前步骤与 stack 的当前页双向同步
 ```
 
 ### TabView

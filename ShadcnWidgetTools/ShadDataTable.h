@@ -4,6 +4,7 @@
 #include <QList>
 #include <QSize>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
 #include "ShadDef.h"
@@ -32,6 +33,22 @@ class SHADCN_EXPORT ShadDataTable : public QWidget
         // 数据源模型，不接管所有权；更换模型会清空行选择、排序与列显示设置
         void setSourceModel(QAbstractItemModel* model);
         QAbstractItemModel* getSourceModel() const;
+
+        // 按行列读写文字：没有源模型时自动创建 QStandardItemModel，模型只读时不处理
+        void setHeaderLabels(const QStringList& labels);
+        // 返回行号，失败时返回 -1；texts 多于列数时补列
+        int addRow(const QStringList& texts);
+        // row 超出范围时加到末尾
+        void insertRow(int row, const QStringList& texts);
+        void removeRow(int row);
+        // 保留表头
+        void clearRows();
+        int getRowCount() const;
+        int getColumnCount() const;
+        void setItemText(int row, int column, const QString& text);
+        QString getItemText(int row, int column) const;
+        void setRowTexts(int row, const QStringList& texts);
+        QStringList getRowTexts(int row) const;
 
         // 筛选：按该列做不区分大小写的包含匹配，-1 时不显示筛选输入框（默认）
         void setFilterColumn(int column);

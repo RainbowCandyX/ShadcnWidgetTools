@@ -488,6 +488,94 @@
         <source>confirm 返回 false：已取消</source>
         <translation>confirm 回傳 false：已取消</translation>
     </message>
+    <message>
+        <source>消息框</source>
+        <translation>訊息框</translation>
+    </message>
+    <message>
+        <source>information / warning / critical 只有一个按钮，question 返回是否确认，choose 返回被点击按钮的序号</source>
+        <translation>information / warning / critical 只有一個按鈕，question 回傳是否確認，choose 回傳被點擊按鈕的序號</translation>
+    </message>
+    <message>
+        <source>已确认</source>
+        <translation>已確認</translation>
+    </message>
+    <message>
+        <source>点击了第 %1 个按钮</source>
+        <translation>點擊了第 %1 個按鈕</translation>
+    </message>
+    <message>
+        <source>已保存</source>
+        <translation>已儲存</translation>
+    </message>
+    <message>
+        <source>更改已保存到本地。</source>
+        <translation>變更已儲存到本機。</translation>
+    </message>
+    <message>
+        <source>磁盘空间不足</source>
+        <translation>磁碟空間不足</translation>
+    </message>
+    <message>
+        <source>请清理磁盘后重试。</source>
+        <translation>請清理磁碟後重試。</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>儲存失敗</translation>
+    </message>
+    <message>
+        <source>文件正在被其他程序使用。</source>
+        <translation>檔案正在被其他程式使用。</translation>
+    </message>
+    <message>
+        <source>放弃更改？</source>
+        <translation>放棄變更？</translation>
+    </message>
+    <message>
+        <source>未保存的更改将会丢失。</source>
+        <translation>未儲存的變更將會遺失。</translation>
+    </message>
+    <message>
+        <source>保存更改？</source>
+        <translation>儲存變更？</translation>
+    </message>
+    <message>
+        <source>关闭前可以保存对文档的更改。</source>
+        <translation>關閉前可以儲存對文件的變更。</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>不保存</source>
+        <translation>不儲存</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>提示</source>
+        <translation>提示</translation>
+    </message>
+    <message>
+        <source>警告</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>错误</source>
+        <translation>錯誤</translation>
+    </message>
+    <message>
+        <source>询问</source>
+        <translation>詢問</translation>
+    </message>
+    <message>
+        <source>三个按钮</source>
+        <translation>三個按鈕</translation>
+    </message>
 </context>
 <context>
     <name>AlertPage</name>
@@ -1388,6 +1476,26 @@
     <message>
         <source>绿色背景</source>
         <translation>綠色背景</translation>
+    </message>
+    <message>
+        <source>下拉菜单</source>
+        <translation>下拉選單</translation>
+    </message>
+    <message>
+        <source>setDropdownMenu：点击按钮弹出菜单，结束侧显示箭头；setMenuIndicatorVisible(false) 隐藏箭头</source>
+        <translation>setDropdownMenu：點擊按鈕彈出選單，結束側顯示箭頭；setMenuIndicatorVisible(false) 隱藏箭頭</translation>
+    </message>
+    <message>
+        <source>导出为 PDF</source>
+        <translation>匯出為 PDF</translation>
+    </message>
+    <message>
+        <source>导出为 CSV</source>
+        <translation>匯出為 CSV</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>匯出</translation>
     </message>
     <message>
         <source>提交</source>
@@ -5197,6 +5305,34 @@ echo &quot;建置完成&quot;
     <message>
         <source>邮编</source>
         <translation>郵遞區號</translation>
+    </message>
+    <message>
+        <source>可勾选分组</source>
+        <translation>可勾選分組</translation>
+    </message>
+    <message>
+        <source>setCheckable(true)：标题前显示复选框，取消勾选时内容区禁用</source>
+        <translation>setCheckable(true)：標題前顯示核取方塊，取消勾選時內容區停用</translation>
+    </message>
+    <message>
+        <source>公司名称</source>
+        <translation>公司名稱</translation>
+    </message>
+    <message>
+        <source>需要发票</source>
+        <translation>需要發票</translation>
+    </message>
+    <message>
+        <source>勾选后填写开票信息。</source>
+        <translation>勾選後填寫開立發票的資訊。</translation>
+    </message>
+    <message>
+        <source>发票抬头</source>
+        <translation>發票抬頭</translation>
+    </message>
+    <message>
+        <source>税号</source>
+        <translation>統一編號</translation>
     </message>
     <message>
         <source>复选框</source>
@@ -12116,6 +12252,14 @@ def fibonacci(count):
         <source>签收</source>
         <translation>簽收</translation>
     </message>
+    <message>
+        <source>关联页面</source>
+        <translation>關聯頁面</translation>
+    </message>
+    <message>
+        <source>setPageStack：当前步骤与 QStackedWidget 的当前页双向同步，配合上一步与下一步组成向导</source>
+        <translation>setPageStack：目前步驟與 QStackedWidget 的目前頁面雙向同步，搭配上一步與下一步組成精靈</translation>
+    </message>
 </context>
 <context>
     <name>SwitchPage</name>
@@ -12364,6 +12508,26 @@ def fibonacci(count):
     <message>
         <source>已把第 %1 行移到第 %2 行</source>
         <translation>已把第 %1 列移到第 %2 列</translation>
+    </message>
+    <message>
+        <source>按单元格读写</source>
+        <translation>依儲存格讀寫</translation>
+    </message>
+    <message>
+        <source>不需要创建模型：setHeaderLabels 设置表头，addRow 添加一行，setItemText 修改单元格</source>
+        <translation>不需要建立模型：setHeaderLabels 設定表頭，addRow 新增一列，setItemText 修改儲存格</translation>
+    </message>
+    <message>
+        <source>添加一行</source>
+        <translation>新增一列</translation>
+    </message>
+    <message>
+        <source>删除最后一行</source>
+        <translation>刪除最後一列</translation>
+    </message>
+    <message>
+        <source>首行数量加 1</source>
+        <translation>首列數量加 1</translation>
     </message>
     <message>
         <source>商品</source>

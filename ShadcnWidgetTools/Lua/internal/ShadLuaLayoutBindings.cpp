@@ -546,6 +546,8 @@ namespace
         steps.method("getStepStatus", &ShadSteps::getStepStatus);
         steps.method("count", &ShadSteps::count);
         steps.method("clear", &ShadSteps::clear);
+        steps.method("setPageStack", &ShadSteps::setPageStack);
+        steps.method("getPageStack", &ShadSteps::getPageStack);
     }
 } // namespace
 

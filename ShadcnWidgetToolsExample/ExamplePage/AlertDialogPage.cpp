@@ -244,6 +244,60 @@ AlertDialogPage::AlertDialogPage(QWidget* parent)
     });
     addRow(staticCard, {logoutButton, logoutResult});
 
+    ShadCard* messageCard = addSection([] { return tr("消息框"); }, [] { return tr("information / warning / critical 只有一个按钮，question 返回是否确认，choose 返回被点击按钮的序号"); });
+    ShadButton* informationButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadButton* warningButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadButton* criticalButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadButton* questionButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadButton* chooseButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadLabel* messageResult = createMutedText(this);
+    // -1 为取消，其余非负数为 choose 的按钮序号
+    constexpr int kNoMessageResult = -2;
+    constexpr int kConfirmedResult = 1000;
+    const std::shared_ptr<int> messageState = std::make_shared<int>(kNoMessageResult);
+    const auto updateMessageResult = [messageResult, messageState]()
+    {
+        if (*messageState == kNoMessageResult)
+        {
+            messageResult->setText(QString());
+        }
+        else if (*messageState < 0)
+        {
+            messageResult->setText(tr("已取消"));
+        }
+        else if (*messageState == kConfirmedResult)
+        {
+            messageResult->setText(tr("已确认"));
+        }
+        else
+        {
+            messageResult->setText(tr("点击了第 %1 个按钮").arg(*messageState + 1));
+        }
+    };
+    connect(informationButton, &ShadButton::clicked, this, [this]() { ShadAlertDialog::information(this, tr("已保存"), tr("更改已保存到本地。")); });
+    connect(warningButton, &ShadButton::clicked, this, [this]() { ShadAlertDialog::warning(this, tr("磁盘空间不足"), tr("请清理磁盘后重试。")); });
+    connect(criticalButton, &ShadButton::clicked, this, [this]() { ShadAlertDialog::critical(this, tr("保存失败"), tr("文件正在被其他程序使用。")); });
+    connect(questionButton, &ShadButton::clicked, this, [this, messageState, updateMessageResult]()
+    {
+        *messageState = ShadAlertDialog::question(this, tr("放弃更改？"), tr("未保存的更改将会丢失。")) ? kConfirmedResult : -1;
+        updateMessageResult();
+    });
+    connect(chooseButton, &ShadButton::clicked, this, [this, messageState, updateMessageResult]()
+    {
+        *messageState = ShadAlertDialog::choose(this, tr("保存更改？"), tr("关闭前可以保存对文档的更改。"), {tr("取消"), tr("不保存"), tr("保存")});
+        updateMessageResult();
+    });
+    ExampleI18n::bind(messageResult, [informationButton, warningButton, criticalButton, questionButton, chooseButton, updateMessageResult]()
+    {
+        informationButton->setText(tr("提示"));
+        warningButton->setText(tr("警告"));
+        criticalButton->setText(tr("错误"));
+        questionButton->setText(tr("询问"));
+        chooseButton->setText(tr("三个按钮"));
+        updateMessageResult();
+    });
+    addRow(messageCard, {informationButton, warningButton, criticalButton, questionButton, chooseButton, messageResult});
+
     ExampleI18n::bind(this, [basicButton, smallButton, mediaButton, smallMediaButton, deleteButton, nestedButton, logoutButton, updateDeleteResult, updateLogoutResult]()
     {
         basicButton->setText(tr("默认"));

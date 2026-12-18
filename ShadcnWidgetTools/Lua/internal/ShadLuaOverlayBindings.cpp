@@ -148,6 +148,40 @@ namespace
             lua_pushboolean(L, isConfirmed ? 1 : 0);
             return 1;
         });
+        // shad.AlertDialog.information / warning / critical(parent, title, description, actionText, size)
+        alertDialog.staticMethod("information", [](lua_State* L) -> int
+        {
+            ShadAlertDialog::information(ShadLuaObject::get<QWidget>(L, 1), optionalString(L, 2), optionalString(L, 3), optionalString(L, 4), static_cast<ShadAlertDialogType::Size>(optionalInt(L, 5, ShadAlertDialogType::Small)));
+            return 0;
+        });
+        alertDialog.staticMethod("warning", [](lua_State* L) -> int
+        {
+            ShadAlertDialog::warning(ShadLuaObject::get<QWidget>(L, 1), optionalString(L, 2), optionalString(L, 3), optionalString(L, 4), static_cast<ShadAlertDialogType::Size>(optionalInt(L, 5, ShadAlertDialogType::Small)));
+            return 0;
+        });
+        alertDialog.staticMethod("critical", [](lua_State* L) -> int
+        {
+            ShadAlertDialog::critical(ShadLuaObject::get<QWidget>(L, 1), optionalString(L, 2), optionalString(L, 3), optionalString(L, 4), static_cast<ShadAlertDialogType::Size>(optionalInt(L, 5, ShadAlertDialogType::Small)));
+            return 0;
+        });
+        // shad.AlertDialog.question(parent, title, description, actionText, cancelText)
+        alertDialog.staticMethod("question", [](lua_State* L) -> int
+        {
+            const bool isConfirmed = ShadAlertDialog::question(ShadLuaObject::get<QWidget>(L, 1), optionalString(L, 2), optionalString(L, 3), optionalString(L, 4), optionalString(L, 5));
+            lua_pushboolean(L, isConfirmed ? 1 : 0);
+            return 1;
+        });
+        // shad.AlertDialog.choose(parent, title, description, buttons, icon)
+        alertDialog.staticMethod("choose", [](lua_State* L) -> int
+        {
+            QStringList buttons;
+            if (!ShadLuaStack::getStringList(L, 4, buttons))
+            {
+                return ShadLuaStack::argumentError(L, 4);
+            }
+            lua_pushinteger(L, ShadAlertDialog::choose(ShadLuaObject::get<QWidget>(L, 1), optionalString(L, 2), optionalString(L, 3), buttons, optionalIcon(L, 5)));
+            return 1;
+        });
 
         ShadLuaClass<ShadInputDialog> inputDialog("InputDialog");
         inputDialog.constructor(&ShadLuaBind::newWithParent<ShadInputDialog>);

@@ -17,6 +17,9 @@
 #include <QtMath>
 
 #include "ShadButtonPrivate.h"
+#include "ShadDropdownMenu.h"
+#include "ShadIcon.h"
+#include "ShadIconType.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTransition.h"
@@ -44,6 +47,16 @@ ShadButton::ShadButton(QWidget* parent)
     setAttribute(Qt::WA_LayoutUsesWidgetRect);
     ShadStyleHelper::applyFont(this, 14, QFont::Medium);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
+    connect(this, &QAbstractButton::clicked, this, [this, d]()
+    {
+        if (d->_menu.isNull())
+        {
+            return;
+        }
+        d->_menu->popup(this, Qt::AlignLeft);
+        d->_isMenuOpen = d->_menu->isVisible();
+        update();
+    });
 }
 
 ShadButton::ShadButton(const QString& text, QWidget* parent)
@@ -61,6 +74,12 @@ ShadButton::ShadButton(const QString& text, ShadButtonType::Variant variant, QWi
 
 ShadButton::~ShadButton()
 {
+    Q_D(ShadButton);
+    // 断开捕获 d 的连接
+    if (!d->_menu.isNull())
+    {
+        disconnect(d->_menu, nullptr, this, nullptr);
+    }
 }
 
 void ShadButton::setVariant(ShadButtonType::Variant variant)
@@ -224,6 +243,65 @@ QColor ShadButton::getBackgroundColor() const
     return d->_backgroundColor;
 }
 
+void ShadButton::setDropdownMenu(ShadDropdownMenu* menu)
+{
+    Q_D(ShadButton);
+    if (d->_menu == menu)
+    {
+        return;
+    }
+    if (!d->_menu.isNull())
+    {
+        disconnect(d->_menu, nullptr, this, nullptr);
+    }
+    d->_menu = menu;
+    d->_isMenuOpen = false;
+    if (menu != nullptr)
+    {
+        connect(menu, &ShadDropdownMenu::aboutToHide, this, [this, d]()
+        {
+            d->_isMenuOpen = false;
+            if (!underMouse())
+            {
+                d->_hoverTransition->jumpTo(0.0);
+            }
+            update();
+        });
+        connect(menu, &QObject::destroyed, this, [this, d]()
+        {
+            d->_isMenuOpen = false;
+            updateGeometry();
+            update();
+        });
+    }
+    updateGeometry();
+    update();
+}
+
+ShadDropdownMenu* ShadButton::getDropdownMenu() const
+{
+    Q_D(const ShadButton);
+    return d->_menu.data();
+}
+
+void ShadButton::setMenuIndicatorVisible(bool visible)
+{
+    Q_D(ShadButton);
+    if (d->_isMenuIndicatorVisible == visible)
+    {
+        return;
+    }
+    d->_isMenuIndicatorVisible = visible;
+    updateGeometry();
+    update();
+}
+
+bool ShadButton::isMenuIndicatorVisible() const
+{
+    Q_D(const ShadButton);
+    return d->_isMenuIndicatorVisible;
+}
+
 QSize ShadButton::sizeHint() const
 {
     Q_D(const ShadButton);
@@ -234,8 +312,8 @@ QSize ShadButton::sizeHint() const
         return QSize(metrics.height + margin, metrics.height + margin);
     }
     const bool hasIcon = d->hasIcon();
-    const int contentWidth = qCeil(ShadStyleHelper::iconTextWidth(d->contentFont(), text(), hasIcon, metrics.gap, metrics.iconSize));
-    const int padding = hasIcon ? metrics.paddingXWithIcon : metrics.paddingX;
+    const int contentWidth = qCeil(ShadStyleHelper::iconTextWidth(d->contentFont(), text(), hasIcon, metrics.gap, metrics.iconSize)) + d->menuIndicatorExtent();
+    const int padding = hasIcon || d->hasMenuIndicator() ? metrics.paddingXWithIcon : metrics.paddingX;
     return QSize(contentWidth + 2 * padding + margin, metrics.height + margin);
 }
 
@@ -249,8 +327,8 @@ QSize ShadButton::minimumSizeHint() const
         return QSize(metrics.height + margin, metrics.height + margin);
     }
     const bool hasIcon = d->hasIcon();
-    const int padding = hasIcon ? metrics.paddingXWithIcon : metrics.paddingX;
-    return QSize(2 * padding + (hasIcon ? metrics.iconSize : 0) + margin, metrics.height + margin);
+    const int padding = hasIcon || d->hasMenuIndicator() ? metrics.paddingXWithIcon : metrics.paddingX;
+    return QSize(2 * padding + (hasIcon ? metrics.iconSize : 0) + d->menuIndicatorExtent() + margin, metrics.height + margin);
 }
 
 bool ShadButton::event(QEvent* event)
@@ -351,7 +429,7 @@ void ShadButton::paintEvent(QPaintEvent* event)
     using namespace ShadStyleHelper;
     const ShadButtonPrivate::VariantColors colors = d->displayColors();
     const ShadButtonPrivate::SizeMetrics metrics = ShadButtonPrivate::sizeMetrics(d->_size);
-    const qreal progress = d->_hoverTransition->value();
+    const qreal progress = d->_isMenuOpen ? 1.0 : d->_hoverTransition->value();
     const QRectF bodyRect = insetRect(rect(), kFocusRingWidth);
     const qreal radius = d->_isRoundedFull ? bodyRect.height() / 2.0 : shadTheme->getRadius(ShadThemeType::Medium);
     const bool showFocusRing = hasFocus() && d->_isFocusVisible;
@@ -381,8 +459,16 @@ void ShadButton::paintEvent(QPaintEvent* event)
 
     // 图标与文字
     const QColor textColor = mix(colors.text, colors.hoverText, progress);
-    const int padding = metrics.iconOnly ? 0 : (d->hasIcon() ? metrics.paddingXWithIcon : metrics.paddingX);
-    const QRectF contentRect = bodyRect.adjusted(padding, 0, -padding, 0);
+    const bool hasMenuIndicator = d->hasMenuIndicator();
+    const int padding = metrics.iconOnly ? 0 : (d->hasIcon() || hasMenuIndicator ? metrics.paddingXWithIcon : metrics.paddingX);
+    QRectF contentRect = bodyRect.adjusted(padding, 0, -padding, 0);
+    if (hasMenuIndicator)
+    {
+        const QRectF indicatorRect(contentRect.right() - metrics.iconSize, bodyRect.center().y() - metrics.iconSize / 2.0, metrics.iconSize, metrics.iconSize);
+        ShadIcon::paint(&painter, visualRect(layoutDirection(), bodyRect, indicatorRect), ShadIconType::ChevronDown, textColor, metrics.iconSize);
+        contentRect.setRight(indicatorRect.left() - metrics.gap);
+        contentRect = visualRect(layoutDirection(), bodyRect, contentRect);
+    }
     const Qt::Alignment alignment = metrics.iconOnly ? Qt::AlignHCenter : d->_contentAlignment;
     // 加载中不绘制 QIcon 回退图标，只绘制旋转的加载图标
     const QIcon fallbackIcon = d->_isLoading ? QIcon() : icon();

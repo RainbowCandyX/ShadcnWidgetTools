@@ -35,7 +35,7 @@
 
 | 类 | 名称 | 要点 |
 |---|---|---|
-| ShadButton | 按钮 | Default / Destructive / Outline / Secondary / Ghost / Link 六种变体，多种尺寸，支持图标、加载状态与自定义文字和背景颜色 |
+| ShadButton | 按钮 | Default / Destructive / Outline / Secondary / Ghost / Link 六种变体，多种尺寸，支持图标、加载状态、自定义文字和背景颜色与下拉菜单 |
 | ShadButtonGroup | 按钮组 | 相邻按钮拼接，可插入文字块 |
 | ShadToggle | 切换按钮 | 双态，选中时为 accent 背景 |
 | ShadToggleGroup | 切换按钮组 | 单选 / 多选，按钮横向拼接 |
@@ -82,7 +82,7 @@
 | ShadDateTimePicker | 日期时间选择 | 日历与时间列在同一个浮层，此刻按钮，可隐藏秒，自定义显示格式，可键入，日期与时间范围，分秒步长，12 小时制 |
 | ShadField | 表单项 | 标签、说明、错误态，选择卡片样式 |
 | ShadFieldGroup | 表单项组 | 纵向排列表单项，可插入分隔线 |
-| ShadFieldSet | 表单分组 | 标题、说明与一组表单项 |
+| ShadFieldSet | 表单分组 | 标题、说明与一组表单项，可勾选 |
 | ShadFieldSeparator | 表单分隔线 | 可带居中文字 |
 | ShadLabel | 标签 | 主题颜色角色，关联控件 |
 | ShadFileDropZone | 文件上传区 | 拖放或点击选择，类型与大小校验 |
@@ -110,8 +110,8 @@
 | ShadAvatar | 头像 | 图片失败时显示文字或图标 |
 | ShadAvatarGroup | 头像组 | 头像重叠排列，末尾可显示计数 |
 | ShadBadge | 徽章 | Default / Secondary / Destructive / Outline |
-| ShadTable | 表格 | 自动高度，图片列，选中单元格复制，单元格编辑，表头排序，拖动换列，行表头，拖动行排序 |
-| ShadDataTable | 数据表格 | 筛选、排序、列显示、行选择、分页，选中单元格复制 |
+| ShadTable | 表格 | 自动高度，图片列，选中单元格复制，单元格编辑，表头排序，拖动换列，行表头，拖动行排序，不建模型按行列读写文字 |
+| ShadDataTable | 数据表格 | 筛选、排序、列显示、行选择、分页，选中单元格复制，不建模型按行列读写文字 |
 | ShadDescriptions | 描述列表 | 键值对按列网格排列，跨列，带边框与纵向排列，内容可为任意组件 |
 | ShadPropertyGrid | 属性面板 | 分组折叠，按类型自动选择编辑器，可自定义 |
 | ShadTreeView | 树形视图 | 勾选联动，Lucide 图标，就地编辑 |
@@ -165,7 +165,7 @@
 | ShadHoverCard | 悬停卡片 | 悬停延迟显示，可放任意组件，不抢占焦点 |
 | ShadTour | 分步引导 | 遮罩在目标组件处镂空并在步骤间过渡，步骤卡片带步数与上一步、下一步，键盘切换，跟随目标移动，步骤目标可以位于其他窗口 |
 | ShadDialog | 对话框 | 模态遮罩，标题栏按钮可配置 |
-| ShadAlertDialog | 警告对话框 | 确认 / 取消，可带媒体区 |
+| ShadAlertDialog | 警告对话框 | 确认 / 取消，可带媒体区，提示 / 警告 / 错误 / 询问 / 多按钮的静态函数 |
 | ShadInputDialog | 输入对话框 | 文本 / 多行 / 整数 / 小数，提供静态函数 |
 | ShadColorDialog | 颜色对话框 | 预览并恢复原始颜色 |
 | ShadDrawer | 抽屉 | 四个方向，拖动关闭，嵌套叠放与吸附点 |
@@ -181,7 +181,7 @@
 | ShadNavigationMenuLink | 导航链接 | 标题与两行描述，点击后关闭菜单 |
 | ShadBreadcrumb | 面包屑 | 可折叠中间项，宽度不够时换行 |
 | ShadPagination | 分页 | 页码跳转 |
-| ShadSteps | 步骤条 | 横向 / 纵向，完成、进行中、出错状态，自定义图标，可点击切换 |
+| ShadSteps | 步骤条 | 横向 / 纵向，完成、进行中、出错状态，自定义图标，可点击切换，可关联页面容器 |
 | ShadAnchor | 锚点 | 页内目录，点击平滑滚动，滚动时自动高亮当前链接，多级缩进 |
 | ShadBackTop | 回到顶部 | 滚动一段距离后淡入，点击平滑滚动到顶部，可绑定任意滚动区域 |
 | ShadTabs | 标签页 | 横向 / 纵向，Line 变体，标签溢出时可滚动 |
@@ -249,7 +249,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.8.3
+    GIT_TAG v1.8.4
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

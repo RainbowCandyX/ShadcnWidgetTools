@@ -13,6 +13,7 @@
 #include "ShadTableDelegate.h"
 
 class QAbstractButton;
+class QAbstractItemModel;
 class QPainter;
 class ShadTable;
 class ShadTableHeader;
@@ -72,6 +73,8 @@ class ShadTablePrivate
         void toggleAllChecked();
         void connectModel();
         void disconnectModel();
+        // 没有模型时创建 QStandardItemModel
+        QAbstractItemModel* ensureModel();
 
         void paintFooter(QPainter* painter, int top) const;
         void paintCaption(QPainter* painter, int top) const;

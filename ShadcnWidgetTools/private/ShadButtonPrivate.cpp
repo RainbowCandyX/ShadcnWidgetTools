@@ -136,3 +136,18 @@ bool ShadButtonPrivate::isActivationKey(int key)
 {
     return key == Qt::Key_Space || key == Qt::Key_Enter || key == Qt::Key_Return || key == Qt::Key_Select;
 }
+
+bool ShadButtonPrivate::hasMenuIndicator() const
+{
+    return !_menu.isNull() && _isMenuIndicatorVisible && !sizeMetrics(_size).iconOnly;
+}
+
+int ShadButtonPrivate::menuIndicatorExtent() const
+{
+    if (!hasMenuIndicator())
+    {
+        return 0;
+    }
+    const SizeMetrics metrics = sizeMetrics(_size);
+    return metrics.gap + metrics.iconSize;
+}

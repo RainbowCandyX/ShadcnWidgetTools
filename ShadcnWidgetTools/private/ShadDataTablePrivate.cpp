@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QSignalBlocker>
 #include <QSortFilterProxyModel>
+#include <QStandardItemModel>
 #include <QVariant>
 #include <QtGlobal>
 
@@ -111,6 +112,24 @@ void ShadDataTablePrivate::updateToolbar()
     _filterInput->setVisible(_filterColumn >= 0);
     _columnsButton->setVisible(!_hideableColumns.isEmpty());
     _toolbar->setVisible(_filterColumn >= 0 || !_hideableColumns.isEmpty());
+}
+
+QAbstractItemModel* ShadDataTablePrivate::ensureSourceModel()
+{
+    Q_Q(ShadDataTable);
+    if (_sourceModel.isNull())
+    {
+        q->setSourceModel(new QStandardItemModel(q));
+    }
+    return _sourceModel.data();
+}
+
+void ShadDataTablePrivate::syncColumnCount(int previousColumnCount)
+{
+    if (!_sourceModel.isNull() && _sourceModel->columnCount() != previousColumnCount)
+    {
+        updateVisibleColumns();
+    }
 }
 
 void ShadDataTablePrivate::showColumnsMenu()

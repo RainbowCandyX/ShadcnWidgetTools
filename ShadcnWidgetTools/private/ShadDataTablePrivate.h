@@ -46,6 +46,10 @@ class ShadDataTablePrivate
         // 刷新翻页按钮可用状态与已选择行数
         void updatePagination();
         void updateToolbar();
+        // 没有源模型时创建 QStandardItemModel
+        QAbstractItemModel* ensureSourceModel();
+        // 列数变化时重新计算可见列
+        void syncColumnCount(int previousColumnCount);
         void showColumnsMenu();
         void handleSortRequested(int tableColumn);
         void handleActionRequested(int tableRow, const QRect& buttonRect);

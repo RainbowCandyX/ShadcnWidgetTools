@@ -329,6 +329,16 @@ void ShadTablePrivate::toggleAllChecked()
     }
 }
 
+QAbstractItemModel* ShadTablePrivate::ensureModel()
+{
+    Q_Q(ShadTable);
+    if (q->model() == nullptr)
+    {
+        q->setModel(new QStandardItemModel(q));
+    }
+    return q->model();
+}
+
 void ShadTablePrivate::connectModel()
 {
     Q_Q(ShadTable);

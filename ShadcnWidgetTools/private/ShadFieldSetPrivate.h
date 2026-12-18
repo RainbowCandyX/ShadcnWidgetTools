@@ -8,6 +8,7 @@ class QBoxLayout;
 class QSpacerItem;
 class QVBoxLayout;
 class QWidget;
+class ShadCheckbox;
 class ShadFieldSet;
 class ShadLabel;
 
@@ -23,6 +24,7 @@ class ShadFieldSetPrivate
         static constexpr int kLegendGap = 12;
         static constexpr int kDescriptionGap = 6;
         static constexpr int kContentGap = 24;
+        static constexpr int kCheckboxGap = 8;
 
         // 标题字号随样式变化
         void applyLegendFont();
@@ -33,6 +35,8 @@ class ShadFieldSetPrivate
         // 标题之后、说明之后的间距
         QSpacerItem* _legendSpacer{nullptr};
         QSpacerItem* _descriptionSpacer{nullptr};
+        ShadCheckbox* _checkbox{nullptr};
+        bool _isCheckable{false};
         ShadLabel* _legendLabel{nullptr};
         ShadLabel* _descriptionLabel{nullptr};
         QWidget* _content{nullptr};

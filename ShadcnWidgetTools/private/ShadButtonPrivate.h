@@ -3,9 +3,11 @@
 
 #include <QColor>
 #include <QFont>
+#include <QPointer>
 #include <QtCore/qnamespace.h>
 
 #include "ShadDef.h"
+#include "ShadDropdownMenu.h"
 #include "ShadIconType.h"
 
 class QVariantAnimation;
@@ -57,6 +59,9 @@ class ShadButtonPrivate
         ShadIconType::IconName displayIcon() const;
         // 加载中的键盘点击键：Space / Enter / Return / Select
         static bool isActivationKey(int key);
+        bool hasMenuIndicator() const;
+        // 箭头加间距的宽度，不显示时为 0
+        int menuIndicatorExtent() const;
 
         ShadButtonType::Variant _variant{ShadButtonType::Default};
         ShadButtonType::Size _size{ShadButtonType::Medium};
@@ -67,6 +72,9 @@ class ShadButtonPrivate
         bool _isFocusVisible{false};
         bool _isLoading{false};
         bool _isRoundedFull{false};
+        QPointer<ShadDropdownMenu> _menu;
+        bool _isMenuIndicatorVisible{true};
+        bool _isMenuOpen{false};
         // 加载图标旋转角度，对应 animate-spin（1s 匀速一圈）
         qreal _spinAngle{0.0};
         ShadTransition* _hoverTransition{nullptr};

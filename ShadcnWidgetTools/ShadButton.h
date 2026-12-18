@@ -16,6 +16,7 @@ class QEvent;
 class QFocusEvent;
 class QKeyEvent;
 class QPaintEvent;
+class ShadDropdownMenu;
 
 class ShadButtonPrivate;
 
@@ -30,6 +31,7 @@ class SHADCN_EXPORT ShadButton : public QPushButton
     Q_PROPERTY(bool roundedFull READ isRoundedFull WRITE setRoundedFull)
     Q_PROPERTY(QColor textColor READ getTextColor WRITE setTextColor)
     Q_PROPERTY(QColor backgroundColor READ getBackgroundColor WRITE setBackgroundColor)
+    Q_PROPERTY(bool menuIndicatorVisible READ isMenuIndicatorVisible WRITE setMenuIndicatorVisible)
 
     public:
         explicit ShadButton(QWidget* parent = nullptr);
@@ -65,6 +67,13 @@ class SHADCN_EXPORT ShadButton : public QPushButton
         // 背景颜色，优先于变体配色，悬停时为 90% 不透明度；传无效的 QColor() 恢复
         void setBackgroundColor(const QColor& color);
         QColor getBackgroundColor() const;
+
+        // 点击时弹出菜单；不接管所有权，传 nullptr 移除
+        void setDropdownMenu(ShadDropdownMenu* menu);
+        ShadDropdownMenu* getDropdownMenu() const;
+        // 菜单箭头，默认显示；纯图标尺寸不显示
+        void setMenuIndicatorVisible(bool visible);
+        bool isMenuIndicatorVisible() const;
 
         QSize sizeHint() const override;
         QSize minimumSizeHint() const override;

@@ -33,6 +33,7 @@
 #include "ShadDef.h"
 #include "ShadDialog.h"
 #include "ShadDiffView.h"
+#include "ShadDropdownMenu.h"
 #include "ShadIconType.h"
 #include "ShadInput.h"
 #include "ShadLabel.h"
@@ -452,6 +453,8 @@ namespace
         ShadLuaClass<ShadButton> button("Button");
         button.constructor(&ShadLuaBind::newWithText<ShadButton>);
         button.method("setShadIcon", &ShadButton::setShadIcon);
+        button.method("setDropdownMenu", &ShadButton::setDropdownMenu);
+        button.method("getDropdownMenu", &ShadButton::getDropdownMenu);
 
         ShadLuaClass<ShadBadge> badge("Badge");
         badge.constructor(&ShadLuaBind::newWithText<ShadBadge>);

@@ -13,6 +13,7 @@
 #include <QPen>
 #include <QRectF>
 #include <QSizePolicy>
+#include <QStackedWidget>
 #include <QtGlobal>
 
 #include "ShadIcon.h"
@@ -174,6 +175,7 @@ void ShadSteps::setCurrentIndex(int index)
         d->_focusIndex = qMax(0, index);
     }
     update();
+    d->syncPageStack();
     Q_EMIT currentIndexChanged(index);
 }
 
@@ -181,6 +183,38 @@ int ShadSteps::getCurrentIndex() const
 {
     Q_D(const ShadSteps);
     return d->_currentIndex;
+}
+
+void ShadSteps::setPageStack(QStackedWidget* stack)
+{
+    Q_D(ShadSteps);
+    if (d->_pageStack == stack)
+    {
+        return;
+    }
+    if (!d->_pageStack.isNull())
+    {
+        disconnect(d->_pageStack, nullptr, this, nullptr);
+    }
+    d->_pageStack = stack;
+    if (stack == nullptr)
+    {
+        return;
+    }
+    connect(stack, &QStackedWidget::currentChanged, this, [this](int index)
+    {
+        if (index >= 0)
+        {
+            setCurrentIndex(index);
+        }
+    });
+    d->syncPageStack();
+}
+
+QStackedWidget* ShadSteps::getPageStack() const
+{
+    Q_D(const ShadSteps);
+    return d->_pageStack.data();
 }
 
 void ShadSteps::setStatus(ShadStepsType::Status status)

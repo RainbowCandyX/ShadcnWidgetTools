@@ -7,6 +7,8 @@
 #include "ShadDef.h"
 #include "ShadProperty.h"
 
+class QEvent;
+class QObject;
 class QVBoxLayout;
 
 // 表单分组，对应 shadcn FieldSet / FieldLegend：标题（legend）、标题下方的说明与一组内容
@@ -21,6 +23,8 @@ class SHADCN_EXPORT ShadFieldSet : public QWidget
     Q_PROPERTY(QString legend READ getLegend WRITE setLegend)
     Q_PROPERTY(QString description READ getDescription WRITE setDescription)
     Q_PROPERTY(ShadFieldType::LegendVariant legendVariant READ getLegendVariant WRITE setLegendVariant)
+    Q_PROPERTY(bool checkable READ isCheckable WRITE setCheckable)
+    Q_PROPERTY(bool checked READ isChecked WRITE setChecked NOTIFY toggled)
 
     public:
         explicit ShadFieldSet(QWidget* parent = nullptr);
@@ -41,6 +45,19 @@ class SHADCN_EXPORT ShadFieldSet : public QWidget
         void addWidget(QWidget* widget);
         // 内容区布局，也可以直接操作
         QVBoxLayout* contentLayout() const;
+
+        // 标题前显示复选框，取消勾选时内容区禁用；默认 false
+        void setCheckable(bool checkable);
+        bool isCheckable() const;
+        // 默认 true
+        void setChecked(bool checked);
+        bool isChecked() const;
+
+    Q_SIGNALS:
+        void toggled(bool checked);
+
+    protected:
+        bool eventFilter(QObject* watched, QEvent* event) override;
 };
 
 #endif // SHADFIELDSET_H

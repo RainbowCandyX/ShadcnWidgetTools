@@ -10,6 +10,7 @@
 #include <QPointer>
 #include <QSizePolicy>
 #include <QString>
+#include <QStringList>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QtCore/qnamespace.h>
@@ -19,9 +20,38 @@
 #include "ShadAlertDialogMedia.h"
 #include "ShadAlertDialogPrivate.h"
 #include "ShadButton.h"
+#include "ShadDef.h"
 #include "ShadDialogPrivate.h"
+#include "ShadIconType.h"
 #include "ShadLabel.h"
 #include "ShadStyleHelper.h"
+
+namespace
+{
+    // choose 的返回码起点
+    constexpr int kChoiceResultBase = 100;
+
+    // 对话框被销毁时返回 Rejected，关闭后删除
+    int execAndDelete(ShadAlertDialog* dialog)
+    {
+        QPointer<ShadAlertDialog> guard(dialog);
+        const int result = dialog->exec();
+        const int code = guard.isNull() ? int(QDialog::Rejected) : result;
+        delete guard.data();
+        return code;
+    }
+
+    void showMessage(QWidget* parent, const QString& title, const QString& description, const QString& actionText, ShadAlertDialogType::Size size, ShadIconType::IconName icon, ShadAlertDialogType::MediaVariant variant)
+    {
+        ShadAlertDialog* dialog = new ShadAlertDialog(title, description, parent);
+        dialog->setSize(size);
+        dialog->setMediaIcon(icon);
+        dialog->setMediaVariant(variant);
+        dialog->cancelButton()->hide();
+        dialog->actionButton()->setText(actionText.isEmpty() ? ShadAlertDialog::tr("确定") : actionText);
+        execAndDelete(dialog);
+    }
+} // namespace
 
 ShadAlertDialog::ShadAlertDialog(QWidget* parent)
     : ShadDialog(parent), _private(new ShadAlertDialogPrivate())
@@ -133,6 +163,57 @@ bool ShadAlertDialog::confirm(QWidget* parent, const QString& title, const QStri
     const bool isAccepted = !guard.isNull() && result == QDialog::Accepted;
     delete guard.data();
     return isAccepted;
+}
+
+void ShadAlertDialog::information(QWidget* parent, const QString& title, const QString& description, const QString& actionText, ShadAlertDialogType::Size size)
+{
+    showMessage(parent, title, description, actionText, size, ShadIconType::Info, ShadAlertDialogType::Default);
+}
+
+void ShadAlertDialog::warning(QWidget* parent, const QString& title, const QString& description, const QString& actionText, ShadAlertDialogType::Size size)
+{
+    showMessage(parent, title, description, actionText, size, ShadIconType::TriangleAlert, ShadAlertDialogType::Default);
+}
+
+void ShadAlertDialog::critical(QWidget* parent, const QString& title, const QString& description, const QString& actionText, ShadAlertDialogType::Size size)
+{
+    showMessage(parent, title, description, actionText, size, ShadIconType::CircleX, ShadAlertDialogType::Destructive);
+}
+
+bool ShadAlertDialog::question(QWidget* parent, const QString& title, const QString& description, const QString& actionText, const QString& cancelText)
+{
+    ShadAlertDialog* dialog = new ShadAlertDialog(title, description, parent);
+    dialog->setMediaIcon(ShadIconType::CircleHelp);
+    if (!actionText.isEmpty())
+    {
+        dialog->actionButton()->setText(actionText);
+    }
+    if (!cancelText.isEmpty())
+    {
+        dialog->cancelButton()->setText(cancelText);
+    }
+    return execAndDelete(dialog) == QDialog::Accepted;
+}
+
+int ShadAlertDialog::choose(QWidget* parent, const QString& title, const QString& description, const QStringList& buttons, ShadIconType::IconName icon)
+{
+    if (buttons.isEmpty())
+    {
+        return -1;
+    }
+    ShadAlertDialog* dialog = new ShadAlertDialog(title, description, parent);
+    dialog->setMediaIcon(icon);
+    dialog->cancelButton()->hide();
+    dialog->actionButton()->hide();
+    const int lastIndex = int(buttons.size()) - 1;
+    for (int index = 0; index <= lastIndex; ++index)
+    {
+        ShadButton* button = new ShadButton(buttons.at(index), index == lastIndex ? ShadButtonType::Default : ShadButtonType::Outline, dialog);
+        dialog->footerLayout()->addWidget(button);
+        connect(button, &ShadButton::clicked, dialog, [dialog, index]() { dialog->done(kChoiceResultBase + index); });
+    }
+    const int result = execAndDelete(dialog);
+    return result >= kChoiceResultBase ? result - kChoiceResultBase : -1;
 }
 
 void ShadAlertDialog::changeEvent(QEvent* event)

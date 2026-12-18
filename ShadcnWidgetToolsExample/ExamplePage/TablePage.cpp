@@ -285,6 +285,40 @@ TablePage::TablePage(QWidget* parent)
     ExampleI18n::bind(dragLabel, updateDragLabel);
     dragCard->contentLayout()->addWidget(dragTable);
     addItem(dragCard, dragLabel);
+
+    ShadCard* itemCard = addSection([] { return tr("按单元格读写"); }, [] { return tr("不需要创建模型：setHeaderLabels 设置表头，addRow 添加一行，setItemText 修改单元格"); });
+    ShadTable* itemTable = new ShadTable(this);
+    itemTable->setHeaderLabels({QStringLiteral("Name"), QStringLiteral("Quantity"), QStringLiteral("Price")});
+    for (const Stock& stock : stocks)
+    {
+        itemTable->addRow({stock.name, QString::number(stock.quantity), QString::number(stock.price, 'f', 2)});
+    }
+    ShadButton* addRowButton = new ShadButton(this);
+    addRowButton->setVariant(ShadButtonType::Outline);
+    addRowButton->setButtonSize(ShadButtonType::Small);
+    ExampleI18n::bind(addRowButton, [addRowButton]() { addRowButton->setText(tr("添加一行")); });
+    connect(addRowButton, &QAbstractButton::clicked, itemTable, [itemTable]()
+    {
+        itemTable->addRow({QStringLiteral("Item %1").arg(itemTable->getRowCount() + 1), QStringLiteral("1"), QStringLiteral("0.00")});
+    });
+    ShadButton* removeRowButton = new ShadButton(this);
+    removeRowButton->setVariant(ShadButtonType::Outline);
+    removeRowButton->setButtonSize(ShadButtonType::Small);
+    ExampleI18n::bind(removeRowButton, [removeRowButton]() { removeRowButton->setText(tr("删除最后一行")); });
+    connect(removeRowButton, &QAbstractButton::clicked, itemTable, [itemTable]()
+    {
+        itemTable->removeRow(itemTable->getRowCount() - 1);
+    });
+    ShadButton* increaseButton = new ShadButton(this);
+    increaseButton->setVariant(ShadButtonType::Outline);
+    increaseButton->setButtonSize(ShadButtonType::Small);
+    ExampleI18n::bind(increaseButton, [increaseButton]() { increaseButton->setText(tr("首行数量加 1")); });
+    connect(increaseButton, &QAbstractButton::clicked, itemTable, [itemTable]()
+    {
+        itemTable->setItemText(0, 1, QString::number(itemTable->getItemText(0, 1).toInt() + 1));
+    });
+    addRow(itemCard, {addRowButton, removeRowButton, increaseButton});
+    itemCard->contentLayout()->addWidget(itemTable);
 }
 
 TablePage::~TablePage()

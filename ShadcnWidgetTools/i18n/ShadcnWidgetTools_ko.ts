@@ -11,6 +11,10 @@
         <source>继续</source>
         <translation>계속</translation>
     </message>
+    <message>
+        <source>确定</source>
+        <translation>확인</translation>
+    </message>
 </context>
 <context>
     <name>ShadAttachment</name>

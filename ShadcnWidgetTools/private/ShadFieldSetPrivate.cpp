@@ -5,6 +5,7 @@
 #include <QSizePolicy>
 #include <QSpacerItem>
 
+#include "ShadCheckbox.h"
 #include "ShadFieldSet.h"
 #include "ShadLabel.h"
 #include "ShadStyleHelper.h"
@@ -27,9 +28,10 @@ void ShadFieldSetPrivate::updateHeader()
     const bool hasLegend = !_legendLabel->text().isEmpty();
     const bool hasDescription = !_descriptionLabel->text().isEmpty();
     _legendLabel->setVisible(hasLegend);
+    _checkbox->setVisible(_isCheckable);
     _descriptionLabel->setVisible(hasDescription);
     int legendGap = 0;
-    if (hasLegend)
+    if (hasLegend || _isCheckable)
     {
         legendGap = hasDescription ? kDescriptionGap : kLegendGap;
     }

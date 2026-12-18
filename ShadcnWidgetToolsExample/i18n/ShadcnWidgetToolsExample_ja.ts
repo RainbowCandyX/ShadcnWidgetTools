@@ -488,6 +488,94 @@
         <source>confirm 返回 false：已取消</source>
         <translation>confirm が false を返しました：キャンセルしました</translation>
     </message>
+    <message>
+        <source>消息框</source>
+        <translation>メッセージボックス</translation>
+    </message>
+    <message>
+        <source>information / warning / critical 只有一个按钮，question 返回是否确认，choose 返回被点击按钮的序号</source>
+        <translation>information / warning / critical はボタンが 1 つだけで、question は確認したかどうかを返し、choose はクリックされたボタンの番号を返します</translation>
+    </message>
+    <message>
+        <source>已确认</source>
+        <translation>確認しました</translation>
+    </message>
+    <message>
+        <source>点击了第 %1 个按钮</source>
+        <translation>%1 番目のボタンをクリックしました</translation>
+    </message>
+    <message>
+        <source>已保存</source>
+        <translation>保存しました</translation>
+    </message>
+    <message>
+        <source>更改已保存到本地。</source>
+        <translation>変更はローカルに保存されました。</translation>
+    </message>
+    <message>
+        <source>磁盘空间不足</source>
+        <translation>ディスクの空き容量が不足しています</translation>
+    </message>
+    <message>
+        <source>请清理磁盘后重试。</source>
+        <translation>ディスクを整理してからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>保存に失敗しました</translation>
+    </message>
+    <message>
+        <source>文件正在被其他程序使用。</source>
+        <translation>ファイルは別のプログラムで使用中です。</translation>
+    </message>
+    <message>
+        <source>放弃更改？</source>
+        <translation>変更を破棄しますか？</translation>
+    </message>
+    <message>
+        <source>未保存的更改将会丢失。</source>
+        <translation>保存していない変更は失われます。</translation>
+    </message>
+    <message>
+        <source>保存更改？</source>
+        <translation>変更を保存しますか？</translation>
+    </message>
+    <message>
+        <source>关闭前可以保存对文档的更改。</source>
+        <translation>閉じる前にドキュメントへの変更を保存できます。</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>不保存</source>
+        <translation>保存しない</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>提示</source>
+        <translation>情報</translation>
+    </message>
+    <message>
+        <source>警告</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>错误</source>
+        <translation>エラー</translation>
+    </message>
+    <message>
+        <source>询问</source>
+        <translation>確認</translation>
+    </message>
+    <message>
+        <source>三个按钮</source>
+        <translation>3 つのボタン</translation>
+    </message>
 </context>
 <context>
     <name>AlertPage</name>
@@ -1388,6 +1476,26 @@
     <message>
         <source>绿色背景</source>
         <translation>緑の背景</translation>
+    </message>
+    <message>
+        <source>下拉菜单</source>
+        <translation>ドロップダウンメニュー</translation>
+    </message>
+    <message>
+        <source>setDropdownMenu：点击按钮弹出菜单，结束侧显示箭头；setMenuIndicatorVisible(false) 隐藏箭头</source>
+        <translation>setDropdownMenu：ボタンをクリックするとメニューを表示し、終端側に矢印を表示します。setMenuIndicatorVisible(false) で矢印を非表示にします</translation>
+    </message>
+    <message>
+        <source>导出为 PDF</source>
+        <translation>PDF として書き出し</translation>
+    </message>
+    <message>
+        <source>导出为 CSV</source>
+        <translation>CSV として書き出し</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>書き出し</translation>
     </message>
     <message>
         <source>提交</source>
@@ -5197,6 +5305,34 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>邮编</source>
         <translation>郵便番号</translation>
+    </message>
+    <message>
+        <source>可勾选分组</source>
+        <translation>チェック可能なグループ</translation>
+    </message>
+    <message>
+        <source>setCheckable(true)：标题前显示复选框，取消勾选时内容区禁用</source>
+        <translation>setCheckable(true)：タイトルの前にチェックボックスを表示し、チェックを外すと内容が無効になります</translation>
+    </message>
+    <message>
+        <source>公司名称</source>
+        <translation>会社名</translation>
+    </message>
+    <message>
+        <source>需要发票</source>
+        <translation>請求書が必要</translation>
+    </message>
+    <message>
+        <source>勾选后填写开票信息。</source>
+        <translation>チェックすると請求書の情報を入力できます。</translation>
+    </message>
+    <message>
+        <source>发票抬头</source>
+        <translation>請求書の宛名</translation>
+    </message>
+    <message>
+        <source>税号</source>
+        <translation>納税者番号</translation>
     </message>
     <message>
         <source>复选框</source>
@@ -12116,6 +12252,14 @@ def fibonacci(count):
         <source>签收</source>
         <translation>受け取り</translation>
     </message>
+    <message>
+        <source>关联页面</source>
+        <translation>ページとの連動</translation>
+    </message>
+    <message>
+        <source>setPageStack：当前步骤与 QStackedWidget 的当前页双向同步，配合上一步与下一步组成向导</source>
+        <translation>setPageStack：現在のステップと QStackedWidget の現在のページを双方向に同期します。「前へ」「次へ」ボタンと組み合わせてウィザードを構成します</translation>
+    </message>
 </context>
 <context>
     <name>SwitchPage</name>
@@ -12364,6 +12508,26 @@ def fibonacci(count):
     <message>
         <source>已把第 %1 行移到第 %2 行</source>
         <translation>%1 行目を %2 行目に移動しました</translation>
+    </message>
+    <message>
+        <source>按单元格读写</source>
+        <translation>セル単位の読み書き</translation>
+    </message>
+    <message>
+        <source>不需要创建模型：setHeaderLabels 设置表头，addRow 添加一行，setItemText 修改单元格</source>
+        <translation>モデルを作成する必要はありません。setHeaderLabels でヘッダーを設定し、addRow で行を追加し、setItemText でセルを変更します</translation>
+    </message>
+    <message>
+        <source>添加一行</source>
+        <translation>行を追加</translation>
+    </message>
+    <message>
+        <source>删除最后一行</source>
+        <translation>最後の行を削除</translation>
+    </message>
+    <message>
+        <source>首行数量加 1</source>
+        <translation>先頭行の数量を 1 増やす</translation>
     </message>
     <message>
         <source>商品</source>

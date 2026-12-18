@@ -19,6 +19,14 @@ ShadStepsPrivate::~ShadStepsPrivate()
 {
 }
 
+void ShadStepsPrivate::syncPageStack()
+{
+    if (!_pageStack.isNull() && _currentIndex >= 0 && _currentIndex < _pageStack->count())
+    {
+        _pageStack->setCurrentIndex(_currentIndex);
+    }
+}
+
 QFont ShadStepsPrivate::titleFont() const
 {
     Q_Q(const ShadSteps);

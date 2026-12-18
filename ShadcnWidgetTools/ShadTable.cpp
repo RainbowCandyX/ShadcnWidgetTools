@@ -26,11 +26,13 @@
 #include <QScrollBar>
 #include <QSizePolicy>
 #include <QString>
+#include <QStringList>
 #include <QtGlobal>
 
 #include <algorithm>
 #include <utility>
 
+#include "ShadModelTexts.h"
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
 #include "ShadTableDelegate.h"
@@ -134,6 +136,64 @@ void ShadTable::setModel(QAbstractItemModel* model)
     d->connectModel();
     d->clearHover();
     d->scheduleLayout();
+}
+
+void ShadTable::setHeaderLabels(const QStringList& labels)
+{
+    Q_D(ShadTable);
+    ShadModelTexts::setHeaderLabels(d->ensureModel(), labels);
+}
+
+int ShadTable::addRow(const QStringList& texts)
+{
+    Q_D(ShadTable);
+    return ShadModelTexts::insertRow(d->ensureModel(), -1, texts);
+}
+
+void ShadTable::insertRow(int row, const QStringList& texts)
+{
+    Q_D(ShadTable);
+    ShadModelTexts::insertRow(d->ensureModel(), row, texts);
+}
+
+void ShadTable::removeRow(int row)
+{
+    ShadModelTexts::removeRow(model(), row);
+}
+
+void ShadTable::clearRows()
+{
+    ShadModelTexts::clearRows(model());
+}
+
+int ShadTable::getRowCount() const
+{
+    return ShadModelTexts::rowCount(model());
+}
+
+int ShadTable::getColumnCount() const
+{
+    return ShadModelTexts::columnCount(model());
+}
+
+void ShadTable::setItemText(int row, int column, const QString& text)
+{
+    ShadModelTexts::setItemText(model(), row, column, text);
+}
+
+QString ShadTable::getItemText(int row, int column) const
+{
+    return ShadModelTexts::itemText(model(), row, column);
+}
+
+void ShadTable::setRowTexts(int row, const QStringList& texts)
+{
+    ShadModelTexts::setRowTexts(model(), row, texts);
+}
+
+QStringList ShadTable::getRowTexts(int row) const
+{
+    return ShadModelTexts::rowTexts(model(), row);
 }
 
 void ShadTable::setColumnFixedWidth(int column, int width)

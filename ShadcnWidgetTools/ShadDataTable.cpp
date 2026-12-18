@@ -9,6 +9,7 @@
 #include <QRectF>
 #include <QSortFilterProxyModel>
 #include <QString>
+#include <QStringList>
 #include <QVBoxLayout>
 
 #include "ShadButton.h"
@@ -17,6 +18,7 @@
 #include "ShadDropdownMenu.h"
 #include "ShadInput.h"
 #include "ShadLabel.h"
+#include "ShadModelTexts.h"
 #include "ShadPagination.h"
 #include "ShadStyleHelper.h"
 #include "ShadTable.h"
@@ -195,6 +197,82 @@ QAbstractItemModel* ShadDataTable::getSourceModel() const
 {
     Q_D(const ShadDataTable);
     return d->_sourceModel.data();
+}
+
+void ShadDataTable::setHeaderLabels(const QStringList& labels)
+{
+    Q_D(ShadDataTable);
+    QAbstractItemModel* model = d->ensureSourceModel();
+    const int columnCount = model->columnCount();
+    ShadModelTexts::setHeaderLabels(model, labels);
+    d->syncColumnCount(columnCount);
+}
+
+int ShadDataTable::addRow(const QStringList& texts)
+{
+    Q_D(ShadDataTable);
+    QAbstractItemModel* model = d->ensureSourceModel();
+    const int columnCount = model->columnCount();
+    const int row = ShadModelTexts::insertRow(model, -1, texts);
+    d->syncColumnCount(columnCount);
+    return row;
+}
+
+void ShadDataTable::insertRow(int row, const QStringList& texts)
+{
+    Q_D(ShadDataTable);
+    QAbstractItemModel* model = d->ensureSourceModel();
+    const int columnCount = model->columnCount();
+    ShadModelTexts::insertRow(model, row, texts);
+    d->syncColumnCount(columnCount);
+}
+
+void ShadDataTable::removeRow(int row)
+{
+    Q_D(ShadDataTable);
+    ShadModelTexts::removeRow(d->_sourceModel.data(), row);
+}
+
+void ShadDataTable::clearRows()
+{
+    Q_D(ShadDataTable);
+    ShadModelTexts::clearRows(d->_sourceModel.data());
+}
+
+int ShadDataTable::getRowCount() const
+{
+    Q_D(const ShadDataTable);
+    return ShadModelTexts::rowCount(d->_sourceModel.data());
+}
+
+int ShadDataTable::getColumnCount() const
+{
+    Q_D(const ShadDataTable);
+    return ShadModelTexts::columnCount(d->_sourceModel.data());
+}
+
+void ShadDataTable::setItemText(int row, int column, const QString& text)
+{
+    Q_D(ShadDataTable);
+    ShadModelTexts::setItemText(d->_sourceModel.data(), row, column, text);
+}
+
+QString ShadDataTable::getItemText(int row, int column) const
+{
+    Q_D(const ShadDataTable);
+    return ShadModelTexts::itemText(d->_sourceModel.data(), row, column);
+}
+
+void ShadDataTable::setRowTexts(int row, const QStringList& texts)
+{
+    Q_D(ShadDataTable);
+    ShadModelTexts::setRowTexts(d->_sourceModel.data(), row, texts);
+}
+
+QStringList ShadDataTable::getRowTexts(int row) const
+{
+    Q_D(const ShadDataTable);
+    return ShadModelTexts::rowTexts(d->_sourceModel.data(), row);
 }
 
 void ShadDataTable::setFilterColumn(int column)

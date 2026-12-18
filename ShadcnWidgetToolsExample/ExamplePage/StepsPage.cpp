@@ -12,6 +12,7 @@
 #include "ShadDef.h"
 #include "ShadIconType.h"
 #include "ShadLabel.h"
+#include "ShadStackedWidget.h"
 #include "ShadSteps.h"
 
 namespace
@@ -151,6 +152,36 @@ StepsPage::StepsPage(QWidget* parent)
     iconSteps->setStepIcon(3, ShadIconType::PackageCheck);
     iconSteps->setCurrentIndex(2);
     addStretchItem(iconCard, iconSteps);
+
+    ShadCard* pageCard = addSection([] { return tr("关联页面"); }, [] { return tr("setPageStack：当前步骤与 QStackedWidget 的当前页双向同步，配合上一步与下一步组成向导"); });
+    ShadSteps* pageSteps = createSteps(signUpSteps(false), this);
+    pageSteps->setMaximumWidth(kStepsWidth);
+    ShadStackedWidget* pageStack = new ShadStackedWidget(this);
+    const QList<ExampleI18n::TextFunction> pageTexts = {[] { return tr("填写邮箱与密码"); }, [] { return tr("完善姓名与头像"); }, [] { return tr("开始使用"); }};
+    for (const ExampleI18n::TextFunction& text : pageTexts)
+    {
+        ShadLabel* pageLabel = new ShadLabel(pageStack);
+        pageLabel->setColorRole(ShadThemeType::MutedForeground);
+        ExampleI18n::bind(pageLabel, [pageLabel, text]() { pageLabel->setText(text()); });
+        pageStack->addWidget(pageLabel);
+    }
+    pageSteps->setPageStack(pageStack);
+    ShadButton* pagePreviousButton = new ShadButton(QString(), ShadButtonType::Outline, this);
+    ShadButton* pageNextButton = new ShadButton(QString(), ShadButtonType::Default, this);
+    const auto updatePageButtons = [pageSteps, pagePreviousButton, pageNextButton]()
+    {
+        pagePreviousButton->setEnabled(pageSteps->getCurrentIndex() > 0);
+        pageNextButton->setEnabled(pageSteps->getCurrentIndex() < pageSteps->count() - 1);
+        pagePreviousButton->setText(tr("上一步"));
+        pageNextButton->setText(tr("下一步"));
+    };
+    connect(pagePreviousButton, &QAbstractButton::clicked, pageSteps, &ShadSteps::previous);
+    connect(pageNextButton, &QAbstractButton::clicked, pageSteps, &ShadSteps::next);
+    connect(pageSteps, &ShadSteps::currentIndexChanged, pageNextButton, updatePageButtons);
+    ExampleI18n::bind(pageNextButton, updatePageButtons);
+    addStretchItem(pageCard, pageSteps);
+    addItem(pageCard, pageStack);
+    addRow(pageCard, {pagePreviousButton, pageNextButton});
 }
 
 StepsPage::~StepsPage()

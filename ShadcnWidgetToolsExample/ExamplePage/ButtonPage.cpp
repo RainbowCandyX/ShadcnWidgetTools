@@ -141,6 +141,24 @@ ButtonPage::ButtonPage(ShadToaster* toaster, QWidget* parent)
     greenButton->setTextColor(QColor(Qt::white));
     addRow(colorCard, {redTextButton, greenButton});
 
+    ShadCard* menuCard = addSection([] { return tr("下拉菜单"); }, [] { return tr("setDropdownMenu：点击按钮弹出菜单，结束侧显示箭头；setMenuIndicatorVisible(false) 隐藏箭头"); });
+    ShadDropdownMenu* exportMenu = new ShadDropdownMenu(this);
+    addMenuItem(exportMenu, [] { return tr("导出为 PDF"); }, ShadIconType::FileText);
+    addMenuItem(exportMenu, [] { return tr("导出为 CSV"); }, ShadIconType::FileDown);
+    connect(exportMenu, &ShadDropdownMenu::itemTriggered, this, [toaster](QAction* action)
+    {
+        if (toaster != nullptr)
+        {
+            toaster->add(tr("菜单项"), action->text());
+        }
+    });
+    ShadButton* exportButton = createTextButton([] { return tr("导出"); }, ShadButtonType::Outline, this);
+    exportButton->setDropdownMenu(exportMenu);
+    ShadButton* plainMenuButton = createTextButton([] { return tr("更多操作"); }, ShadButtonType::Default, this);
+    plainMenuButton->setDropdownMenu(exportMenu);
+    plainMenuButton->setMenuIndicatorVisible(false);
+    addRow(menuCard, {exportButton, plainMenuButton});
+
     addButtonGroupSections(toaster);
 }
 

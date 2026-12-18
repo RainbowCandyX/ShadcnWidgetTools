@@ -586,6 +586,17 @@ namespace
         table.method("setFooterText", +[](ShadTable* self, int column, QString text) { self->setFooterText(column, text); });
         table.method("clearFooter", &ShadTable::clearFooter);
         table.method("selectedText", &ShadTable::selectedText);
+        table.method("setHeaderLabels", &ShadTable::setHeaderLabels);
+        table.method("addRow", &ShadTable::addRow);
+        table.method("insertRow", &ShadTable::insertRow);
+        table.method("removeRow", &ShadTable::removeRow);
+        table.method("clearRows", &ShadTable::clearRows);
+        table.method("getRowCount", &ShadTable::getRowCount);
+        table.method("getColumnCount", &ShadTable::getColumnCount);
+        table.method("setItemText", &ShadTable::setItemText);
+        table.method("getItemText", &ShadTable::getItemText);
+        table.method("setRowTexts", &ShadTable::setRowTexts);
+        table.method("getRowTexts", &ShadTable::getRowTexts);
 
         ShadLuaClass<ShadTreeView>("TreeView").constructor(&ShadLuaBind::newWithParent<ShadTreeView>);
 
@@ -614,6 +625,17 @@ namespace
             }
             return 1;
         });
+        dataTable.method("setHeaderLabels", &ShadDataTable::setHeaderLabels);
+        dataTable.method("addRow", &ShadDataTable::addRow);
+        dataTable.method("insertRow", &ShadDataTable::insertRow);
+        dataTable.method("removeRow", &ShadDataTable::removeRow);
+        dataTable.method("clearRows", &ShadDataTable::clearRows);
+        dataTable.method("getRowCount", &ShadDataTable::getRowCount);
+        dataTable.method("getColumnCount", &ShadDataTable::getColumnCount);
+        dataTable.method("setItemText", &ShadDataTable::setItemText);
+        dataTable.method("getItemText", &ShadDataTable::getItemText);
+        dataTable.method("setRowTexts", &ShadDataTable::setRowTexts);
+        dataTable.method("getRowTexts", &ShadDataTable::getRowTexts);
         dataTable.method("setFilterColumn", &ShadDataTable::setFilterColumn);
         dataTable.method("setFilterPlaceholderText", &ShadDataTable::setFilterPlaceholderText);
         dataTable.method("setColumnSortable", &ShadDataTable::setColumnSortable);

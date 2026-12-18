@@ -15,6 +15,7 @@ class QFocusEvent;
 class QKeyEvent;
 class QMouseEvent;
 class QPaintEvent;
+class QStackedWidget;
 
 // 步骤条，对应 Ant Design Steps：用于向导与多步骤表单，显示每一步的序号、标题、描述与完成情况
 // 指示器 size-6 圆形：已完成为 primary 底色加对勾，当前步骤为 primary 底色加序号，未开始为 muted 底色，出错为 destructive 底色加 X
@@ -55,6 +56,10 @@ class SHADCN_EXPORT ShadSteps : public QWidget
         // 当前步骤，之前的步骤显示为已完成，之后的显示为未开始；没有步骤时为 -1
         void setCurrentIndex(int index);
         int getCurrentIndex() const;
+
+        // 当前步骤与 stack 的当前页双向同步；不接管所有权，传 nullptr 解除
+        void setPageStack(QStackedWidget* stack);
+        QStackedWidget* getPageStack() const;
 
         // 当前步骤的状态，默认 Process；Error 表示当前步骤出错，Finish 表示最后一步也已完成
         void setStatus(ShadStepsType::Status status);

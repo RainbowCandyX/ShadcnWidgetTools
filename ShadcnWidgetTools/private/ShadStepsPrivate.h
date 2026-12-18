@@ -5,7 +5,9 @@
 #include <QLineF>
 #include <QList>
 #include <QPoint>
+#include <QPointer>
 #include <QRectF>
+#include <QStackedWidget>
 #include <QString>
 #include <QtCore/qnamespace.h>
 
@@ -78,8 +80,11 @@ class ShadStepsPrivate
         void activate(int index);
         void moveFocus(int step);
         void updateFocusPolicy();
+        // 步骤超出页数时不处理
+        void syncPageStack();
 
         QList<Step> _steps;
+        QPointer<QStackedWidget> _pageStack;
         int _currentIndex{-1};
         ShadStepsType::Status _status{ShadStepsType::Process};
         Qt::Orientation _orientation{Qt::Horizontal};
