@@ -14,9 +14,9 @@ class QEvent;
 class QResizeEvent;
 class ShadAvatar;
 
-// 头像组，对应 shadcn AvatarGroup / AvatarGroupCount：头像横向排列并相互重叠 8px（-space-x-2），后加入的头像盖在前面的上方，
+// 头像组，对应 shadcn AvatarGroup / AvatarGroupCount：头像横向排列并相互重叠 8px，后加入的头像盖在前面的上方，
 // 每个头像外圈有 2px 背景色 ring；末尾可显示计数（例如 "+3"）或图标；RTL 下从右向左排列
-// 头像组统一设置成员头像与计数的尺寸，对应 group-has-data-[size]；加入后再单独修改头像尺寸会与组内布局不一致
+// 头像组统一设置成员头像与计数的尺寸；加入后再单独修改头像尺寸会与组内布局不一致
 class ShadAvatarGroupPrivate;
 
 class SHADCN_EXPORT ShadAvatarGroup : public QWidget

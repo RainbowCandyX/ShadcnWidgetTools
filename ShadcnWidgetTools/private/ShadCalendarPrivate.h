@@ -27,7 +27,6 @@ class ShadCalendarPrivate
         ShadCalendarPrivate();
         ~ShadCalendarPrivate();
 
-        // p-3，--cell-size: 32px，月份之间 gap-4，标题与网格 gap-4，周与周之间 mt-2
         static constexpr int kPadding = 12;
         static constexpr int kCellSize = 32;
         static constexpr int kMonthGap = 16;
@@ -36,9 +35,8 @@ class ShadCalendarPrivate
         static constexpr int kWeekdayHeight = 20;
         static constexpr int kWeekGap = 8;
         static constexpr int kDaysPerWeek = 7;
-        // 下拉标题中月份与年份之间 gap-1.5
+        // 下拉标题中月份与年份的间距
         static constexpr int kDropdownGap = 6;
-        // 星期名 text-[0.8rem]，日期与标题 text-sm
         static constexpr int kWeekdayFontSize = 13;
         static constexpr int kTextFontSize = 14;
 

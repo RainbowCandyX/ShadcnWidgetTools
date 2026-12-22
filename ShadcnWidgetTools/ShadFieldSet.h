@@ -12,8 +12,8 @@ class QObject;
 class QVBoxLayout;
 
 // 表单分组，对应 shadcn FieldSet / FieldLegend：标题（legend）、标题下方的说明与一组内容
-// 标题 font-medium，Legend 样式为 text-base、Label 样式为 text-sm，下方留 12px（mb-3）；说明 text-sm text-muted-foreground，与标题间距 6px
-// 内容通过 addWidget 添加（通常为 ShadFieldGroup 或多个 ShadField），与上方间距 24（gap-6），内容之间同样为 24
+// 标题分 Legend 与 Label 两种样式，下方留 12px；说明为 muted-foreground 色，与标题间距 6px
+// 内容通过 addWidget 添加（通常为 ShadFieldGroup 或多个 ShadField），与上方间距 24，内容之间同样为 24
 class ShadFieldSetPrivate;
 
 class SHADCN_EXPORT ShadFieldSet : public QWidget

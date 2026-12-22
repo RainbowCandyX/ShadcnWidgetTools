@@ -27,10 +27,10 @@
 
 namespace
 {
-    // 可视高度 h-9
+    // 可视高度
     constexpr int kBodyHeight = 36;
     constexpr int kBorderWidth = 1;
-    // 文字的水平内边距 px-3，与按钮之间的间距
+    // 文字的水平内边距，与按钮之间的间距
     constexpr int kPaddingX = 12;
     constexpr int kTextGap = 4;
     // Inline / Side 布局的按钮：28px，距外框 4px，Inline 两个按钮之间 2px
@@ -215,7 +215,7 @@ void ShadSpinBoxStyle::drawComplexControl(ComplexControl control, const QStyleOp
     painter->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter->setOpacity(isEnabled ? 1.0 : kDisabledOpacity);
 
-    // 外框：与 ShadInput 相同，对应 border-input shadow-xs dark:bg-input/30，focus-visible:border-ring ring-ring/50 ring-[3px]
+    // 外框：与 ShadInput 相同
     drawShadowXs(painter, bodyRect, radius);
     if (shadTheme->isDark())
     {
@@ -227,7 +227,7 @@ void ShadSpinBoxStyle::drawComplexControl(ComplexControl control, const QStyleOp
         borderColor = shadTheme->getColor(ShadThemeType::Destructive);
     }
 
-    // Compact 布局的按钮列：起始侧与两个按钮之间各有一条 border-input 分隔线，悬停背景裁剪在外框内
+    // Compact 布局的按钮列：起始侧与两个按钮之间各有一条 input 色分隔线，悬停背景裁剪在外框内
     if (_layout == ShadSpinBoxType::Compact)
     {
         const QRect upRect = subControlRect(control, option, SC_SpinBoxUp, widget);
@@ -378,7 +378,7 @@ void ShadSpinBoxStyle::drawButton(QPainter* painter, const QStyleOptionComplex* 
     const bool isActive = isEnabled && option->activeSubControls.testFlag(subControl);
     const bool isPressed = isActive && option->state.testFlag(State_Sunken);
     const bool isHovered = isActive && option->state.testFlag(State_MouseOver);
-    // 按钮为 ghost 风格：hover:bg-accent（暗色 accent/50），按下时再叠加一层前景色
+    // 按钮为 ghost 风格：悬停为 accent 背景（暗色 50%），按下时再叠加一层前景色
     if (isHovered || isPressed)
     {
         const QColor accent = shadTheme->getColor(ShadThemeType::Accent);
@@ -404,7 +404,7 @@ void ShadSpinBoxStyle::drawButton(QPainter* painter, const QStyleOptionComplex* 
             icon = isUp ? ShadIconType::ChevronUp : ShadIconType::ChevronDown;
             break;
     }
-    // 不能继续增减时按钮为 50% 不透明度（对应 disabled:opacity-50）
+    // 不能继续增减时按钮为 50% 不透明度
     QColor iconColor = shadTheme->getColor(isHovered || isPressed ? ShadThemeType::Foreground : ShadThemeType::MutedForeground);
     if (!isStepEnabled)
     {

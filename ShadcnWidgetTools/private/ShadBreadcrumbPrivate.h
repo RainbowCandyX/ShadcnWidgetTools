@@ -29,7 +29,7 @@ class ShadBreadcrumbPrivate
             Dropdown,
         };
 
-        // gap-2.5（行内与换行后的行间距相同），扣除相邻两项的焦点环边距
+        // 行内与换行后的行间距相同，扣除相邻两项的焦点环边距
         static constexpr int kItemSpacing = 10 - 2 * ShadStyleHelper::kFocusRingWidth;
 
         // 调用方添加的一项；显示用的子组件由 rebuildItems 按折叠规则生成

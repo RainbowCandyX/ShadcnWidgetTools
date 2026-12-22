@@ -23,13 +23,14 @@
 #include "ShadStyleHelper.h"
 #include "ShadTableHeader.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 #include "ShadTreeDelegate.h"
 #include "ShadTreeViewPrivate.h"
 #include "ShadTreeViewStyle.h"
 
 namespace
 {
-    // 键盘焦点环（ring-2），绘制在行背景内侧，不被相邻行覆盖
+    // 键盘焦点环，绘制在行背景内侧，不被相邻行覆盖
     constexpr qreal kFocusRingStroke = 2.0;
 } // namespace
 
@@ -53,7 +54,7 @@ ShadTreeView::ShadTreeView(QWidget* parent)
     setIndentation(ShadTreeViewPrivate::kIndentation);
     setRootIsDecorated(true);
     setUniformRowHeights(true);
-    setAnimated(true);
+    setAnimated(!shadTheme->isReducedMotion());
     setAllColumnsShowFocus(true);
     setExpandsOnDoubleClick(true);
     setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -67,7 +68,9 @@ ShadTreeView::ShadTreeView(QWidget* parent)
 
     connect(this, &QTreeView::expanded, this, [d](const QModelIndex& index) { d->animateChevron(index, true); });
     connect(this, &QTreeView::collapsed, this, [d](const QModelIndex& index) { d->animateChevron(index, false); });
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [this](bool reduced) { setAnimated(!reduced); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { viewport()->update(); });
+    ShadTouchScroller::install(this);
 }
 
 ShadTreeView::~ShadTreeView()
@@ -125,12 +128,12 @@ void ShadTreeView::drawRow(QPainter* painter, const QStyleOptionViewItem& option
     {
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
-        // hover:bg-accent，选中 bg-accent
+        // 悬停与选中为 accent 底色
         if (isSelected || isHovered)
         {
             fillRoundedRect(painter, backgroundRect, radius, shadTheme->getColor(ShadThemeType::Accent));
         }
-        // 键盘导航时当前行显示 ring-2
+        // 键盘导航时当前行显示焦点环
         const bool isCurrent = currentIndex().isValid() && currentIndex().siblingAtColumn(treePosition()) == treeIndex;
         if (d->_isFocusVisible && hasFocus() && isCurrent)
         {

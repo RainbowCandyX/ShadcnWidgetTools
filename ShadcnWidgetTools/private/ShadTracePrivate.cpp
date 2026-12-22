@@ -71,7 +71,7 @@ ShadTraceLinePrivate::Layout ShadTraceLinePrivate::computeLayout() const
     Q_Q(const ShadTraceLine);
     const qreal margin = ShadStyleHelper::kFocusRingWidth;
     const qreal available = qMax<qreal>(0.0, q->width() - 2.0 * margin);
-    // TraceTitle 为 min-w-0 truncate，空间不够时只压缩标题，描述与图标保持完整
+    // 空间不够时只压缩标题（TraceTitle），描述与图标保持完整
     const qreal titleNatural = ShadStyleHelper::textWidth(titleFont(), _title);
     const qreal overflow = qMax<qreal>(0.0, contentWidth(titleNatural) - available);
     const qreal titleWidth = qMax<qreal>(0.0, titleNatural - overflow);
@@ -97,7 +97,7 @@ QFont ShadTraceLinePrivate::descriptionFont() const
     QFont font = titleFont();
     if (_isDescriptionMonospace)
     {
-        // font-mono：ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
+        // 等宽字体：ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
         font.setFamilies(ShadStyleHelper::monospaceFontFamilies());
         font.setStyleHint(QFont::Monospace);
         font.setFixedPitch(true);
@@ -107,12 +107,12 @@ QFont ShadTraceLinePrivate::descriptionFont() const
 
 QColor ShadTraceLinePrivate::lineColor() const
 {
-    // data-[status=error]:text-destructive，悬停时保持 destructive
+    // Error 状态为 destructive 色，悬停时保持 destructive
     if (_status == ShadTraceType::Error)
     {
         return shadTheme->getColor(ShadThemeType::Destructive);
     }
-    // text-muted-foreground，可点击时 hover:text-foreground（transition-colors）
+    // muted-foreground 色，可点击时悬停过渡到 foreground
     return ShadStyleHelper::mix(shadTheme->getColor(ShadThemeType::MutedForeground), shadTheme->getColor(ShadThemeType::Foreground), _hoverTransition->value());
 }
 
@@ -130,8 +130,8 @@ void ShadTraceLinePrivate::updateAnimations()
         _spinAnimation->stop();
         _spinAngle = 0.0;
     }
-    // data-[status=running]：标题扫光
-    const bool shouldShimmer = isShown && _status == ShadTraceType::Running && !_title.isEmpty();
+    // Running 状态：标题扫光
+    const bool shouldShimmer = isShown && _status == ShadTraceType::Running && !_title.isEmpty() && !shadTheme->isReducedMotion();
     if (shouldShimmer && _shimmerAnimation->state() != QAbstractAnimation::Running)
     {
         _shimmerAnimation->start();
@@ -192,11 +192,11 @@ void ShadTraceCollapsiblePrivate::applyContentMargins()
 {
     Q_Q(ShadTraceCollapsible);
     using ShadStyleHelper::kFocusRingWidth;
-    // 详情区内的组件四周预留了焦点环边距，扣除后组件的可视边缘与 pl-4 / pr-1 / mt-2 / mb-1 对齐
-    // 起始侧：触发行的焦点环边距 + ml + 竖线 + pl-4，再扣除组件自身的焦点环边距
+    // 详情区内的组件四周预留了焦点环边距，扣除后组件的可视边缘与详情区边距对齐
+    // 起始侧：触发行的焦点环边距 + 缩进 + 竖线 + 内边距，再扣除组件自身的焦点环边距
     const int start = kFocusRingWidth + kContentIndent + kBorderWidth + kContentPaddingStart - kFocusRingWidth;
     const int end = kContentPaddingEnd - kFocusRingWidth;
-    // 顶部：触发行底部的焦点环边距与组件顶部的焦点环边距都计入 mt-2
+    // 顶部：触发行底部的焦点环边距与组件顶部的焦点环边距都计入顶部间距
     const int top = kContentTop - 2 * kFocusRingWidth;
     const int bottom = kContentBottom - kFocusRingWidth;
     const bool isRightToLeft = q->layoutDirection() == Qt::RightToLeft;
@@ -222,12 +222,12 @@ void ShadTraceCollapsiblePrivate::updateLayout()
     }
     _isUpdatingLayout = true;
     const int width = q->width();
-    // 触发行按内容宽度显示（w-fit max-w-full），位于起始侧
+    // 触发行按内容宽度显示且不超过组件宽度，位于起始侧
     const QSize triggerHint = _trigger->sizeHint();
     const int triggerWidth = qMin(triggerHint.width(), width);
     const int triggerHeight = triggerHint.height();
     _trigger->setGeometry(ShadStyleHelper::visualRect(q->layoutDirection(), q->rect(), QRect(0, 0, triggerWidth, triggerHeight)));
-    // 详情区始终按完整高度排列，组件高度随展开进度变化，超出部分被裁剪（overflow-hidden）
+    // 详情区始终按完整高度排列，组件高度随展开进度变化，超出部分被裁剪
     const int fullHeight = contentHeight(width);
     _content->setGeometry(0, triggerHeight, width, fullHeight);
     _preferredHeight = triggerHeight + qRound(fullHeight * _progress);

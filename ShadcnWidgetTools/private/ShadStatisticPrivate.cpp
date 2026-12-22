@@ -18,6 +18,7 @@
 #include <QtGlobal>
 #include <QtMath>
 
+#include "ShadMotion.h"
 #include "ShadStatistic.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -242,7 +243,7 @@ void ShadStatisticPrivate::startValueAnimation(double target)
     _valueAnimation->setDuration(_animationDuration);
     _valueAnimation->setStartValue(_displayValue);
     _valueAnimation->setEndValue(target);
-    _valueAnimation->start();
+    ShadMotion::start(_valueAnimation);
 }
 
 void ShadStatisticPrivate::stopCountdown()

@@ -24,12 +24,12 @@
 
 namespace
 {
-    // 演示列宽 max-w-sm，加上焦点环边距
+    // 演示列宽，加上焦点环边距
     constexpr int kColumnWidth = 384 + 2 * ExampleLayout::kFocusRingWidth;
     // 多行输入示例的字数上限
     constexpr int kMessageLimit = 280;
 
-    // 纵向排列多个输入组的容器，可视间距 gap-6
+    // 纵向排列多个输入组的容器
     QWidget* createColumn(QWidget* parent)
     {
         QWidget* column = new QWidget(parent);

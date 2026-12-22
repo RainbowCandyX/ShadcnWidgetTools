@@ -55,6 +55,11 @@ ShadMarquee::ShadMarquee(QWidget* parent)
         update();
     });
     ShadStyleHelper::applyFont(this, kFontPixelSize, QFont::Normal);
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [this, d]()
+    {
+        d->updateAnimation();
+        update();
+    });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 

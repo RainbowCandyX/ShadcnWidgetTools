@@ -22,6 +22,7 @@
 #include <QtGlobal>
 
 #include "ShadDef.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 
@@ -29,7 +30,7 @@ namespace
 {
     // 选中后滚动到列顶的动画时长
     constexpr int kScrollDurationMs = 200;
-    // 格子左右留出 p-1，圆角背景不贴边
+    // 格子左右留出内边距，圆角背景不贴边
     constexpr int kCellInset = 4;
 } // namespace
 
@@ -106,7 +107,7 @@ class ShadTimeColumnContent : public QWidget
                 painter.setPen(textColor);
                 painter.drawText(cell, Qt::AlignCenter, _column->textAt(index));
                 painter.setOpacity(1.0);
-                // 键盘聚焦时选中格显示 border-ring + ring-[3px]，向内收缩以免被列边缘裁剪
+                // 键盘聚焦时选中格显示 ring 色边框与 3px ring，向内收缩以免被列边缘裁剪
                 if (isSelected && _column->hasFocus() && _column->_isFocusVisible)
                 {
                     const QRectF ringRect = cell.adjusted(kFocusRingWidth, kFocusRingWidth, -kFocusRingWidth, -kFocusRingWidth);
@@ -228,7 +229,7 @@ void ShadTimeColumn::scrollToValue(int value, bool animated)
     }
     _scrollAnimation->setStartValue(verticalScrollBar()->value());
     _scrollAnimation->setEndValue(target);
-    _scrollAnimation->start();
+    ShadMotion::start(_scrollAnimation);
 }
 
 bool ShadTimeColumn::isFocusVisible() const

@@ -28,6 +28,7 @@
 #include "ShadGraphView.h"
 #include "ShadIcon.h"
 #include "ShadIconType.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 
@@ -475,7 +476,7 @@ void ShadGraphViewPrivate::startTransition(const QHash<ShadGraphNode*, QPointF>&
         applyAnimation(1.0);
         return;
     }
-    _animation->start();
+    ShadMotion::start(_animation);
 }
 
 void ShadGraphViewPrivate::applyAnimation(qreal progress)
@@ -597,7 +598,7 @@ void ShadGraphViewPrivate::updateControls()
 void ShadGraphViewPrivate::updateFlowTimer()
 {
     Q_Q(ShadGraphView);
-    const bool isActive = _isPathAnimated && _highlightedPath.size() > 1 && q->isVisible();
+    const bool isActive = _isPathAnimated && _highlightedPath.size() > 1 && q->isVisible() && !shadTheme->isReducedMotion();
     if (isActive == _flowTimer->isActive())
     {
         return;

@@ -90,7 +90,7 @@ void ShadFieldPrivate::rebuildLayout()
         {
             if (previous != nullptr)
             {
-                // gap-3 扣除控件上下的焦点环边距
+                // 扣除控件上下的焦点环边距
                 _layout->addSpacing(kGap - (previous == control ? ring : 0) - (item == control ? ring : 0));
             }
             _layout->addWidget(item);
@@ -100,7 +100,7 @@ void ShadFieldPrivate::rebuildLayout()
     }
     else
     {
-        // 横排：标签、说明与错误为一列（FieldContent，gap-1），与控件并排（gap-3）
+        // 横排：标签、说明与错误为一列（FieldContent），与控件并排
         for (ShadLabel* label : {_label, _description, _error})
         {
             label->setContentsMargins(0, 0, 0, 0);
@@ -126,7 +126,7 @@ void ShadFieldPrivate::rebuildLayout()
             }
             _contentLayout->addWidget(contentItems.at(index));
         }
-        // 有说明或错误时顶部对齐（has-[>[data-slot=field-content]]:items-start），文字顶端与控件的可视边缘对齐
+        // 有说明或错误时顶部对齐，文字顶端与控件的可视边缘对齐
         const bool isTopAligned = hasDescription || hasError;
         const Qt::Alignment alignment = isTopAligned ? Qt::AlignTop : Qt::AlignVCenter;
         _contentLayout->setContentsMargins(0, isTopAligned && control != nullptr ? ring : 0, 0, 0);
@@ -142,7 +142,7 @@ void ShadFieldPrivate::rebuildLayout()
         }
         if (hasContent)
         {
-            // 对应 *:data-[slot=field-label]:flex-auto：文字一列占据剩余宽度
+            // 文字一列占据剩余宽度
             _layout->addWidget(_content, 1, alignment);
         }
         if (control != nullptr && _controlPosition == ShadFieldType::End)
@@ -181,7 +181,7 @@ void ShadFieldPrivate::updateErrorText()
         _error->setText(messages.first());
         return;
     }
-    // 多条时显示为列表，对应 ul list-disc gap-1
+    // 多条时显示为列表
     QStringList lines;
     for (const QString& message : messages)
     {
@@ -192,7 +192,7 @@ void ShadFieldPrivate::updateErrorText()
 
 void ShadFieldPrivate::applyInvalid()
 {
-    // 对应 data-[invalid=true]:text-destructive；说明文字保持 muted-foreground
+    // 无效时标签为 destructive 色；说明文字保持 muted-foreground
     _label->setColorRole(_isInvalid ? ShadThemeType::Destructive : ShadThemeType::Foreground);
     QWidget* control = _control.data();
     if (control != nullptr && control->metaObject()->indexOfProperty("invalid") >= 0)

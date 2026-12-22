@@ -24,7 +24,7 @@
 
 namespace
 {
-    // 绘制单个滑块：bg-white border-primary shadow-sm，hover / focus-visible 时外圈 ring-4 ring-ring/50
+    // 绘制单个滑块：白色底、primary 色边框与阴影，悬停或键盘聚焦时外圈显示 4px 的半透明 ring 色圆环
     void paintThumb(QPainter* painter, const QRectF& thumbRect, qreal ringProgress)
     {
         using namespace ShadStyleHelper;
@@ -352,7 +352,7 @@ void ShadSlider::paintEvent(QPaintEvent* event)
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // 轨道 bg-muted，已选范围 bg-primary（裁剪在圆角轨道内）
+    // 轨道 muted 色，已选范围 primary 色（裁剪在圆角轨道内）
     fillRoundedRect(&painter, trackRect, trackRadius, shadTheme->getColor(ShadThemeType::Muted));
     QPainterPath trackPath;
     trackPath.addRoundedRect(trackRect, trackRadius, trackRadius);

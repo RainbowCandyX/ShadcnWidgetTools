@@ -30,7 +30,6 @@
 
 namespace
 {
-    // text-sidebar-foreground/70
     constexpr qreal kLabelAlpha = 0.7;
 } // namespace
 
@@ -328,7 +327,7 @@ void ShadSidebarGroup::paintEvent(QPaintEvent* event)
     int textRight = labelRect.right() + 1 - Private::kLabelPaddingX;
     if (d->_isCollapsible)
     {
-        // 展开时箭头旋转 180°（group-data-[open]:rotate-180）
+        // 展开时箭头旋转 180°
         const QRect chevronRect(textRight - Private::kIconSize, labelRect.top() + (Private::kLabelHeight - Private::kIconSize) / 2, Private::kIconSize, Private::kIconSize);
         const QRectF visualChevron(d->visualRect(chevronRect));
         painter.save();
@@ -360,7 +359,7 @@ void ShadSidebarGroup::paintEvent(QPaintEvent* event)
         ShadIcon::paint(&painter, iconRect, d->_actionIcon, actionColor, Private::kIconSize);
     }
 
-    // 键盘焦点：ring-2 ring-sidebar-ring，绘制在标题行内侧
+    // 键盘焦点环为 sidebar-ring 色，绘制在标题行内侧
     if (hasFocus() && d->_isFocusVisible)
     {
         strokeRoundedRect(&painter, QRectF(d->visualRect(labelRect)), radius, shadTheme->getColor(ShadThemeType::SidebarRing), 2.0);

@@ -22,7 +22,6 @@
 
 namespace
 {
-    // px-4 py-3 gap-2
     constexpr int kPaddingX = 16;
     constexpr int kPaddingY = 12;
     constexpr int kMinHeight = 56;

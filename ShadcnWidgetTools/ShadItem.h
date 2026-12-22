@@ -17,11 +17,11 @@ class QMouseEvent;
 class QPaintEvent;
 
 // 列表项，对应 shadcn Item：一行由媒体区、内容（标题与描述）、操作区组成，上下可加页眉与页脚
-// rounded-md border text-sm，三种样式（ShadItemType::Variant）与三种尺寸（ShadItemType::Size）
+// 三种样式（ShadItemType::Variant）与三种尺寸（ShadItemType::Size）
 // 主行垂直居中；有描述时媒体区改为顶部对齐并下移 2px。标题单行、描述最多两行，超出时尾部省略
 // 页眉与页脚各占一整行，与主行的间距和主行内的间距相同
-// 可点击（setClickable，对应作为链接使用的 Item）：悬停 bg-muted，可通过 Tab 聚焦并显示焦点环，单击或按 Enter / 空格发出 clicked
-// 四周始终预留 3px 焦点环边距，可点击与不可点击的列表项边缘对齐；宽度随父布局拉伸（w-full），高度随宽度变化
+// 可点击（setClickable，对应作为链接使用的 Item）：悬停为 muted 底色，可通过 Tab 聚焦并显示焦点环，单击或按 Enter / 空格发出 clicked
+// 四周始终预留 3px 焦点环边距，可点击与不可点击的列表项边缘对齐；宽度随父布局拉伸，高度随宽度变化
 class ShadItemPrivate;
 
 class SHADCN_EXPORT ShadItem : public QWidget
@@ -63,7 +63,7 @@ class SHADCN_EXPORT ShadItem : public QWidget
         void setMediaWidget(QWidget* widget);
         QWidget* getMediaWidget() const;
 
-        // 操作区（ItemActions）：按添加顺序横排，间距 gap-2；列表项接管父子关系
+        // 操作区（ItemActions）：按添加顺序横排；列表项接管父子关系
         // 函数名避开 QWidget::addAction / removeAction（QAction 的接口）
         void addActionWidget(QWidget* widget);
         // 从操作区移除但不删除，父组件置空，由调用方负责释放
@@ -74,7 +74,7 @@ class SHADCN_EXPORT ShadItem : public QWidget
         QWidget* getHeaderWidget() const;
         void setFooterWidget(QWidget* widget);
         QWidget* getFooterWidget() const;
-        // 便捷写法：页眉为 text-sm font-medium 文字，页脚为 text-sm text-muted-foreground 文字，自动换行；传入空字符串移除
+        // 便捷写法：页眉为中等字重文字，页脚为 muted-foreground 色文字，自动换行；传入空字符串移除
         void setHeaderText(const QString& text);
         void setFooterText(const QString& text);
 

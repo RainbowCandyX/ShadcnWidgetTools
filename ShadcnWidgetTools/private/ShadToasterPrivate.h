@@ -19,16 +19,16 @@ class ShadToasterPrivate
         ShadToasterPrivate();
         ~ShadToasterPrivate();
 
-        // Viewport：距窗口边缘 16px，最大宽度 max-w-sm（384px）
+        // Viewport：距窗口边缘 16px，最大宽度 384px
         static constexpr int kViewportOffset = 16;
         static constexpr int kMaxCardWidth = 384;
-        // 展开时间距 --gap，收起时后面每条露出 --peek，每层缩小 10%
+        // 展开时的间距、收起时后面每条露出的高度，每层缩小 10%
         static constexpr int kGap = 12;
         static constexpr int kPeek = 12;
         static constexpr qreal kScaleStep = 0.1;
         // 收起时最多显示的层数，对应 visibleToasts=3
         static constexpr int kVisibleStackCount = 3;
-        // 卡片四周预留给 shadow-lg 的绘制与鼠标区域
+        // 卡片四周预留给阴影的绘制与鼠标区域
         static constexpr int kShadowMargin = 20;
 
         bool isBottom() const;
@@ -37,10 +37,10 @@ class ShadToasterPrivate
         int titleBarInset() const;
         // ShadToaster 在宿主中的几何：与卡片同列、从标题栏下方到宿主底部，鼠标区域由遮罩限定
         QRect toasterGeometry() const;
-        // 入场起点：在目标位置基础上沿堆叠方向移出 150% 自身高度（对应 data-starting-style:translateY(150%)）
+        // 入场起点：在目标位置基础上沿堆叠方向移出 150% 自身高度
         QRect offscreenRect(const QRect& rect) const;
         // 离场终点：不论原来在堆叠中的哪个位置，都从锚点移出 150% 自身高度，保证滑到窗口外
-        // （对应 data-ending-style 的 translateY(150%)，该 transform 不叠加堆叠偏移）
+        // （该位移不叠加堆叠偏移）
         QRect exitRect(const QRect& rect) const;
         ShadToastItem* findItem(int id) const;
         int effectiveLimit() const;

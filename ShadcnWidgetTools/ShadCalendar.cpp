@@ -45,7 +45,7 @@ ShadCalendar::ShadCalendar(QWidget* parent)
     const QDate today = QDate::currentDate();
     d->_currentMonth = QDate(today.year(), today.month(), 1);
 
-    // 上一月 / 下一月按钮：ghost 变体，size-(--cell-size)
+    // 上一月 / 下一月按钮：ghost 变体
     d->_previousButton = new ShadButton(this);
     d->_nextButton = new ShadButton(this);
     for (ShadButton* button : {d->_previousButton, d->_nextButton})
@@ -716,7 +716,7 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
         const int weeks = d->weekCount(month);
         for (int week = 0; week < weeks; ++week)
         {
-            // 周数：text-[0.8rem] text-muted-foreground
+            // 周数
             if (d->_isWeekNumbersVisible)
             {
                 painter.setFont(weekdayFont);
@@ -724,7 +724,7 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
                 painter.drawText(d->visualRect(QRect(left, d->weekTop(week), Private::kCellSize, Private::kCellSize)), Qt::AlignCenter, d->weekNumberText(month, week));
             }
             painter.setFont(font());
-            // 范围中间的背景：同一行内连续的本月日期连成一条 bg-muted 圆角条，两端为行首 / 行尾或范围端点
+            // 范围中间的背景：同一行内连续的本月日期连成一条 muted 色圆角条，两端为行首 / 行尾或范围端点
             if (hasCompleteRange)
             {
                 int runStart = -1;
@@ -785,7 +785,7 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
                 {
                     if (date == d->_hoverDate && isSelectable)
                     {
-                        // 对应 ghost 按钮的 hover:bg-accent
+                        // 对应 ghost 按钮的悬停背景
                         fillRoundedRect(&painter, cell, radius, accent);
                         textColor = isInMonth ? accentForeground : mutedForeground;
                     }
@@ -821,7 +821,7 @@ void ShadCalendar::paintEvent(QPaintEvent* event)
         }
     }
 
-    // 键盘焦点：border-ring + ring-[3px] ring-ring/50
+    // 键盘焦点
     int focusMonth = 0;
     int focusWeek = 0;
     int focusColumn = 0;

@@ -18,7 +18,7 @@
 
 namespace
 {
-    // ButtonGroupText：px-4 gap-2，图标 size-4，高度与默认按钮 h-9 一致（在组中会拉伸到组内最高的组件）
+    // ButtonGroupText：高度与默认按钮一致（在组中会拉伸到组内最高的组件）
     constexpr int kTextPaddingX = 16;
     constexpr int kTextGap = 8;
     constexpr int kTextIconSize = 16;
@@ -299,7 +299,7 @@ bool ShadButtonGroup::eventFilter(QObject* watched, QEvent* event)
         {
             case QEvent::FocusIn:
                 {
-                    // 对应 [&>*]:focus-visible:z-10：获得焦点的组件在最上层，焦点环不被相邻组件遮挡
+                    // 获得焦点的组件在最上层，焦点环不被相邻组件遮挡
                     widget->raise();
                     break;
                 }
@@ -349,7 +349,6 @@ void ShadButtonGroup::paintEvent(QPaintEvent* event)
     {
         return;
     }
-    // ButtonGroupSeparator：bg-input
     QPainter painter(this);
     painter.setOpacity(isEnabled() ? 1.0 : ShadStyleHelper::kDisabledOpacity);
     for (const QRect& separatorRect : std::as_const(d->_separatorRects))

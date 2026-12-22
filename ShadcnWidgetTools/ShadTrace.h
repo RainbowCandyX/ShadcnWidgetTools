@@ -25,7 +25,7 @@ class ShadLabel;
 class ShadTraceCollapsiblePrivate;
 
 // 执行记录中的一行，对应 shadcn TraceLine（含 TraceIcon / TraceTitle / TraceDescription）：用于显示 agent 的推理、工具调用、来源、计划与任务
-// 图标 size-4、标题 text-sm text-muted-foreground，间距 gap-2；标题只占一行，超长时尾部省略；描述（数量、耗时）不省略，为 muted-foreground/70
+// 标题为 muted-foreground 色，只占一行，超长时尾部省略；描述（数量、耗时）颜色更浅，不省略
 // 默认只是文字，不可聚焦；setClickable 或 setUrl 后整行可点击（对应包在 button / a 中）：悬停变为 foreground 色，Tab 聚焦时显示焦点环
 // 四周预留焦点环边距，与组件库其他可聚焦组件一致
 class ShadTraceLinePrivate;
@@ -58,7 +58,7 @@ class SHADCN_EXPORT ShadTraceLine : public QWidget
         // 标题后的次要文字，例如"14s"、"8 个结果"
         void setDescription(const QString& description);
         QString getDescription() const;
-        // 描述使用等宽字体（font-mono），用于 "+48 −12" 这类改动统计
+        // 描述使用等宽字体，用于 "+48 −12" 这类改动统计
         void setDescriptionMonospace(bool monospace);
         bool isDescriptionMonospace() const;
 
@@ -99,7 +99,7 @@ class SHADCN_EXPORT ShadTraceLine : public QWidget
 };
 
 // 可展开的一行，对应 TraceCollapsible + TraceCollapsibleTrigger + TraceCollapsibleContent：
-// 触发行后带 ChevronRight，展开时旋转 90 度；详情区 mt-2 mb-1，起始侧 1px 竖线与 pl-4 缩进，文字为 muted 色，高度变化 200ms
+// 触发行后带 ChevronRight，展开时旋转 90 度；详情区起始侧有 1px 竖线与缩进，文字为 muted 色，高度变化 200ms
 // 默认折叠；详情区可以放任意组件，包括嵌套的 ShadTrace，组成"回合 → 步骤 → 输出"的层级
 class ShadTraceCollapsiblePrivate;
 
@@ -121,7 +121,7 @@ class SHADCN_EXPORT ShadTraceCollapsible : public QWidget
         void setExpanded(bool expanded);
         bool isExpanded() const;
 
-        // 详情区布局，组件之间 gap-2；放入的组件应与组件库一致地四周预留焦点环边距（3px），addText 添加的文字已按此对齐
+        // 详情区布局；放入的组件应与组件库一致地四周预留焦点环边距（3px），addText 添加的文字已按此对齐
         QVBoxLayout* contentLayout() const;
         // 添加一段说明文字：muted 色、自动换行
         ShadLabel* addText(const QString& text);
@@ -141,7 +141,7 @@ class SHADCN_EXPORT ShadTraceCollapsible : public QWidget
         void paintEvent(QPaintEvent* event) override;
 };
 
-// 执行记录列表，对应 shadcn Trace：行纵向排列，间距 gap-2；行按内容宽度显示（w-fit），空间不够时标题省略
+// 执行记录列表，对应 shadcn Trace：行纵向排列；行按内容宽度显示，空间不够时标题省略
 // 可展开的行占满宽度，详情区中可以再放 ShadTrace 实现嵌套
 class ShadTracePrivate;
 

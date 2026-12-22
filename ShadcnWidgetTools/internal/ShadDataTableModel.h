@@ -28,13 +28,20 @@ class ShadDataTableModel : public QAbstractTableModel
 
         void setSelectionEnabled(bool enabled);
         void setActionEnabled(bool enabled);
+        // 行展开列在行选择列之前
+        void setExpandEnabled(bool enabled);
+        // 代理中只有当前页的数据，页数按 setTotalRowCount 计算
+        void setManualPagination(bool manual);
+        bool isManualPagination() const;
+        void setTotalRowCount(int count);
+        int getTotalRowCount() const;
         // 按显示顺序排列的可见列（代理中的列号）
         void setVisibleColumns(const QList<int>& columns);
         void setPage(int pageIndex, int pageSize);
 
         int getPageIndex() const;
         int getPageCount() const;
-        // 筛选后的总行数
+        // 筛选后的总行数，服务端分页时为 setTotalRowCount 设置的行数
         int getFilteredRowCount() const;
         // 筛选后的行中已选择的行数
         int getFilteredSelectedCount() const;
@@ -44,6 +51,7 @@ class ShadDataTableModel : public QAbstractTableModel
         // 表格列号与代理列号、表格行号与源模型行号的换算，不对应时返回 -1
         int selectionColumn() const;
         int actionColumn() const;
+        int expandColumn() const;
         int proxyColumn(int tableColumn) const;
         int tableColumn(int proxyColumn) const;
         int sourceRow(int tableRow) const;
@@ -66,6 +74,10 @@ class ShadDataTableModel : public QAbstractTableModel
         // 当前页第 tableRow 行在源模型第 0 列的索引，用于保存选择状态
         QModelIndex selectionKey(int tableRow) const;
         void resetFromProxy();
+        // 不含服务端分页未加载的行
+        int loadedRowCount() const;
+        int leadingColumnCount() const;
+        int pageStart() const;
 
         QPointer<QAbstractProxyModel> _proxy;
         QList<QMetaObject::Connection> _proxyConnections;
@@ -73,6 +85,9 @@ class ShadDataTableModel : public QAbstractTableModel
         QSet<QPersistentModelIndex> _selectedRows;
         bool _isSelectionEnabled{false};
         bool _isActionEnabled{false};
+        bool _isExpandEnabled{false};
+        bool _isManualPagination{false};
+        int _totalRowCount{0};
         int _pageIndex{0};
         int _pageSize{10};
 };

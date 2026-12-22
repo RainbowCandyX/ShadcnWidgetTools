@@ -10,8 +10,8 @@
 class QEvent;
 class QPaintEvent;
 
-// 表单分隔线，对应 shadcn FieldSeparator：高 20（h-5），中间一条 1px border 色横线
-// 可带居中文字（例如"或者"），text-sm text-muted-foreground px-2，横线在文字处断开
+// 表单分隔线，对应 shadcn FieldSeparator：高 20，中间一条 1px border 色横线
+// 可带居中文字（例如"或者"），muted-foreground 色，横线在文字处断开
 class ShadFieldSeparatorPrivate;
 
 class SHADCN_EXPORT ShadFieldSeparator : public QWidget

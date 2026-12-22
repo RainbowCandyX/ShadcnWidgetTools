@@ -127,7 +127,7 @@ void ShadItemGroup::updateLayout()
         delete layoutItem;
     }
     const int gap = ShadItemGroupPrivate::gap(d->smallestSize());
-    // 列表项四周有焦点环边距，相邻处扣除；分隔线上下各加 my-2
+    // 列表项四周有焦点环边距，相邻处扣除；分隔线上下各加间距
     const auto edgeOffset = [d](QWidget* entry) { return d->_separators.contains(entry) ? ShadItemGroupPrivate::kSeparatorMargin : -ShadStyleHelper::kFocusRingWidth; };
     QWidget* previous = nullptr;
     for (QWidget* entry : d->_entries)

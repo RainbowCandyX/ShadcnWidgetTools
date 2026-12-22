@@ -16,7 +16,7 @@ class QPaintEvent;
 class QShowEvent;
 class QVBoxLayout;
 
-// 浮层，对应 shadcn Popover：w-72 rounded-md border bg-popover p-4 shadow-md，打开时淡入并从锚点方向滑入
+// 浮层，对应 shadcn Popover：打开时淡入并从锚点方向滑入
 // 内容放入 contentLayout()；setTitle / setDescription 对应 PopoverHeader（PopoverTitle / PopoverDescription）
 // 点击浮层外部或按 Esc 关闭，打开时焦点移到第一个可聚焦的子组件
 class ShadPopoverPrivate;
@@ -34,21 +34,21 @@ class SHADCN_EXPORT ShadPopover : public QWidget
         explicit ShadPopover(QWidget* parent = nullptr);
         ~ShadPopover() override;
 
-        // 标题 font-medium 与描述 text-muted-foreground，间距 gap-1；为空时不显示对应行
+        // 标题与 muted-foreground 色的描述；为空时不显示对应行
         void setTitle(const QString& title);
         QString getTitle() const;
         void setDescription(const QString& description);
         QString getDescription() const;
 
-        // 浮层宽度（含边框与内边距），默认 288（w-72）
+        // 浮层宽度（含边框与内边距），默认 288
         void setContentWidth(int width);
         int getContentWidth() const;
 
-        // 边框内的内边距，默认 16（p-4）；放入自带内边距的组件（例如 ShadCalendar，对应 p-0）时设为 0
+        // 边框内的内边距，默认 16；放入自带内边距的组件（例如 ShadCalendar）时设为 0
         void setContentPadding(int padding);
         int getContentPadding() const;
 
-        // 标题区下方的内容布局，间距默认 16（gap-4）
+        // 标题区下方的内容布局，间距默认 16
         QVBoxLayout* contentLayout() const;
 
         // 在 anchor 旁弹出，与锚点间距 4（sideOffset=4）；align 为 Start / End 时与锚点起始侧 / 结束侧对齐（RTL 下互换）

@@ -17,7 +17,7 @@ class QPaintEvent;
 class QResizeEvent;
 
 // 代码块，对应 shadcn CodeBlock：显示代码、终端输出、日志与 diff
-// 外框 rounded-lg border-input（暗色 bg-input/30）；代码区 font-mono leading-relaxed px-4 py-4，内容超出时滚动并在可滚动的一侧边缘渐隐
+// 代码区内容超出时滚动并在可滚动的一侧边缘渐隐
 // 设置标题后显示标题栏（CodeBlockHeader），操作按钮位于标题栏结束侧；没有标题时操作按钮悬浮在右上角，悬停或聚焦时淡入
 // 标题栏与操作区跟随布局方向，RTL 时镜像；代码区始终从左到右排列（dir="ltr"）
 // 代码区可通过 Tab 聚焦（tabIndex=0），聚焦后可用方向键滚动，支持拖动选择、双击选词、全选与复制，行号与 +/− 标记不会被复制
@@ -43,11 +43,11 @@ class SHADCN_EXPORT ShadCodeBlock : public QWidget
         explicit ShadCodeBlock(const QString& code, QWidget* parent = nullptr);
         ~ShadCodeBlock() override;
 
-        // Destructive 用于错误输出：边框 destructive/30，文字为 destructive 色
+        // Destructive 用于错误输出：边框为半透明 destructive 色，文字为 destructive 色
         void setVariant(ShadCodeBlockType::Variant variant);
         ShadCodeBlockType::Variant getVariant() const;
 
-        // Small 对应 size="sm"：内边距更小，代码为 text-xs
+        // Small 对应 size="sm"：内边距与代码字号更小
         void setCodeBlockSize(ShadCodeBlockType::Size size);
         ShadCodeBlockType::Size getCodeBlockSize() const;
 
@@ -80,7 +80,7 @@ class SHADCN_EXPORT ShadCodeBlock : public QWidget
         void setWordWrap(bool wrap);
         bool isWordWrap() const;
 
-        // 代码区的最大高度（含代码区上下内边距），对应 CodeBlockContent 的 max-h-*；超出后纵向滚动，0 表示不限制
+        // 代码区的最大高度（含代码区上下内边距），对应 CodeBlockContent；超出后纵向滚动，0 表示不限制
         void setMaximumContentHeight(int height);
         int getMaximumContentHeight() const;
 

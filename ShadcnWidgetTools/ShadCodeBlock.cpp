@@ -45,7 +45,7 @@ ShadCodeBlock::ShadCodeBlock(QWidget* parent)
     d->_scrollArea->setWidgetResizable(false);
     d->_scrollArea->setLayoutDirection(Qt::LeftToRight);
     d->_scrollArea->setFocusPolicy(Qt::NoFocus);
-    // 滚动条两端避开 rounded-lg 圆角
+    // 滚动条两端避开圆角
     const int trackInset = shadTheme->getRadius(ShadThemeType::Large) - ShadCodeBlockPrivate::kBorderWidth;
     d->_scrollArea->getOverlayScrollBar(Qt::Vertical)->setTrackInset(trackInset);
     d->_scrollArea->getOverlayScrollBar(Qt::Horizontal)->setTrackInset(trackInset);
@@ -94,7 +94,7 @@ ShadCodeBlock::ShadCodeBlock(QWidget* parent)
         update();
         d->_actions->update();
     });
-    // focus-within：焦点位于代码区或操作按钮时显示悬浮操作区
+    // 焦点位于代码区或操作按钮时显示悬浮操作区
     connect(qApp, &QApplication::focusChanged, this, [this, d](QWidget* previous, QWidget* current)
     {
         Q_UNUSED(previous);
@@ -369,7 +369,7 @@ QHBoxLayout* ShadCodeBlock::footerLayout()
         d->_footer->installEventFilter(this);
         d->_footerLayout = new QHBoxLayout(d->_footer);
         d->_footerLayout->setContentsMargins(0, 0, 0, 0);
-        // gap-2，扣除相邻组件两侧的焦点环边距
+        // 扣除相邻组件两侧的焦点环边距
         d->_footerLayout->setSpacing(ShadCodeBlockPrivate::kHeaderGap - 2 * ShadStyleHelper::kFocusRingWidth);
     }
     return d->_footerLayout;
@@ -391,7 +391,7 @@ QSize ShadCodeBlock::sizeHint() const
 QSize ShadCodeBlock::minimumSizeHint() const
 {
     Q_D(const ShadCodeBlock);
-    // min-w-0：宽度可以任意收窄，代码横向滚动
+    // 宽度可以任意收窄，代码横向滚动
     const int frame = 2 * (ShadStyleHelper::kFocusRingWidth + ShadCodeBlockPrivate::kBorderWidth);
     return QSize(frame + 2 * d->metrics().paddingX, d->_preferredHeight);
 }
@@ -412,7 +412,7 @@ bool ShadCodeBlock::eventFilter(QObject* watched, QEvent* event)
     Q_D(ShadCodeBlock);
     if (watched == d->_view && (event->type() == QEvent::FocusIn || event->type() == QEvent::FocusOut))
     {
-        // 只有键盘导航聚焦时显示焦点环（focus-visible）
+        // 只有键盘导航聚焦时显示焦点环
         const bool isVisible = event->type() == QEvent::FocusIn && ShadStyleHelper::resolveFocusVisible(d->_isFocusVisible, static_cast<QFocusEvent*>(event));
         if (d->_isFocusVisible != isVisible)
         {
@@ -487,7 +487,7 @@ void ShadCodeBlock::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
-    // Default：border-input，暗色 bg-input/30，键盘聚焦代码区时边框为 ring；Destructive：border-destructive/30（暗色 /40）
+    // Default 变体在键盘聚焦代码区时边框为 ring
     if (!isDestructive && isDark)
     {
         fillRoundedRect(&painter, bodyRect, radius, withAlpha(shadTheme->getColor(ShadThemeType::Input), 0.3));
@@ -504,7 +504,7 @@ void ShadCodeBlock::paintEvent(QPaintEvent* event)
     }
     if (d->hasHeader() && !d->_titleRect.isEmpty())
     {
-        // CodeBlockTitle：font-medium，图标与文字之间 me-1.5，超长时省略；RTL 时从右侧开始排列
+        // CodeBlockTitle：超长时省略；RTL 时从右侧开始排列
         const ShadCodeBlockPrivate::Metrics values = d->metrics();
         QFont titleFont = font();
         titleFont.setPixelSize(values.titlePixelSize);

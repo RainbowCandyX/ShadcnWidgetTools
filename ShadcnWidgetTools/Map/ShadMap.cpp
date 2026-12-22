@@ -151,6 +151,8 @@ ShadMap::ShadMap(QWidget* parent)
     d->q_ptr = this;
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
+    // 与 ShadTouchScroller::setDragConsumer 使用的属性名一致
+    setProperty("shadTouchDragConsumer", true);
     d->_loader = new ShadMapTileLoader(this);
     d->_animation = new QVariantAnimation(this);
     d->_animation->setDuration(ShadMapPrivate::kAnimationDurationMs);

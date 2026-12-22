@@ -29,7 +29,7 @@ class SHADCN_EXPORT ShadLabel : public QLabel
         void setColorRole(ShadThemeType::ThemeColor colorRole);
         ShadThemeType::ThemeColor getColorRole() const;
 
-        // 隐藏 QLabel::setBuddy：额外监听 buddy 的启用状态，buddy 禁用时标签变为 50% 透明度（对应 peer-disabled:opacity-50）
+        // 隐藏 QLabel::setBuddy：额外监听 buddy 的启用状态，buddy 禁用时标签变为 50% 透明度
         // 注意需通过 ShadLabel 指针调用，经 QLabel 指针调用时不会监听
         void setBuddy(QWidget* buddy);
 

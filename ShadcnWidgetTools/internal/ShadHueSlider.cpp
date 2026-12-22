@@ -18,6 +18,7 @@
 #include "ShadSliderMetrics.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 #include "ShadTransition.h"
 
 namespace
@@ -44,6 +45,7 @@ ShadHueSlider::ShadHueSlider(QWidget* parent)
     setFocusPolicy(Qt::StrongFocus);
     _ringTransition = new ShadTransition(this);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
+    ShadTouchScroller::setDragConsumer(this);
 }
 
 ShadHueSlider::~ShadHueSlider()
@@ -166,7 +168,7 @@ void ShadHueSlider::paintEvent(QPaintEvent* event)
     painter.setBrush(gradient);
     painter.drawRoundedRect(trackRect, kTrackHeight / 2.0, kTrackHeight / 2.0);
 
-    // 滑块：bg-white border-primary shadow-sm，hover / focus-visible 时外圈 ring-4 ring-ring/50
+    // 滑块：悬停或键盘聚焦时显示外圈 ring
     const qreal travel = trackRect.width() - 2 * kThumbRadius;
     const QPointF center(trackRect.left() + kThumbRadius + _hue * travel, height() / 2.0);
     const QRectF thumbRect(center.x() - kThumbRadius, center.y() - kThumbRadius, ShadSliderMetrics::kThumbSize, ShadSliderMetrics::kThumbSize);

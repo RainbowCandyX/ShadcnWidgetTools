@@ -30,18 +30,15 @@
 
 namespace
 {
-    // 幻灯片内容的宽度：基础用法 max-w-xs，尺寸与循环示例 max-w-sm
+    // 幻灯片内容的宽度：基础用法用窄版，尺寸与循环示例用宽版
     constexpr int kNarrowContentWidth = 320;
     constexpr int kWideContentWidth = 384;
-    // 纵向示例的视口高度 h-[200px]，幻灯片间距 pt-1
+    // 纵向示例的视口高度与幻灯片间距
     constexpr int kVerticalViewportHeight = 200;
     constexpr int kVerticalSpacing = 4;
-    // 默认间距 pl-4
     constexpr int kDefaultSpacing = 16;
     constexpr int kSlideCount = 5;
-    // 幻灯片外层的 p-1
     constexpr int kSlidePadding = 4;
-    // 数字字号：text-4xl / text-3xl / text-2xl
     constexpr int kLargeTextSize = 36;
     constexpr int kMediumTextSize = 30;
     constexpr int kSmallTextSize = 24;
@@ -50,8 +47,8 @@ namespace
     constexpr int kThumbnailPixmapSize = 128;
     constexpr int kCompanionSpacing = 8;
 
-    // 示例用的幻灯片：p-1 内放一张卡片（bg-card rounded-xl border），卡片中间是一个数字
-    // isSquare 为 true 时按宽度保持正方形（aspect-square），对应横向示例；纵向示例的高度由轮播决定
+    // 示例用的幻灯片：内边距以内放一张卡片，卡片中间是一个数字
+    // isSquare 为 true 时按宽度保持正方形，对应横向示例；纵向示例的高度由轮播决定
     class NumberSlide : public QWidget
     {
         public:
@@ -258,7 +255,6 @@ CarouselPage::CarouselPage(QWidget* parent)
     apiLayout->setContentsMargins(0, 0, 0, 0);
     apiLayout->setSpacing(8);
     ShadCarousel* apiCarousel = createHorizontalCarousel(kNarrowContentWidth, 1, kDefaultSpacing, kLargeTextSize, apiContainer);
-    // 对应 py-2 text-center text-sm text-muted-foreground
     ShadLabel* slideLabel = createMutedText(QString(), apiContainer);
     slideLabel->setAlignment(Qt::AlignCenter);
     const auto updateSlideLabel = [apiCarousel, slideLabel]()

@@ -77,12 +77,10 @@ namespace
         label->setWordWrap(true);
         if (isHeader)
         {
-            // text-sm font-medium
             ShadStyleHelper::applyFont(label, 14, QFont::Medium);
         }
         else
         {
-            // text-sm text-muted-foreground
             ShadStyleHelper::applyFont(label, 14, QFont::Normal);
             label->setColorRole(ShadThemeType::MutedForeground);
         }
@@ -108,10 +106,10 @@ ShadItem::ShadItem(QWidget* parent)
     d->_content = new ShadItemContent(this);
     d->_actionsLayout = new ShadItemActionsLayout();
     d->_actionsLayout->setContentsMargins(0, 0, 0, 0);
-    // gap-2，扣除相邻组件两侧的焦点环边距
+    // 扣除相邻组件两侧的焦点环边距
     d->_actionsLayout->setSpacing(ShadItemPrivate::kActionGap - 2 * ShadStyleHelper::kFocusRingWidth);
     d->_rowLayout->addWidget(d->_media, 0, Qt::AlignVCenter);
-    // flex-1：内容占据剩余宽度
+    // 内容占据剩余宽度
     d->_rowLayout->addWidget(d->_content, 1);
     d->_rowLayout->addLayout(d->_actionsLayout);
     d->_layout->addLayout(d->_rowLayout);
@@ -425,14 +423,14 @@ void ShadItem::paintEvent(QPaintEvent* event)
     const QColor muted = shadTheme->getColor(ShadThemeType::Muted);
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
-    // Muted 为 bg-muted/50；可点击时悬停过渡到 bg-muted
+    // Muted 为半透明 muted 底色；可点击时悬停过渡到 muted 色
     QColor background = d->_variant == ShadItemType::Muted ? withAlpha(muted, 0.5) : QColor(Qt::transparent);
     background = mix(background, muted, d->_hoverTransition->value());
     if (background.alpha() > 0)
     {
         fillRoundedRect(&painter, bodyRect, radius, background);
     }
-    // Outline 为 border-border，其余边框透明；键盘聚焦时 border-ring 并显示焦点环
+    // Outline 为 border 色边框，其余边框透明；键盘聚焦时为 ring 色边框并显示焦点环
     const bool isFocusVisible = d->_isFocusVisible && hasFocus();
     if (isFocusVisible)
     {

@@ -2984,8 +2984,8 @@ Unlisted languages render as plain text.
         <translation>基本用法</translation>
     </message>
     <message>
-        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行高亮</source>
-        <translation>setLanguage 設定醒目提示語言，編輯時即時著色，游標所在行醒目提示</translation>
+        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行与配对括号高亮，回车自动缩进</source>
+        <translation>setLanguage 設定醒目提示語言，編輯時即時著色，游標所在行與配對括號醒目提示，按 Enter 自動縮排</translation>
     </message>
     <message>
         <source>切换语言</source>
@@ -3018,6 +3018,42 @@ Unlisted languages render as plain text.
     <message>
         <source>setTabSize(2) 让 Tab 显示为 2 个空格宽</source>
         <translation>setTabSize(2) 讓 Tab 顯示為 2 個空格寬</translation>
+    </message>
+    <message>
+        <source>查找与替换</source>
+        <translation>尋找與取代</translation>
+    </message>
+    <message>
+        <source>Ctrl+F / Cmd+F 查找，Ctrl+H / Cmd+Option+F 替换，也可调用 setFindBarVisible(true)；全部替换可一次撤销</source>
+        <translation>Ctrl+F / Cmd+F 尋找，Ctrl+H / Cmd+Option+F 取代，也可呼叫 setFindBarVisible(true)；全部取代可一次復原</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>開啟尋找列</translation>
+    </message>
+    <message>
+        <source>代码折叠</source>
+        <translation>程式碼摺疊</translation>
+    </message>
+    <message>
+        <source>setCodeFoldingEnabled(true) 在行号右侧显示折叠箭头，按括号折叠，Python 按缩进折叠</source>
+        <translation>setCodeFoldingEnabled(true) 在行號右側顯示摺疊箭頭，按括號摺疊，Python 按縮排摺疊</translation>
+    </message>
+    <message>
+        <source>全部折叠</source>
+        <translation>全部摺疊</translation>
+    </message>
+    <message>
+        <source>全部展开</source>
+        <translation>全部展開</translation>
+    </message>
+    <message>
+        <source>代码补全</source>
+        <translation>程式碼自動完成</translation>
+    </message>
+    <message>
+        <source>setCompletionEnabled(true) 后键入两个字符弹出候选，Ctrl+Space 立即弹出；setCompletionWords 添加自定义单词</source>
+        <translation>setCompletionEnabled(true) 後鍵入兩個字元彈出候選，Ctrl+Space 立即彈出；setCompletionWords 新增自訂單字</translation>
     </message>
     <message>
         <source>错误态</source>
@@ -3678,6 +3714,54 @@ echo &quot;建置完成&quot;
         <source>筛选成员...</source>
         <translation>篩選成員...</translation>
     </message>
+    <message>
+        <source>按列筛选与导出</source>
+        <translation>依欄位篩選與匯出</translation>
+    </message>
+    <message>
+        <source>点击表头的漏斗按钮设置条件，各列条件同时生效；导出筛选后的全部页</source>
+        <translation>點擊表頭的漏斗按鈕設定條件，各欄條件同時生效；匯出篩選後的全部頁</translation>
+    </message>
+    <message>
+        <source>已导出到 %1</source>
+        <translation>已匯出到 %1</translation>
+    </message>
+    <message>
+        <source>导出失败: 无法写入 %1</source>
+        <translation>匯出失敗: 無法寫入 %1</translation>
+    </message>
+    <message>
+        <source>导出 CSV</source>
+        <translation>匯出 CSV</translation>
+    </message>
+    <message>
+        <source>固定列</source>
+        <translation>固定欄位</translation>
+    </message>
+    <message>
+        <source>横向滚动时第一列与最后一列保持可见</source>
+        <translation>橫向捲動時第一欄與最後一欄保持可見</translation>
+    </message>
+    <message>
+        <source>服务端分页</source>
+        <translation>伺服器端分頁</translation>
+    </message>
+    <message>
+        <source>源模型只保存当前页，翻页、排序或筛选后由 queryChanged 重新查询，共 200 行</source>
+        <translation>來源模型只保存目前頁，翻頁、排序或篩選後由 queryChanged 重新查詢，共 200 列</translation>
+    </message>
+    <message>
+        <source>行展开</source>
+        <translation>列展開</translation>
+    </message>
+    <message>
+        <source>点击左侧箭头显示订单说明</source>
+        <translation>點擊左側箭頭顯示訂單說明</translation>
+    </message>
+    <message>
+        <source>订单 %1 由 %2 提交，金额 %3</source>
+        <translation>訂單 %1 由 %2 提交，金額 %3</translation>
+    </message>
 </context>
 <context>
     <name>DatePickerPage</name>
@@ -3740,6 +3824,14 @@ echo &quot;建置完成&quot;
     <message>
         <source>选择起止日期，并排显示两个月</source>
         <translation>選擇起訖日期，並排顯示兩個月</translation>
+    </message>
+    <message>
+        <source>预设</source>
+        <translation>預設</translation>
+    </message>
+    <message>
+        <source>addPreset 在日历旁显示预设列表，日期在点击时计算；单日模式取预设的开始日期</source>
+        <translation>addPreset 在日曆旁顯示預設清單，日期在點擊時計算；單日模式取預設的開始日期</translation>
     </message>
     <message>
         <source>M月d日</source>
@@ -11435,6 +11527,18 @@ def fibonacci(count):
     <message>
         <source>主题切换时长</source>
         <translation>主題切換時間</translation>
+    </message>
+    <message>
+        <source>减少动画</source>
+        <translation>減少動畫</translation>
+    </message>
+    <message>
+        <source>开启</source>
+        <translation>開啟</translation>
+    </message>
+    <message>
+        <source>触摸滚动</source>
+        <translation>觸控捲動</translation>
     </message>
     <message>
         <source>侧栏指示条</source>

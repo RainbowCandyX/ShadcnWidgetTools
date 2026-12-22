@@ -26,7 +26,6 @@
 
 namespace
 {
-    // 1px 边框 + p-4，标题与描述 gap-1，内容与底部操作区 gap-4，按钮间距 gap-2
     constexpr int kBorderWidth = 1;
     constexpr int kPadding = 16;
     constexpr int kHeaderGap = 4;

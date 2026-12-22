@@ -6,6 +6,7 @@
 #include <QtCore/qnamespace.h>
 
 #include "ShadLoadingOverlay.h"
+#include "ShadMotion.h"
 
 ShadLoadingOverlayPrivate::ShadLoadingOverlayPrivate()
 {
@@ -89,7 +90,7 @@ void ShadLoadingOverlayPrivate::setShown(bool shown)
     _fadeAnimation->setStartValue(startOpacity);
     _fadeAnimation->setEndValue(endOpacity);
     _fadeAnimation->setDuration(qMax(1, qRound(kFadeDurationMs * qAbs(endOpacity - startOpacity))));
-    _fadeAnimation->start();
+    ShadMotion::start(_fadeAnimation);
 }
 
 void ShadLoadingOverlayPrivate::handleFocusChanged(QWidget* now)

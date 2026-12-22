@@ -27,7 +27,7 @@
 
 namespace
 {
-    // h-9 px-3，与 ShadInput 一致；按键之间 gap-1，与清除按钮之间 gap-1
+    // 高度与内边距与 ShadInput 一致
     constexpr int kBodyHeight = 36;
     constexpr int kPaddingX = 12;
     constexpr int kKeyGap = 4;
@@ -417,7 +417,7 @@ void ShadKeySequenceEdit::paintEvent(QPaintEvent* event)
 
     if (isClearVisible)
     {
-        // 与 ShadInput 的尾部按钮相同：ghost 风格，悬停时 bg-accent（暗色 accent/50）
+        // 与 ShadInput 的尾部按钮相同：ghost 风格，悬停时为 accent 底色（暗色为半透明）
         const QRectF buttonRect = d->clearButtonRect();
         if (d->_isClearHovered)
         {

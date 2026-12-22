@@ -33,13 +33,11 @@
 
 namespace
 {
-    // 1px 边框 + px-3 内边距
+    // 1px 边框加内边距
     constexpr int kBorderWidth = 1;
     constexpr int kPaddingX = 12;
-    // 内容与箭头间距 gap-2，箭头与图标 size-4
     constexpr int kContentGap = 8;
     constexpr int kIconSize = 16;
-    // 箭头 opacity-50
     constexpr qreal kChevronOpacity = 0.5;
     // 最小宽度下至少显示的文字宽度
     constexpr int kMinTextWidth = 32;
@@ -520,13 +518,13 @@ void ShadComboBox::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
     drawShadowXs(&painter, bodyRect, radius, edges);
-    // 对应 dark:bg-input/30 dark:hover:bg-input/50，亮色背景透明
+    // 亮色背景透明
     if (shadTheme->isDark())
     {
         const QColor input = shadTheme->getColor(ShadThemeType::Input);
         fillRoundedRect(&painter, bodyRect, radius, mix(withAlpha(input, 0.3), withAlpha(input, 0.5), d->_hoverTransition->value()), edges);
     }
-    // 对应 focus-visible:border-ring 与 aria-invalid:border-destructive；焦点环只在键盘聚焦时显示，错误态时为 destructive 色
+    // 焦点环只在键盘聚焦时显示，错误态时为 destructive 色
     QColor borderColor = shadTheme->getColor(showFocusRing ? ShadThemeType::Ring : ShadThemeType::Input);
     if (d->_isInvalid)
     {
@@ -548,7 +546,7 @@ void ShadComboBox::paintEvent(QPaintEvent* event)
         return;
     }
 
-    // 未选中时显示 muted-foreground 色的占位文字（data-[placeholder]:text-muted-foreground）
+    // 未选中时显示 muted-foreground 色的占位文字
     const QRectF textRect = visualRect(direction, bodyRect, contentRect.adjusted(0, 0, -(kIconSize + kContentGap), 0));
     if (d->isMultiSelection())
     {

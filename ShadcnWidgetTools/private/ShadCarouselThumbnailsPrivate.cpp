@@ -13,6 +13,7 @@
 #include "ShadButton.h"
 #include "ShadCarouselThumbnails.h"
 #include "ShadIconType.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 
 ShadCarouselThumbnailsPrivate::ShadCarouselThumbnailsPrivate()
@@ -174,7 +175,7 @@ void ShadCarouselThumbnailsPrivate::ensureCurrentVisible(bool animated)
     }
     _scrollAnimation->setStartValue(_scroll);
     _scrollAnimation->setEndValue(target);
-    _scrollAnimation->start();
+    ShadMotion::start(_scrollAnimation);
 }
 
 void ShadCarouselThumbnailsPrivate::setHoveredIndex(int index)

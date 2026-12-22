@@ -15,8 +15,8 @@ class QEvent;
 class QPaintEvent;
 class ShadLabel;
 
-// 键盘按键，对应 shadcn Kbd：h-5 min-w-5 px-1 rounded-sm bg-muted text-xs font-medium text-muted-foreground
-// 不响应鼠标（pointer-events-none），不预留焦点环边距
+// 键盘按键，对应 shadcn Kbd
+// 不响应鼠标，不预留焦点环边距
 class ShadKbdPrivate;
 
 class SHADCN_EXPORT ShadKbd : public QWidget
@@ -42,7 +42,7 @@ class SHADCN_EXPORT ShadKbd : public QWidget
         void paintEvent(QPaintEvent* event) override;
 };
 
-// 按键组合，对应 KbdGroup：按键之间 gap-1，可插入普通文字（例如 "+"）
+// 按键组合，对应 KbdGroup：按键之间可插入普通文字（例如 "+"）
 // 除了手动添加按键，也可以用 setKeySequence 按 QKeySequence 生成，并可选绑定为快捷键，或用 bindAction 跟随 QAction 的快捷键
 class ShadKbdGroupPrivate;
 
@@ -60,7 +60,7 @@ class SHADCN_EXPORT ShadKbdGroup : public QWidget
         ~ShadKbdGroup() override;
 
         ShadKbd* addKey(const QString& text);
-        // 按键之间的普通文字，text-xs text-muted-foreground
+        // 按键之间的普通文字，muted-foreground 色
         ShadLabel* addText(const QString& text);
         // 删除全部按键与文字
         void clear();

@@ -32,6 +32,7 @@ class ShadLuaEnginePrivate
             QString name;
             QList<QPointer<QObject>> objects;
             QPointer<QWidget> widget;
+            QList<int> factoryReferences;
         };
 
         static ShadLuaEnginePrivate* get(ShadLuaEngine* engine);
@@ -44,7 +45,12 @@ class ShadLuaEnginePrivate
         // 失败返回 0
         int loadScript(const QByteArray& code, const QString& name);
         QWidget* createWidget(const QByteArray& code, const QString& name, QWidget* parent);
-        bool callReference(int functionReference, const QVariantList& arguments);
+        // widget 不为空时取函数返回的组件，组件改由 C++ 管理
+        bool callReference(int functionReference, const QVariantList& arguments, QWidget** widget = nullptr);
+        // 函数记在当前脚本名下，卸载脚本时释放
+        int referenceFactory(lua_State* L, int functionIndex);
+        // 脚本已卸载时返回 nullptr
+        QWidget* callFactory(int scriptId, int functionReference, const QVariantList& arguments);
         void reportError(const QString& message);
         void printMessage(const QString& message);
 

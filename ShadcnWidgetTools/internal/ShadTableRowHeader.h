@@ -7,7 +7,7 @@
 
 class QPaintEvent;
 
-// ShadTable 的行表头，不对外导出：显示模型的纵向表头文字，text-sm text-muted-foreground
+// ShadTable 的行表头，不对外导出：显示模型的纵向表头文字，muted-foreground 色
 class ShadTableRowHeader : public QHeaderView
 {
     Q_OBJECT

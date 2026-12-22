@@ -14,7 +14,6 @@ class ShadNavigationMenuLinkPrivate
         ShadNavigationMenuLinkPrivate();
         ~ShadNavigationMenuLinkPrivate();
 
-        // p-2
         static constexpr int kPadding = 8;
         static constexpr int kPreferredWidth = 220;
 

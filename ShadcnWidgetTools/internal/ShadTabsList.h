@@ -25,8 +25,8 @@ class ShadTransition;
 
 // ShadTabs 的标签栏（对应 TabsList + TabsTrigger），所有标签在本组件内绘制
 // 横向标签总宽超出组件宽度时可以滚动
-// Default：bg-muted rounded-lg p-[3px]，横向高 h-9，选中项 bg-background shadow-sm；Line：背景透明，标签之间 gap-1，选中项显示 2px 指示线
-// 横向时各标签等宽（flex-1，宽度取最宽的标签）；纵向时标签占满宽度，内容靠起始侧
+// Default：muted 背景，选中项为 background 底色与阴影；Line：背景透明，选中项显示 2px 指示线
+// 横向时各标签等宽（宽度取最宽的标签）；纵向时标签占满宽度，内容靠起始侧
 // 键盘：Tab 聚焦到当前标签，方向键与 Home / End 在可用的标签之间移动焦点并循环；activateOnFocus 关闭时回车或空格才切换
 class ShadTabsList : public QWidget
 {
@@ -87,7 +87,7 @@ class ShadTabsList : public QWidget
             ShadIconType::IconName icon{ShadIconType::None};
             QString text;
             bool isEnabled{true};
-            // 悬停与选中的过渡（transition-all 150ms）
+            // 悬停与选中的过渡（150ms）
             ShadTransition* hoverTransition{nullptr};
             ShadTransition* activeTransition{nullptr};
         };

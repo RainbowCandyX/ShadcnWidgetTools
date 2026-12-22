@@ -30,9 +30,8 @@ class ShadButtonPrivate
             int paddingXWithIcon;
             int gap;
             bool iconOnly;
-            // 图标边长，对应 [&_svg]:size-*
             int iconSize;
-            // 文字像素大小，0 表示使用组件字体（text-sm）
+            // 文字像素大小，0 表示使用组件字体
             int fontPixelSize;
         };
 
@@ -75,7 +74,7 @@ class ShadButtonPrivate
         QPointer<ShadDropdownMenu> _menu;
         bool _isMenuIndicatorVisible{true};
         bool _isMenuOpen{false};
-        // 加载图标旋转角度，对应 animate-spin（1s 匀速一圈）
+        // 加载图标旋转角度（1s 匀速一圈）
         qreal _spinAngle{0.0};
         ShadTransition* _hoverTransition{nullptr};
         QVariantAnimation* _spinAnimation{nullptr};

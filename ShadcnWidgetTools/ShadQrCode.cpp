@@ -184,7 +184,7 @@ void ShadQrCode::paintEvent(QPaintEvent* event)
 
     if (d->_isTooLong)
     {
-        // 错误状态：bg-muted 虚线边框，中间显示原因
+        // 错误状态：muted 底色虚线边框，中间显示原因
         fillRoundedRect(&painter, QRectF(outerRect), radius, shadTheme->getColor(ShadThemeType::Muted));
         strokeDashedRoundedRect(&painter, QRectF(outerRect), radius, shadTheme->getColor(ShadThemeType::Border));
         const int padding = ShadQrCodePrivate::kErrorPadding;

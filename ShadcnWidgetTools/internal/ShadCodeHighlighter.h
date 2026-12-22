@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 // ShadCodeBlock 使用的轻量语法高亮，不对外导出
 // 按行解析，多行注释与多行字符串通过行状态延续到下一行；配色取 Shiki 的 GitHub Light / GitHub Dark 主题
@@ -49,6 +50,8 @@ namespace ShadCodeHighlighter
 
     // 语言名称（不区分大小写，支持 ts、js、sh、py 等别名）转换为语言；未支持的语言返回 PlainText
     Language languageFromName(const QString& name);
+    // 没有关键字表的语言为空
+    QStringList keywords(Language language);
 
     // 解析一行代码：state 传入上一行结束时的状态（第一行为 0），返回时写入本行结束时的状态
     QList<Span> highlightLine(Language language, const QString& line, int& state);

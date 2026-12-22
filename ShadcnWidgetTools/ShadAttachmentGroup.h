@@ -11,9 +11,9 @@ class QObject;
 class QResizeEvent;
 class ShadAttachment;
 
-// 附件分组，对应 shadcn AttachmentGroup：附件横向排列（gap-3 py-1），超出宽度时横向滚动，不显示滚动条（scrollbar-none）
-// 滚动停止后自动对齐到最近一个附件的起始边（snap-x snap-mandatory，scroll-px-1）；可滚动的一端边缘渐隐（scroll-fade-x）
-// 竖向滚轮转换为横向滚动，已滚到头时交给父组件处理；附件保持自身宽度，不会被压缩（flex-none）
+// 附件分组，对应 shadcn AttachmentGroup：附件横向排列，超出宽度时横向滚动，不显示滚动条
+// 滚动停止后自动对齐到最近一个附件的起始边；可滚动的一端边缘渐隐
+// 竖向滚轮转换为横向滚动，已滚到头时交给父组件处理；附件保持自身宽度，不会被压缩
 class ShadAttachmentGroupPrivate;
 
 class SHADCN_EXPORT ShadAttachmentGroup : public QWidget

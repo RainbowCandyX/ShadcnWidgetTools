@@ -69,6 +69,50 @@ void ShadDataTableModel::setActionEnabled(bool enabled)
     endResetModel();
 }
 
+void ShadDataTableModel::setExpandEnabled(bool enabled)
+{
+    if (_isExpandEnabled == enabled)
+    {
+        return;
+    }
+    beginResetModel();
+    _isExpandEnabled = enabled;
+    endResetModel();
+}
+
+void ShadDataTableModel::setManualPagination(bool manual)
+{
+    if (_isManualPagination == manual)
+    {
+        return;
+    }
+    beginResetModel();
+    _isManualPagination = manual;
+    _pageIndex = qBound(0, _pageIndex, getPageCount() - 1);
+    endResetModel();
+    Q_EMIT pageStateChanged();
+}
+
+bool ShadDataTableModel::isManualPagination() const
+{
+    return _isManualPagination;
+}
+
+void ShadDataTableModel::setTotalRowCount(int count)
+{
+    _totalRowCount = qMax(0, count);
+    if (_isManualPagination)
+    {
+        _pageIndex = qBound(0, _pageIndex, getPageCount() - 1);
+        Q_EMIT pageStateChanged();
+    }
+}
+
+int ShadDataTableModel::getTotalRowCount() const
+{
+    return _totalRowCount;
+}
+
 void ShadDataTableModel::setVisibleColumns(const QList<int>& columns)
 {
     beginResetModel();
@@ -98,6 +142,11 @@ int ShadDataTableModel::getPageCount() const
 
 int ShadDataTableModel::getFilteredRowCount() const
 {
+    return _isManualPagination ? _totalRowCount : loadedRowCount();
+}
+
+int ShadDataTableModel::loadedRowCount() const
+{
     return _proxy.isNull() ? 0 : _proxy->rowCount();
 }
 
@@ -108,8 +157,8 @@ int ShadDataTableModel::getFilteredSelectedCount() const
         return 0;
     }
     int count = 0;
-    const int filteredRowCount = getFilteredRowCount();
-    for (int row = 0; row < filteredRowCount; ++row)
+    const int loadedCount = loadedRowCount();
+    for (int row = 0; row < loadedCount; ++row)
     {
         if (_selectedRows.contains(QPersistentModelIndex(_proxy->mapToSource(_proxy->index(row, 0)))))
         {
@@ -151,7 +200,26 @@ void ShadDataTableModel::clearSelection()
 
 int ShadDataTableModel::selectionColumn() const
 {
-    return _isSelectionEnabled ? 0 : -1;
+    if (!_isSelectionEnabled)
+    {
+        return -1;
+    }
+    return _isExpandEnabled ? 1 : 0;
+}
+
+int ShadDataTableModel::expandColumn() const
+{
+    return _isExpandEnabled ? 0 : -1;
+}
+
+int ShadDataTableModel::leadingColumnCount() const
+{
+    return (_isExpandEnabled ? 1 : 0) + (_isSelectionEnabled ? 1 : 0);
+}
+
+int ShadDataTableModel::pageStart() const
+{
+    return _isManualPagination ? 0 : _pageIndex * _pageSize;
 }
 
 int ShadDataTableModel::actionColumn() const
@@ -161,8 +229,7 @@ int ShadDataTableModel::actionColumn() const
 
 int ShadDataTableModel::proxyColumn(int tableColumn) const
 {
-    const int offset = _isSelectionEnabled ? 1 : 0;
-    const int visibleIndex = tableColumn - offset;
+    const int visibleIndex = tableColumn - leadingColumnCount();
     if (visibleIndex < 0 || visibleIndex >= int(_visibleColumns.size()))
     {
         return -1;
@@ -177,7 +244,7 @@ int ShadDataTableModel::tableColumn(int proxyColumn) const
     {
         return -1;
     }
-    return visibleIndex + (_isSelectionEnabled ? 1 : 0);
+    return visibleIndex + leadingColumnCount();
 }
 
 int ShadDataTableModel::sourceRow(int tableRow) const
@@ -192,8 +259,7 @@ int ShadDataTableModel::rowCount(const QModelIndex& parent) const
     {
         return 0;
     }
-    const int pageStart = _pageIndex * _pageSize;
-    return qBound(0, getFilteredRowCount() - pageStart, _pageSize);
+    return qBound(0, loadedRowCount() - pageStart(), _pageSize);
 }
 
 int ShadDataTableModel::columnCount(const QModelIndex& parent) const
@@ -202,7 +268,7 @@ int ShadDataTableModel::columnCount(const QModelIndex& parent) const
     {
         return 0;
     }
-    return int(_visibleColumns.size()) + (_isSelectionEnabled ? 1 : 0) + (_isActionEnabled ? 1 : 0);
+    return int(_visibleColumns.size()) + leadingColumnCount() + (_isActionEnabled ? 1 : 0);
 }
 
 QVariant ShadDataTableModel::data(const QModelIndex& index, int role) const
@@ -220,7 +286,7 @@ QVariant ShadDataTableModel::data(const QModelIndex& index, int role) const
         }
         return QVariant();
     }
-    if (index.column() == actionColumn())
+    if (index.column() == actionColumn() || index.column() == expandColumn())
     {
         return QVariant();
     }
@@ -278,7 +344,7 @@ QVariant ShadDataTableModel::headerData(int section, Qt::Orientation orientation
     {
         return QVariant();
     }
-    if (section == selectionColumn() || section == actionColumn())
+    if (section == selectionColumn() || section == actionColumn() || section == expandColumn())
     {
         return role == Qt::DisplayRole ? QVariant(QString()) : QVariant();
     }
@@ -292,7 +358,7 @@ QModelIndex ShadDataTableModel::proxyIndex(int tableRow, int proxyColumn) const
     {
         return QModelIndex();
     }
-    return _proxy->index(_pageIndex * _pageSize + tableRow, proxyColumn);
+    return _proxy->index(pageStart() + tableRow, proxyColumn);
 }
 
 QModelIndex ShadDataTableModel::selectionKey(int tableRow) const

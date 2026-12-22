@@ -26,7 +26,6 @@
 
 namespace
 {
-    // 对应 underline-offset-4
     constexpr qreal kUnderlineOffset = 4.0;
 } // namespace
 

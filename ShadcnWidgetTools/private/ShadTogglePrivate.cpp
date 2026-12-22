@@ -17,7 +17,6 @@ ShadTogglePrivate::~ShadTogglePrivate()
 
 ShadTogglePrivate::SizeMetrics ShadTogglePrivate::sizeMetrics(ShadToggleType::Size size)
 {
-    // 尺寸对应 default: h-9 px-2 min-w-9 / sm: h-8 px-1.5 min-w-8 / lg: h-10 px-2.5 min-w-10
     switch (size)
     {
         case ShadToggleType::Small:

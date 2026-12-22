@@ -10,9 +10,9 @@
 
 class QPaintEvent;
 
-// 警告对话框的媒体区，组件库内部使用，对应 AlertDialogMedia：size-16 rounded-md bg-muted，图标 size-8，下方 mb-2
-// 图片按 object-cover 缩放裁剪并裁成圆角；同时设置图标与图片时显示图片
-// 下方的 mb-2 通过 contentsMargins 实现，绘制区域为 contentsRect()
+// 警告对话框的媒体区，组件库内部使用，对应 AlertDialogMedia：muted 背景
+// 图片缩放裁剪并裁成圆角；同时设置图标与图片时显示图片
+// 下方外边距通过 contentsMargins 实现，绘制区域为 contentsRect()
 class ShadAlertDialogMedia : public QWidget
 {
     Q_OBJECT

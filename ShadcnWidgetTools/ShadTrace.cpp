@@ -25,6 +25,7 @@
 
 #include "ShadIcon.h"
 #include "ShadLabel.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTracePrivate.h"
@@ -81,6 +82,7 @@ ShadTraceLine::ShadTraceLine(QWidget* parent)
         d->_shimmerProgress = value.toReal();
         update();
     });
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [d]() { d->updateAnimations(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 
@@ -384,7 +386,7 @@ void ShadTraceLine::paintEvent(QPaintEvent* event)
     const ShadTraceLinePrivate::Layout layout = d->computeLayout();
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
-    // 焦点环：rounded-md ring-3 ring-ring/50，不受 pending 的透明度影响
+    // 焦点环不受 pending 的透明度影响
     if (hasFocus() && d->_isFocusVisible)
     {
         drawFocusRing(&painter, insetRect(rect(), kFocusRingWidth), shadTheme->getRadius(ShadThemeType::Medium), focusRingColor(false));
@@ -452,7 +454,7 @@ ShadTraceCollapsible::ShadTraceCollapsible(ShadIconType::IconName icon, const QS
 
     d->_content = new QWidget(this);
     d->_contentLayout = new QVBoxLayout(d->_content);
-    // gap-2，扣除相邻组件上下的焦点环边距
+    // 扣除相邻组件上下的焦点环边距
     d->_contentLayout->setSpacing(ShadTraceCollapsiblePrivate::kContentSpacing - 2 * ShadStyleHelper::kFocusRingWidth);
     d->applyContentMargins();
     d->_content->hide();
@@ -508,7 +510,7 @@ void ShadTraceCollapsible::setExpanded(bool expanded)
         d->_animation->setDuration(qMax(1, qRound(ShadTraceCollapsiblePrivate::kDurationMs * distance)));
         d->_animation->setStartValue(d->_progress);
         d->_animation->setEndValue(target);
-        d->_animation->start();
+        ShadMotion::start(d->_animation);
     }
     else
     {
@@ -613,7 +615,7 @@ void ShadTraceCollapsible::paintEvent(QPaintEvent* event)
         return;
     }
     using ShadStyleHelper::kFocusRingWidth;
-    // 详情区起始侧的 border-l：从 mt-2 之下到最后一个组件的可视底边
+    // 详情区起始侧的竖线：从顶部外边距之下到最后一个组件的可视底边
     const int triggerHeight = d->_trigger->height();
     const int top = triggerHeight - kFocusRingWidth + ShadTraceCollapsiblePrivate::kContentTop;
     const int bottom = d->_content->geometry().bottom() + 1 - ShadTraceCollapsiblePrivate::kContentBottom;
@@ -635,7 +637,7 @@ ShadTrace::ShadTrace(QWidget* parent)
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     d->_layout = new QVBoxLayout(this);
     d->_layout->setContentsMargins(0, 0, 0, 0);
-    // gap-2，扣除相邻行上下的焦点环边距
+    // 扣除相邻行上下的焦点环边距
     d->_layout->setSpacing(ShadTracePrivate::kSpacing - 2 * ShadStyleHelper::kFocusRingWidth);
 }
 
@@ -664,7 +666,7 @@ void ShadTrace::addWidget(QWidget* widget)
     {
         return;
     }
-    // 行按内容宽度起始侧对齐（w-fit），可展开的行与其他组件占满宽度
+    // 行按内容宽度起始侧对齐，可展开的行与其他组件占满宽度
     const bool isLine = qobject_cast<ShadTraceLine*>(widget) != nullptr;
     d->_layout->addWidget(widget, 0, isLine ? Qt::AlignLeft : Qt::Alignment());
 }

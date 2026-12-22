@@ -14,7 +14,7 @@ class QPainter;
 class QWidget;
 
 // 选择器触发框的绘制与尺寸，组件库内部使用，ShadDatePicker 与 ShadTimePicker 共用
-// 外观与 outline 按钮一致：border bg-background shadow-xs hover:bg-accent，键盘聚焦时显示焦点环；
+// 外观与 outline 按钮一致，键盘聚焦时显示焦点环；
 // 内容按 LTR 逻辑排列为 起始侧图标、文字、结束侧下拉箭头，RTL 时整体镜像；没有文字时显示 muted 色的占位文字
 namespace ShadPickerTrigger
 {

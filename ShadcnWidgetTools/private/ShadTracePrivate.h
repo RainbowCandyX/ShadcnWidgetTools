@@ -28,15 +28,14 @@ class ShadTraceLinePrivate
         ShadTraceLinePrivate();
         ~ShadTraceLinePrivate();
 
-        // 图标 size-4，text-sm 行高 20
         static constexpr int kIconSize = 16;
         static constexpr int kLineHeight = 20;
         static constexpr int kFontPixelSize = 14;
-        // 相邻元素 gap-2；标题之后的图标 -ml-1，与前一个元素相距 4；触发器中箭头与行之间 gap-1
+        // 标题之后的图标与前一个元素相距 4
         static constexpr int kGap = 8;
         static constexpr int kTrailingIconGap = 4;
         static constexpr int kChevronGap = 4;
-        // data-[status=pending]:opacity-60，描述 text-muted-foreground/70
+        // Pending 状态与描述文字的不透明度
         static constexpr qreal kPendingOpacity = 0.6;
         static constexpr qreal kDescriptionAlpha = 0.7;
 
@@ -98,9 +97,9 @@ class ShadTraceCollapsiblePrivate
         ShadTraceCollapsiblePrivate();
         ~ShadTraceCollapsiblePrivate();
 
-        // 详情区高度过渡 duration-200
+        // 详情区高度过渡时长
         static constexpr int kDurationMs = 200;
-        // 详情区 mt-2 mb-1；起始侧 ml-[calc(--spacing(2)-1px)]、1px 竖线、pl-4，结束侧 pr-1；内部组件之间 gap-2
+        // 详情区的上下间距、起始侧缩进与 1px 竖线、两侧内边距和内部组件间距
         static constexpr int kContentTop = 8;
         static constexpr int kContentBottom = 4;
         static constexpr int kContentIndent = 7;
@@ -139,7 +138,6 @@ class ShadTracePrivate
         ShadTracePrivate();
         ~ShadTracePrivate();
 
-        // 行间距 gap-2
         static constexpr int kSpacing = 8;
 
         QVBoxLayout* _layout{nullptr};

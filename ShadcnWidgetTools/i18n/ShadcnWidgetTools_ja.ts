@@ -189,6 +189,61 @@
     </message>
 </context>
 <context>
+    <name>ShadCodeFindBar</name>
+    <message>
+        <source>无结果</source>
+        <translation>結果なし</translation>
+    </message>
+    <message>
+        <source>表达式无效</source>
+        <translation>無効な式</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>検索</translation>
+    </message>
+    <message>
+        <source>替换为</source>
+        <translation>置換後の文字列</translation>
+    </message>
+    <message>
+        <source>显示或隐藏替换</source>
+        <translation>置換の表示を切り替え</translation>
+    </message>
+    <message>
+        <source>区分大小写</source>
+        <translation>大文字と小文字を区別</translation>
+    </message>
+    <message>
+        <source>全字匹配</source>
+        <translation>単語単位で検索</translation>
+    </message>
+    <message>
+        <source>正则表达式</source>
+        <translation>正規表現</translation>
+    </message>
+    <message>
+        <source>上一个</source>
+        <translation>前へ</translation>
+    </message>
+    <message>
+        <source>下一个</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>替换</source>
+        <translation>置換</translation>
+    </message>
+    <message>
+        <source>全部替换</source>
+        <translation>すべて置換</translation>
+    </message>
+</context>
+<context>
     <name>ShadColorDialog</name>
     <message>
         <source>选择颜色</source>
@@ -277,12 +332,79 @@
         <source>已选择 %1 / %2 行</source>
         <translation>%2 行中 %1 行を選択</translation>
     </message>
+    <message>
+        <source>清除筛选</source>
+        <translation>絞り込みを解除</translation>
+    </message>
+</context>
+<context>
+    <name>ShadDataTableFilterPanel</name>
+    <message>
+        <source>清除</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <source>包含文字</source>
+        <translation>含まれる文字</translation>
+    </message>
+    <message>
+        <source>（空）</source>
+        <translation>（空白）</translation>
+    </message>
+    <message>
+        <source>最小值</source>
+        <translation>最小値</translation>
+    </message>
+    <message>
+        <source>最大值</source>
+        <translation>最大値</translation>
+    </message>
+    <message>
+        <source>开始日期</source>
+        <translation>開始日</translation>
+    </message>
+    <message>
+        <source>结束日期</source>
+        <translation>終了日</translation>
+    </message>
 </context>
 <context>
     <name>ShadDatePicker</name>
     <message>
         <source>选择日期</source>
         <translation>日付を選択</translation>
+    </message>
+    <message>
+        <source>今天</source>
+        <translation>今日</translation>
+    </message>
+    <message>
+        <source>昨天</source>
+        <translation>昨日</translation>
+    </message>
+    <message>
+        <source>最近 7 天</source>
+        <translation>過去 7 日間</translation>
+    </message>
+    <message>
+        <source>最近 30 天</source>
+        <translation>過去 30 日間</translation>
+    </message>
+    <message>
+        <source>本周</source>
+        <translation>今週</translation>
+    </message>
+    <message>
+        <source>本月</source>
+        <translation>今月</translation>
+    </message>
+    <message>
+        <source>上月</source>
+        <translation>先月</translation>
+    </message>
+    <message>
+        <source>今年</source>
+        <translation>今年</translation>
     </message>
 </context>
 <context>

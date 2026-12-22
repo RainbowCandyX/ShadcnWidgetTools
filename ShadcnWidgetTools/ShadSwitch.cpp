@@ -17,7 +17,7 @@
 
 namespace
 {
-    // 轨道 w-8 h-[1.15rem]，滑块 size-4，轨道带 1px 透明边框
+    // 轨道带 1px 透明边框
     constexpr int kTrackWidth = 32;
     constexpr int kTrackHeight = 18;
     constexpr int kThumbSize = 16;
@@ -115,7 +115,7 @@ void ShadSwitch::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // 轨道：checked bg-primary，unchecked bg-input（暗色 bg-input/80）
+    // 轨道：checked 为 primary 色，unchecked 为 input 色（暗色为半透明）
     const QColor input = shadTheme->getColor(ShadThemeType::Input);
     const QColor uncheckedTrack = isDark ? withAlpha(input, 0.8) : input;
     drawShadowXs(&painter, trackRect, trackRadius);
@@ -125,7 +125,7 @@ void ShadSwitch::paintEvent(QPaintEvent* event)
         drawFocusRing(&painter, trackRect, trackRadius, focusRingColor(false));
     }
 
-    // 滑块：bg-background，暗色下 unchecked bg-foreground、checked bg-primary-foreground
+    // 滑块：background 色，暗色下 unchecked 为 foreground 色、checked 为 primary-foreground 色
     const QColor background = shadTheme->getColor(shadTheme->getThemeMode(), ShadThemeType::Background);
     const QColor uncheckedThumb = isDark ? shadTheme->getColor(ShadThemeType::Foreground) : background;
     const QColor checkedThumb = isDark ? shadTheme->getColor(ShadThemeType::PrimaryForeground) : background;

@@ -5,6 +5,7 @@
 
 #include "ShadMarquee.h"
 #include "ShadStyleHelper.h"
+#include "ShadTheme.h"
 
 ShadMarqueePrivate::ShadMarqueePrivate()
 {
@@ -71,7 +72,7 @@ void ShadMarqueePrivate::updateAnimation()
 bool ShadMarqueePrivate::isScrollable() const
 {
     Q_Q(const ShadMarquee);
-    if (!_isRunning || _speed <= 0 || _textWidth <= 0)
+    if (!_isRunning || _speed <= 0 || _textWidth <= 0 || shadTheme->isReducedMotion())
     {
         return false;
     }

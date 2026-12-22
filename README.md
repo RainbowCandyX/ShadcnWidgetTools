@@ -12,8 +12,8 @@
 - **窗口特效**：壁纸模糊（所有平台）、背景模糊（Windows、macOS）、亚克力与云母（Windows 11）、液态玻璃（macOS 26 及以上）；底色与组件的不透明度、壁纸模糊程度可调，macOS 的背景模糊程度也可调，默认仅模糊桌面（实时捕获桌面层，需要录屏权限，可关闭）。
 - **图标**：内置 Lucide 图标字体（2191 个），通过 `ShadIconType` 枚举使用。
 - **Emoji**：Windows 与 Linux 上内置 Twemoji 彩色 emoji 字体。
-- **交互**：hover 过渡动画，仅键盘导航时显示焦点环，完整的键盘操作。
-- **动画**：标签与页面切换带过渡动画，开关、时长与风格由 `ShadTheme` 统一配置；亮色与暗色切换时窗口淡入新主题，开关与时长同样由 `ShadTheme` 配置；侧栏指示条、手风琴等动画时长可调。
+- **交互**：hover 过渡动画，仅键盘导航时显示焦点环，完整的键盘操作；Windows 与 Linux 触摸屏上可单指拖动滚动内容，松手后惯性滑动，由 `ShadTheme::setTouchScrollEnabled` 开关。
+- **动画**：标签与页面切换带过渡动画，开关、时长与风格由 `ShadTheme` 统一配置；亮色与暗色切换时窗口淡入新主题，开关与时长同样由 `ShadTheme` 配置；侧栏指示条、手风琴等动画时长可调；减少动画默认跟随系统设置（需要 Qt 6.12），也可用 `ShadTheme::setReducedMotion` 指定，开启后过渡直接到达终点，骨架屏、跑马灯等循环动画停止。
 - **RTL**：跟随 Qt 的 `layoutDirection`，从右到左界面中绘制与交互全部镜像。
 - **多语言**：内置文字原文为简体中文，附带英文、繁体中文、日语与韩语翻译；`ShadI18n` 切换语言后组件文字即时刷新，也可注册应用自己的翻译。
 - **GPU 图表**：面积图、折线图、柱状图、散点图、热力图与 K 线图通过 QRhi 由 GPU 绘制，可选绘制 API，支持数十万个实时数据点，GPU 不可用时改用 CPU。
@@ -27,7 +27,7 @@
 
 | 类 | 名称 | 要点 |
 |---|---|---|
-| ShadTheme | 主题管理器 | 亮色 / 暗色 / 跟随系统，五种基色，圆角、页面切换动画、主题切换动画与窗口特效配置 |
+| ShadTheme | 主题管理器 | 亮色 / 暗色 / 跟随系统，五种基色，圆角、页面切换动画、主题切换动画、减少动画、触摸滚动与窗口特效配置 |
 | ShadI18n | 语言管理器 | 切换界面语言，组件内置文字即时刷新；`addTranslations` 注册应用自己的翻译 |
 | ShadIcon | 图标 | 2191 个 Lucide 图标，通过 `ShadIconType` 使用 |
 
@@ -57,7 +57,7 @@
 | ShadInput | 输入框 | 前置图标，清除与密码显隐按钮，错误态 |
 | ShadInputGroup | 输入组 | 输入框前后附加文字、图标、按钮 |
 | ShadTextarea | 多行输入 | 随内容自动增高，可设上限 |
-| ShadCodeEditor | 代码编辑器 | 行号、语法高亮、当前行高亮 |
+| ShadCodeEditor | 代码编辑器 | 行号、语法高亮、当前行高亮、括号匹配、自动缩进、查找替换、代码折叠、代码补全 |
 | ShadRichTextEditor | 富文本编辑器 | 格式工具栏，标题、列表、引用、对齐与链接，HTML 与 Markdown 导入导出，只读与隐藏工具栏 |
 | ShadInputOtp | 验证码输入 | 分格输入，粘贴自动分发，键盘导航 |
 | ShadTagInput | 标签输入 | 回车或分隔符生成标签，自动换行增高，数量上限，去重，键盘选中与删除 |
@@ -77,7 +77,7 @@
 | ShadRating | 评分 | 支持只读 |
 | ShadColorPicker | 颜色选择器 | HSV 选取，基本与自定义颜色，屏幕取色 |
 | ShadCalendar | 日历 | 键盘导航，跟随 locale，周数列，禁用日期与星期，单日格式 |
-| ShadDatePicker | 日期选择 | 单日与范围模式，可键入，日期范围 |
+| ShadDatePicker | 日期选择 | 单日与范围模式，可键入，日期范围，预设列表 |
 | ShadTimePicker | 时间选择 | 时、分、秒滚动列，可键入，时间范围，分秒步长，12 小时制 |
 | ShadDateTimePicker | 日期时间选择 | 日历与时间列在同一个浮层，此刻按钮，可隐藏秒，自定义显示格式，可键入，日期与时间范围，分秒步长，12 小时制 |
 | ShadField | 表单项 | 标签、说明、错误态，选择卡片样式 |
@@ -111,7 +111,7 @@
 | ShadAvatarGroup | 头像组 | 头像重叠排列，末尾可显示计数 |
 | ShadBadge | 徽章 | Default / Secondary / Destructive / Outline |
 | ShadTable | 表格 | 自动高度，图片列，选中单元格复制，单元格编辑，表头排序，拖动换列，行表头，拖动行排序，不建模型按行列读写文字 |
-| ShadDataTable | 数据表格 | 筛选、排序、列显示、行选择、分页，选中单元格复制，不建模型按行列读写文字 |
+| ShadDataTable | 数据表格 | 筛选、按列筛选、排序、列显示、固定列、行选择、行展开、分页与服务端分页，导出 CSV，选中单元格复制，不建模型按行列读写文字 |
 | ShadDescriptions | 描述列表 | 键值对按列网格排列，跨列，带边框与纵向排列，内容可为任意组件 |
 | ShadPropertyGrid | 属性面板 | 分组折叠，按类型自动选择编辑器，可自定义 |
 | ShadTreeView | 树形视图 | 勾选联动，Lucide 图标，就地编辑 |
@@ -202,7 +202,7 @@
 
 ## 示例程序
 
-`ShadcnWidgetToolsExample` 左侧按上表分类导航，每个组件一个演示页；用户菜单中的设置可切换主题、基色、圆角、窗口特效、动画与 RTL。
+`ShadcnWidgetToolsExample` 左侧按上表分类导航，每个组件一个演示页；用户菜单中的设置可切换主题、基色、圆角、窗口特效、动画、触摸滚动与 RTL。
 
 ## 环境要求
 
@@ -249,7 +249,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.8.4
+    GIT_TAG v1.8.5
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)

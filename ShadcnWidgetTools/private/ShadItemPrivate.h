@@ -22,20 +22,15 @@ class ShadItemPrivate
         ShadItemPrivate();
         ~ShadItemPrivate();
 
-        // border
         static constexpr int kBorderWidth = 1;
-        // ItemActions 的 gap-2
+        // ItemActions 的间距
         static constexpr int kActionGap = 8;
-        // 有描述时媒体区的 translate-y-0.5
+        // 有描述时媒体区的向下偏移
         static constexpr int kMediaOffset = 2;
-        // transition-colors duration-100
         static constexpr int kHoverDurationMs = 100;
 
-        // gap-3.5 / gap-2.5 / gap-2
         static int gap(ShadItemType::Size size);
-        // px-4 / px-3 / px-2.5
         static int horizontalPadding(ShadItemType::Size size);
-        // py-3.5 / py-2.5 / py-2
         static int verticalPadding(ShadItemType::Size size);
 
         // 按尺寸设置边距、间距与子组件尺寸

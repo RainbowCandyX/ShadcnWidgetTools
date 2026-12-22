@@ -22,6 +22,7 @@
 
 #include "ShadDialogPrivate.h"
 #include "ShadLabel.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTitleBar.h"
 #include "ShadWindowFrame.h"
@@ -274,7 +275,7 @@ void ShadDialog::done(int result)
     d->_animation->setDirection(QAbstractAnimation::Backward);
     if (d->_animation->state() != QAbstractAnimation::Running)
     {
-        d->_animation->start();
+        ShadMotion::start(d->_animation);
     }
 }
 
@@ -321,7 +322,7 @@ void ShadDialog::setVisible(bool visible)
     d->showOverlay();
     d->focusFirstChild();
     d->_animation->setDirection(QAbstractAnimation::Forward);
-    d->_animation->start();
+    ShadMotion::start(d->_animation);
 }
 
 bool ShadDialog::nativeEvent(const QByteArray& eventType, void* message, qintptr* result)

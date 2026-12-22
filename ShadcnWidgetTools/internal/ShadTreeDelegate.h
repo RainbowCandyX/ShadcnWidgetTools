@@ -17,7 +17,7 @@ class QWidget;
 // 复选框读写 Qt::CheckStateRole，外观与 ShadCheckbox 相同，点击或按空格切换
 // 带 Qt::ItemIsAutoTristate 的父节点联动：勾选或取消时同步全部子节点，子节点变化后父节点按子节点显示选中、半选或未选中
 // 图标优先使用 ShadTreeView::IconRole 中的 Lucide 图标，Folder 在节点展开时显示为 FolderOpen；否则使用 Qt::DecorationRole
-// 选中的行文字为 font-medium、accent-foreground 色；没有 ItemIsEnabled 的节点半透明
+// 选中的行文字为 medium 字重、accent-foreground 色；没有 ItemIsEnabled 的节点半透明
 class ShadTreeDelegate : public QStyledItemDelegate
 {
     Q_OBJECT

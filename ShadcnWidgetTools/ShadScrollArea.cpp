@@ -13,6 +13,7 @@
 
 #include "ShadScrollAreaPrivate.h"
 #include "ShadScrollBar.h"
+#include "ShadTouchScroller.h"
 
 ShadScrollArea::ShadScrollArea(QWidget* parent)
     : QScrollArea(parent), d_ptr(new ShadScrollAreaPrivate())
@@ -41,6 +42,7 @@ ShadScrollArea::ShadScrollArea(QWidget* parent)
     connect(d->_hideTimer, &QTimer::timeout, this, [d]() { d->updateOverlayBars(); });
     d->bindScrollBar(verticalScrollBar(), d->_verticalBar);
     d->bindScrollBar(horizontalScrollBar(), d->_horizontalBar);
+    ShadTouchScroller::install(this, ShadTouchScroller::UnitFunction(), [d](bool isScrolling) { d->setTouchScrolling(isScrolling); });
 }
 
 ShadScrollArea::~ShadScrollArea()

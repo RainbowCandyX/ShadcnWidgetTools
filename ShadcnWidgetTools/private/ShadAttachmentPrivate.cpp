@@ -27,18 +27,17 @@
 
 namespace
 {
-    // 纵向宽度 w-24，有文字时 w-30
+    // 纵向宽度，以及有文字时的宽度
     constexpr int kVerticalWidth = 96;
     constexpr int kVerticalContentWidth = 120;
-    // 纵向时文字区域 px-1，操作按钮位于 top-3 right-3，按钮间距 gap-1
+    // 纵向时文字区域的内边距、操作按钮的位置与间距
     constexpr int kVerticalContentInset = 4;
     constexpr int kVerticalActionsInset = 12;
     constexpr int kVerticalActionsGap = 4;
-    // 纵向时图标 size-6，xs 尺寸保持 size-3.5
+    // 纵向时图标 24px，xs 尺寸保持 14px
     constexpr int kVerticalIconSize = 24;
     // 操作按钮 icon-xs 的可视边长
     constexpr int kActionSize = 24;
-    // 描述 text-xs mt-0.5，行高 leading-tight（1.25）
     constexpr int kDescriptionPixelSize = 12;
     constexpr int kDescriptionTop = 2;
     constexpr qreal kLineHeightRatio = 1.25;
@@ -59,9 +58,6 @@ ShadAttachmentPrivate::~ShadAttachmentPrivate()
 
 ShadAttachmentPrivate::SizeMetrics ShadAttachmentPrivate::sizeMetrics(ShadAttachmentType::Size size)
 {
-    // default: gap-2 text-sm px-2.5 py-2（只有图标区时 p-2），图标区 w-10 rounded-lg，卡片 rounded-xl
-    // sm: gap-2.5 text-xs px-2 py-1.5（p-1.5），图标区 w-8
-    // xs: gap-1.5 text-xs px-1.5 py-1（p-1），图标区 w-7 rounded-md，图标 size-3.5，卡片 rounded-lg
     switch (size)
     {
         case ShadAttachmentType::Small:
@@ -376,14 +372,14 @@ ShadAttachmentPrivate::ContentLayout ShadAttachmentPrivate::computeLayout() cons
         }
         if (actionCount > 0)
         {
-            // absolute top-3 right-3，相对卡片边框外缘定位
+            // 相对卡片边框外缘定位
             const qreal width = actionCount * kActionSize + (actionCount - 1) * kVerticalActionsGap;
             layout.actionsRect = QRectF(card.right() - kVerticalActionsInset - width, card.top() + kVerticalActionsInset, width, kActionSize);
         }
         return layout;
     }
 
-    // 横向：各部分垂直居中（items-center），文字区域占据剩余宽度（flex-1 min-w-0）
+    // 横向：各部分垂直居中，文字区域占据剩余宽度
     const qreal centerY = inner.center().y();
     qreal left = inner.left();
     qreal right = inner.right();
@@ -408,7 +404,6 @@ ShadAttachmentPrivate::ContentLayout ShadAttachmentPrivate::computeLayout() cons
 QFont ShadAttachmentPrivate::titleFont() const
 {
     Q_Q(const ShadAttachment);
-    // font-medium，default 为 text-sm，sm / xs 为 text-xs
     QFont font = q->font();
     font.setPixelSize(sizeMetrics(_size).titlePixelSize);
     font.setWeight(QFont::Medium);
@@ -465,7 +460,7 @@ void ShadAttachmentPrivate::updateContent()
     {
         q->unsetCursor();
     }
-    // 纵向宽度固定；横向可以被布局拉伸（对应示例中的 w-full），宽度不足时文字省略
+    // 纵向宽度固定；横向可以被布局拉伸，宽度不足时文字省略
     q->setSizePolicy(isVertical() ? QSizePolicy::Fixed : QSizePolicy::Preferred, QSizePolicy::Fixed);
     q->updateGeometry();
     layoutActions();
@@ -485,7 +480,7 @@ void ShadAttachmentPrivate::updateAnimations(bool isShown)
         _spinAnimation->stop();
         _spinAngle = 0.0;
     }
-    const bool isShimmering = isShown && !_title.isEmpty() && (_state == ShadAttachmentType::Uploading || _state == ShadAttachmentType::Processing);
+    const bool isShimmering = isShown && !_title.isEmpty() && !shadTheme->isReducedMotion() && (_state == ShadAttachmentType::Uploading || _state == ShadAttachmentType::Processing);
     if (isShimmering && _shimmerAnimation->state() != QAbstractAnimation::Running)
     {
         _shimmerAnimation->start();
@@ -502,12 +497,12 @@ void ShadAttachmentPrivate::paintMedia(QPainter* painter, const QRectF& rect) co
     using namespace ShadStyleHelper;
     const qreal radius = shadTheme->getRadius(sizeMetrics(_size).mediaRadius);
     const bool isError = _state == ShadAttachmentType::Error;
-    // bg-muted text-foreground；错误态 bg-destructive/10 text-destructive
+    // muted 底色与 foreground 图标；错误态为 10% destructive 底色与 destructive 图标
     const QColor destructive = shadTheme->getColor(ShadThemeType::Destructive);
     fillRoundedRect(painter, rect, radius, isError ? withAlpha(destructive, 0.1) : shadTheme->getColor(ShadThemeType::Muted));
     if (!_image.isNull())
     {
-        // object-cover：按短边裁剪居中的正方形；上传中等状态 opacity-60
+        // 按短边裁剪居中的正方形；上传中等状态半透明
         const bool isOpaque = _state == ShadAttachmentType::Done || _state == ShadAttachmentType::Idle;
         const qreal side = qMin(_image.width(), _image.height());
         const QRectF source((_image.width() - side) / 2.0, (_image.height() - side) / 2.0, side, side);

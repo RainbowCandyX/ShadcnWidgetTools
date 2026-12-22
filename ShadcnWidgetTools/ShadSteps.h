@@ -18,8 +18,8 @@ class QPaintEvent;
 class QStackedWidget;
 
 // 步骤条，对应 Ant Design Steps：用于向导与多步骤表单，显示每一步的序号、标题、描述与完成情况
-// 指示器 size-6 圆形：已完成为 primary 底色加对勾，当前步骤为 primary 底色加序号，未开始为 muted 底色，出错为 destructive 底色加 X
-// 标题 text-sm font-medium，描述 text-sm muted-foreground；步骤之间以 2px 连接线相连，已完成的一段为 primary 色
+// 指示器为 24px 圆形：已完成为 primary 底色加对勾，当前步骤为 primary 底色加序号，未开始为 muted 底色，出错为 destructive 底色加 X
+// 描述为 muted-foreground 色；步骤之间以 2px 连接线相连，已完成的一段为 primary 色
 // 横向时标题与描述各占一行，空间不够时尾部省略；纵向时自动换行，连接线竖直连到下一步
 // setClickable 后点击步骤或按回车、空格切换到该步，方向键移动键盘焦点，只有键盘导航时显示焦点环
 class ShadStepsPrivate;

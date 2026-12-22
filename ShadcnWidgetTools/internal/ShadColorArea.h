@@ -13,7 +13,7 @@ class QPointF;
 
 // 颜色选择器的饱和度与明度方块，组件库内部使用
 // 背景为当前色相，横向从左到右饱和度 0 到 1，纵向从上到下明度 1 到 0；方向不随布局方向镜像
-// 可视区域 240x240，rounded-md，1px 边框；四周预留 3px 焦点环边距
+// 可视区域 240x240，1px 边框；四周预留 3px 焦点环边距
 // 取色点为白色圆环；鼠标按下或拖动时发出 saturationValueChanged
 // 键盘：左右方向键调整饱和度、上下方向键调整明度，每次 1%，按住 Shift 为 10%
 class ShadColorArea : public QWidget

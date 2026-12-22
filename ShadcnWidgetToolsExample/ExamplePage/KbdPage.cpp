@@ -23,7 +23,7 @@
 
 namespace
 {
-    // 句子中的普通文字：text-sm text-muted-foreground；文字由调用方绑定
+    // 句子中的普通文字为 muted-foreground 色；文字由调用方绑定
     ShadLabel* createMutedText(QWidget* parent)
     {
         ShadLabel* label = new ShadLabel(parent);

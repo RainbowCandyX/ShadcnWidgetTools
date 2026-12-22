@@ -11,8 +11,8 @@ class QPaintEvent;
 class ShadSidebar;
 
 // 侧栏与主内容的容器，对应 SidebarProvider + SidebarInset：侧栏放在起始侧或结束侧（跟随侧栏的 side），主内容占据其余空间
-// 主内容区为 bg-background；侧栏为 Inset 变体时容器铺满 bg-sidebar，主内容区四周留 8px（靠侧栏一侧由侧栏自身的 p-2 提供，
-// 侧栏完全收起时补上），显示为 rounded-xl shadow-sm 的卡片
+// 主内容区为 background 色；侧栏为 Inset 变体时容器铺满 sidebar 色，主内容区四周留 8px（靠侧栏一侧由侧栏自身的内边距提供，
+// 侧栏完全收起时补上），显示为带圆角与阴影的卡片
 // Ctrl+B（macOS 为 Cmd+B）在容器所在窗口内切换侧栏展开状态，可用 setShortcutEnabled(false) 关闭
 class ShadSidebarLayoutPrivate;
 

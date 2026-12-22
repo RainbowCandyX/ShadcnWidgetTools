@@ -36,6 +36,7 @@
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadJsonView::ShadJsonView(QWidget* parent)
     : QAbstractScrollArea(parent), d_ptr(new ShadJsonViewPrivate())
@@ -85,6 +86,7 @@ ShadJsonView::ShadJsonView(QWidget* parent)
         update();
         viewport()->update();
     });
+    ShadTouchScroller::install(this);
 }
 
 ShadJsonView::~ShadJsonView()

@@ -17,6 +17,7 @@
 #include "ShadTextContextMenu.h"
 #include "ShadTextareaPrivate.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadTextarea::ShadTextarea(QWidget* parent)
     : QPlainTextEdit(parent), d_ptr(new ShadTextareaPrivate())
@@ -28,7 +29,7 @@ ShadTextarea::ShadTextarea(QWidget* parent)
     setLineWidth(ShadTextareaPrivate::kFrameInset);
     setViewportMargins(ShadTextareaPrivate::kPaddingX, ShadTextareaPrivate::kPaddingY, ShadTextareaPrivate::kPaddingX, ShadTextareaPrivate::kPaddingY);
     viewport()->setAutoFillBackground(false);
-    // 替换为细滚动条，轨道两端留白避开 rounded-md 圆角
+    // 替换为细滚动条，轨道两端留白避开圆角
     ShadScrollBar* verticalBar = new ShadScrollBar(Qt::Vertical, this);
     verticalBar->setTrackInset(shadTheme->getRadius(ShadThemeType::Medium) - ShadTextareaPrivate::kFrameInset);
     setVerticalScrollBar(verticalBar);
@@ -42,6 +43,7 @@ ShadTextarea::ShadTextarea(QWidget* parent)
     d->updateScrollBarPolicy();
     connect(document(), &QTextDocument::contentsChanged, this, [d]() { d->updateAutoHeight(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [d]() { d->applyThemeColors(); });
+    ShadTouchScroller::install(this);
 }
 
 ShadTextarea::~ShadTextarea()

@@ -6,6 +6,9 @@
 #include <QString>
 #include <QWidget>
 
+#include <functional>
+#include <utility>
+
 #include "ShadDef.h"
 #include "ShadProperty.h"
 
@@ -18,7 +21,7 @@ class QPaintEvent;
 class QResizeEvent;
 class ShadCalendar;
 
-// 日期选择，对应 shadcn Date Picker：outline 按钮样式的触发框，点击后在下方弹出 ShadCalendar（PopoverContent p-0，与触发框起始侧对齐）
+// 日期选择，对应 shadcn Date Picker：outline 按钮样式的触发框，点击后在下方弹出 ShadCalendar（PopoverContent，与触发框起始侧对齐）
 // 未选择时显示 muted 色的占位文字；可在起始侧显示日历图标、在结束侧显示下拉箭头
 // 选中的日期按 displayFormat 显示，默认使用 locale 的长日期格式并去掉星期；范围显示为"开始 - 结束"
 // closeOnSelect 默认开启：单日模式选择后关闭，范围模式选择结束日期后关闭；calendar() 可设置日期范围、下拉标题、月份数等
@@ -89,6 +92,14 @@ class SHADCN_EXPORT ShadDatePicker : public QWidget
         void setMaximumDate(const QDate& date);
         QDate getMaximumDate() const;
 
+        // 点击时才计算日期；单日模式取开始日期，超出可选范围的预设禁用
+        void addPreset(ShadDatePickerType::Preset preset);
+        // end 无效时为单日
+        void addPreset(const QString& text, const QDate& start, const QDate& end = QDate());
+        void addPreset(const QString& text, std::function<std::pair<QDate, QDate>()> resolver);
+        void clearPresets();
+        int getPresetCount() const;
+
         // 浮层中的日历，可设置最小 / 最大日期、标题样式、月份数等；选择模式由 setMode 决定，不要直接修改
         ShadCalendar* calendar() const;
 
@@ -102,6 +113,8 @@ class SHADCN_EXPORT ShadDatePicker : public QWidget
     Q_SIGNALS:
         void dateChanged(const QDate& date);
         void rangeChanged(const QDate& start, const QDate& end);
+        // 在 dateChanged / rangeChanged 之后发出
+        void presetSelected(int index);
 
     protected:
         bool event(QEvent* event) override;

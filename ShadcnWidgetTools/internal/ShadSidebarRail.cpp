@@ -17,7 +17,6 @@
 
 namespace
 {
-    // after:w-[2px]
     constexpr int kLineWidth = 2;
 } // namespace
 

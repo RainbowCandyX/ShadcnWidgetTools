@@ -14,7 +14,7 @@ class QResizeEvent;
 class ShadDropdownMenu;
 
 // 面包屑，对应 shadcn Breadcrumb：显示当前页面在层级中的路径，项之间用分隔符隔开（默认 ChevronRight）
-// 文字为 text-sm text-muted-foreground，链接悬停变为 foreground，当前页为 foreground；宽度不够时整体换行，单项文字放不下时尾部省略
+// 文字为 muted-foreground，链接悬停变为 foreground，当前页为 foreground；宽度不够时整体换行，单项文字放不下时尾部省略
 // RTL 下从右向左排列，方向性分隔符图标水平翻转
 class ShadBreadcrumbPrivate;
 

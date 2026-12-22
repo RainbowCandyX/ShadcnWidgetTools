@@ -14,8 +14,8 @@ class QHideEvent;
 class QPaintEvent;
 class QShowEvent;
 
-// 加载指示，对应 shadcn Spinner：Lucide LoaderCircle（Loader2Icon）size-4 animate-spin，1s 匀速旋转一周
-// 控件尺寸固定为图标尺寸；隐藏时暂停动画，显示后继续；禁用时整体 opacity-50；RTL 下旋转方向不变
+// 加载指示，对应 shadcn Spinner：Lucide LoaderCircle（Loader2Icon），1s 匀速旋转一周
+// 控件尺寸固定为图标尺寸；隐藏时暂停动画，显示后继续；禁用时整体 50% 不透明度；RTL 下旋转方向不变
 class ShadSpinnerPrivate;
 
 class SHADCN_EXPORT ShadSpinner : public QWidget
@@ -35,7 +35,7 @@ class SHADCN_EXPORT ShadSpinner : public QWidget
         void setShadIcon(ShadIconType::IconName icon);
         ShadIconType::IconName getShadIcon() const;
 
-        // 图标尺寸（像素），默认 16（size-4），size-3 / size-6 / size-8 对应 12 / 24 / 32
+        // 图标尺寸（像素），默认 16
         void setSpinnerSize(int size);
         int getSpinnerSize() const;
 

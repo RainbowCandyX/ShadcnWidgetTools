@@ -273,7 +273,6 @@ void ShadHexFindBar::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     using namespace ShadStyleHelper;
-    // 对应 bg-popover border rounded-md shadow-md
     const QRectF card = QRectF(rect()).adjusted(kShadowMarginX, kShadowMarginTop, -kShadowMarginX, -kShadowMarginBottom);
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
     QPainter painter(this);

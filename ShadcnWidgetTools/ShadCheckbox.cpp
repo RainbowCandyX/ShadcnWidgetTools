@@ -17,12 +17,9 @@
 
 namespace
 {
-    // size-4 方框，rounded-[4px]
     constexpr int kBoxSize = 16;
     constexpr qreal kBoxRadius = 4.0;
-    // 勾选图标 size-3.5
     constexpr int kCheckIconSize = 14;
-    // 方框与文字间距 gap-2
     constexpr int kTextGap = 8;
 } // namespace
 
@@ -134,7 +131,6 @@ void ShadCheckbox::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // border-input dark:bg-input/30 shadow-xs；选中后 bg-primary border-primary
     drawShadowXs(&painter, boxRect, kBoxRadius);
     QColor background(0, 0, 0, 0);
     QColor borderColor = shadTheme->getColor(ShadThemeType::Input);

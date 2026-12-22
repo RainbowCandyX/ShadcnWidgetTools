@@ -9,8 +9,8 @@
 class QChildEvent;
 class ShadFieldSeparator;
 
-// 表单项组，对应 shadcn FieldGroup：纵向排列多个表单项，间距 gap-7（28px），可以插入分隔线
-// 分隔线上下各收紧 8px（对应 FieldSeparator 的 -my-2）
+// 表单项组，对应 shadcn FieldGroup：纵向排列多个表单项，间距 28px，可以插入分隔线
+// 分隔线上下各收紧 8px（对应 FieldSeparator）
 class ShadFieldGroupPrivate;
 
 class SHADCN_EXPORT ShadFieldGroup : public QWidget
@@ -30,7 +30,7 @@ class SHADCN_EXPORT ShadFieldGroup : public QWidget
         // 移除组件但不删除，父组件置空，由调用方负责释放
         void removeWidget(QWidget* widget);
 
-        // 相邻组件的间距，默认 28（gap-7）；嵌套在其他组内时常用 16（gap-4）
+        // 相邻组件的间距，默认 28；嵌套在其他组内时常用 16
         void setSpacing(int spacing);
         int getSpacing() const;
 

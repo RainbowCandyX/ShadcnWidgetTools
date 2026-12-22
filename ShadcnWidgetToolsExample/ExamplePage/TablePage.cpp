@@ -92,7 +92,7 @@ TablePage::TablePage(QWidget* parent)
     ShadCard* basicCard = addSection([] { return tr("基础用法"); }, [] { return tr("拖动表头边缘调整列宽，双击恢复；带表尾合计"); });
     QStandardItemModel* invoiceModel = new QStandardItemModel(0, 4, this);
     invoiceModel->setHorizontalHeaderLabels({QStringLiteral("Invoice"), QStringLiteral("Status"), QStringLiteral("Method"), QStringLiteral("Amount")});
-    // 表头与单元格的 text-right 都通过 TextAlignmentRole 指定
+    // 表头与单元格的右对齐都通过 TextAlignmentRole 指定
     invoiceModel->setHeaderData(3, Qt::Horizontal, static_cast<int>(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
     QFont mediumFont;
     mediumFont.setWeight(QFont::Medium);

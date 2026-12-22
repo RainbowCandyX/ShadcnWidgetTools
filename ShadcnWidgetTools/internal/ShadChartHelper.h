@@ -39,7 +39,7 @@ namespace ShadChartHelper
     // X 轴刻度文字之间的最小间距（minTickGap）
     constexpr int kMinTickGap = 32;
     constexpr int kMinYTickGap = 4;
-    // 图例：pt-3，行高 16，项间距 gap-4，色块 8x8 圆角 2，色块与文字 gap-1.5，图标 12
+    // 图例：行高 16，色块 8x8 圆角 2，图标 12
     constexpr int kLegendTopPadding = 12;
     constexpr int kLegendLineHeight = 16;
     constexpr int kLegendItemGap = 16;
@@ -49,7 +49,7 @@ namespace ShadChartHelper
     // 网格线宽度 1、悬停数据点半径 4
     constexpr qreal kGridLineWidth = 1.0;
     constexpr qreal kActiveDotRadius = 4.0;
-    // 提示卡片：与光标偏移 10，min-w-[8rem]，px-2.5 py-1.5，行间距 gap-1.5，标题行高 16、数据行高 12（leading-none）
+    // 提示卡片：与光标偏移 10，标题行高 16、数据行高 12
     constexpr int kTooltipOffset = 10;
     constexpr int kTooltipMinWidth = 128;
     constexpr int kTooltipPaddingX = 10;
@@ -57,10 +57,10 @@ namespace ShadChartHelper
     constexpr int kTooltipRowGap = 6;
     constexpr int kTooltipLabelHeight = 16;
     constexpr int kTooltipRowHeight = 12;
-    // 颜色标记与文字间距 gap-2，名称与数值的最小间距
+    // 颜色标记与文字间距，名称与数值的最小间距
     constexpr int kTooltipIndicatorGap = 8;
     constexpr int kTooltipValueGap = 8;
-    // 默认尺寸：高度 250（h-[250px]）
+    // 默认尺寸：高度 250
     constexpr int kDefaultWidth = 400;
     constexpr int kDefaultHeight = 250;
     constexpr int kMinimumSize = 120;
@@ -88,7 +88,7 @@ namespace ShadChartHelper
     qreal roundTick(qreal value);
     // 对应 toLocaleString：千分位分隔，小数位取最短表示
     QString formatValue(qreal value);
-    // 等宽字体（font-mono）
+    // 等宽字体
     QFont monospaceFont(const QFont& baseFont);
     // 按顺序保留间隔不小于 minGap 的文字（centers 递增），返回序号
     QList<int> spacedLabels(const QList<qreal>& centers, const QList<qreal>& widths, qreal minGap);

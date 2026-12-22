@@ -75,7 +75,6 @@ void ShadItemPrivate::applySize()
 
 void ShadItemPrivate::updateMediaAlignment()
 {
-    // group-has-[item-description]:self-start translate-y-0.5
     const bool hasDescription = !_content->getDescription().isEmpty();
     _media->setTopOffset(hasDescription ? kMediaOffset : 0);
     _rowLayout->setAlignment(_media, hasDescription ? Qt::AlignTop : Qt::AlignVCenter);

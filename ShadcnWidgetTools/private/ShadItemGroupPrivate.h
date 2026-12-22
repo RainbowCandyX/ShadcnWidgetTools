@@ -18,10 +18,9 @@ class ShadItemGroupPrivate
         ShadItemGroupPrivate();
         ~ShadItemGroupPrivate();
 
-        // ItemSeparator 的 my-2
+        // ItemSeparator 的上下间距
         static constexpr int kSeparatorMargin = 8;
 
-        // gap-4 / gap-2.5 / gap-2
         static int gap(ShadItemType::Size size);
         // 组内最小的列表项尺寸，没有列表项时为 Medium
         ShadItemType::Size smallestSize() const;

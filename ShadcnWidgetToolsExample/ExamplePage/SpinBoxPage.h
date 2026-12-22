@@ -18,7 +18,7 @@ class SpinBoxPage : public ExampleBasePage
         ~SpinBoxPage() override;
 
     private:
-        // 标签在上、输入框在下的表单项，对应 grid gap-3；标签文字随语言刷新
+        // 标签在上、输入框在下的表单项；标签文字随语言刷新
         QWidget* createField(const ExampleI18n::TextFunction& labelText, QWidget* field);
 };
 

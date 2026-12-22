@@ -265,7 +265,7 @@ void ShadToggleGroup::paintEvent(QPaintEvent* event)
     Q_UNUSED(event);
     Q_D(ShadToggleGroup);
     const QList<ShadToggle*> items = d->visibleItems();
-    // outline 变体的阴影画在整组外侧（data-[variant=outline]:shadow-xs），单个按钮时由按钮自己绘制
+    // outline 变体的阴影画在整组外侧，单个按钮时由按钮自己绘制
     if (d->_variant != ShadToggleType::Outline || items.size() < 2)
     {
         return;

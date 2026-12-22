@@ -57,14 +57,13 @@
 namespace
 {
     constexpr int kLoginCardWidth = 400;
-    // 对话框宽度 sm:max-w-sm
     constexpr int kRtlDialogWidth = 384;
     // 独立窗口尺寸
     constexpr int kRtlWindowWidth = 420;
     constexpr int kRtlWindowHeight = 300;
-    // 日期选择触发框 w-[212px]，加上左右焦点环边距
+    // 日期选择触发框，加上左右焦点环边距
     constexpr int kRtlDatePickerWidth = 212 + 2 * ExampleLayout::kFocusRingWidth;
-    // 时间选择触发框 w-36，加上左右焦点环边距
+    // 时间选择触发框，加上左右焦点环边距
     constexpr int kRtlTimePickerWidth = 144 + 2 * ExampleLayout::kFocusRingWidth;
     // 侧栏示例的高度
     constexpr int kRtlSidebarHeight = 360;
@@ -93,7 +92,7 @@ namespace
         ShadDialog* dialog = new ShadDialog(QStringLiteral("تعديل الملف الشخصي"), QStringLiteral("قم بإجراء تغييرات على ملفك الشخصي هنا. انقر فوق حفظ عند الانتهاء."), parent);
         dialog->resize(kRtlDialogWidth, dialog->height());
         ExampleLayout::addStayOnTopButton(dialog);
-        // 字段之间 gap-7，标签与输入框 gap-3，均扣除输入框的焦点环边距
+        // 字段之间、标签与输入框之间的间距均扣除输入框的焦点环边距
         dialog->contentLayout()->setSpacing(28 - ExampleLayout::kFocusRingWidth);
         const QList<QPair<QString, QString>> fields{
             {QStringLiteral("الاسم"), QStringLiteral("Pedro Duarte")},
@@ -171,7 +170,7 @@ RtlPage::RtlPage(QWidget* parent)
     loginCard->setHeaderAction(new ShadButton(QStringLiteral("إنشاء حساب"), ShadButtonType::Link, loginCard));
 
     QVBoxLayout* contentLayout = loginCard->contentLayout();
-    // 字段之间 gap-6，标签与输入框之间 gap-2，均扣除输入框 3px 焦点环边距
+    // 字段之间、标签与输入框之间的间距均扣除输入框 3px 焦点环边距
     contentLayout->setSpacing(24 - 2 * ExampleLayout::kFocusRingWidth);
     ShadLabel* emailLabel = createFieldLabel(QStringLiteral("البريد الإلكتروني"), loginCard);
     ShadInput* emailInput = new ShadInput(loginCard);
@@ -183,7 +182,7 @@ RtlPage::RtlPage(QWidget* parent)
     emailLayout->addWidget(emailLabel);
     emailLayout->addWidget(emailInput);
 
-    // 密码标签与“忘记密码”链接分列两端（ml-auto）
+    // 密码标签与“忘记密码”链接分列两端
     ShadLabel* passwordLabel = createFieldLabel(QStringLiteral("كلمة المرور"), loginCard);
     ShadButton* forgotButton = new ShadButton(QStringLiteral("نسيت كلمة المرور؟"), ShadButtonType::Link, loginCard);
     forgotButton->setButtonSize(ShadButtonType::Small);
@@ -203,7 +202,7 @@ RtlPage::RtlPage(QWidget* parent)
     contentLayout->addLayout(emailLayout);
     contentLayout->addLayout(passwordLayout);
 
-    // 底部按钮纵向排列（flex-col gap-2），扣除相邻按钮的焦点环边距
+    // 底部按钮纵向排列，扣除相邻按钮的焦点环边距
     QHBoxLayout* footerLayout = loginCard->footerLayout();
     footerLayout->setDirection(QBoxLayout::TopToBottom);
     footerLayout->setSpacing(8 - 2 * ExampleLayout::kFocusRingWidth);

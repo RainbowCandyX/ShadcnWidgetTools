@@ -38,7 +38,7 @@ void ShadPageTransition::capture(QWidget* page)
 {
     finish();
     QWidget* area = parentWidget();
-    if (!shadTheme->isPageTransitionEnabled() || shadTheme->getPageTransitionDuration() <= 0 || page == nullptr || area == nullptr || !area->isVisible())
+    if (shadTheme->isReducedMotion() || !shadTheme->isPageTransitionEnabled() || shadTheme->getPageTransitionDuration() <= 0 || page == nullptr || area == nullptr || !area->isVisible())
     {
         return;
     }

@@ -35,7 +35,7 @@ class ShadProgressPrivate
         bool _isInvertedAppearance{false};
         QString _format{QStringLiteral("%p%")};
         Qt::Orientation _orientation{Qt::Horizontal};
-        // 当前显示比例 0 到 1，对应 transition-all
+        // 当前显示比例 0 到 1
         ShadTransition* _valueTransition{nullptr};
         QVariantAnimation* _busyAnimation{nullptr};
         qreal _busyProgress{0.0};

@@ -21,11 +21,9 @@
 
 namespace
 {
-    // 轨道粗细，对应 h-2 rounded-full
     constexpr int kTrackThickness = 8;
     constexpr int kDefaultLength = 200;
     constexpr int kRapidChangeIntervalMs = 100;
-    // 对应 gap-2
     constexpr int kTextGap = 8;
     constexpr qreal kBusySegment = 0.4;
 } // namespace
@@ -294,7 +292,7 @@ void ShadProgress::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // bg-primary/20 轨道，指示条 bg-primary，被圆角轨道裁剪（overflow-hidden）
+    // 轨道为半透明 primary 色，指示条为 primary 色，被圆角轨道裁剪
     fillRoundedRect(&painter, visualTrackRect, radius, withAlpha(primary, 0.2));
     if (d->_isTextVisible && !isBusy)
     {

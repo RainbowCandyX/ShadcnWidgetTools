@@ -222,7 +222,7 @@ void ShadAvatar::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
     painter.setOpacity(isEnabled() ? 1.0 : ShadStyleHelper::kDisabledOpacity);
 
-    // 头像组中的 ring-2 ring-background
+    // 头像组中的背景色 ring
     if (d->_isGroupRingVisible)
     {
         ShadAvatarPrivate::drawRing(&painter, circleRect, radius);
@@ -234,7 +234,7 @@ void ShadAvatar::paintEvent(QPaintEvent* event)
     }
     else
     {
-        // AvatarFallback：bg-muted text-muted-foreground，外形与头像一致
+        // AvatarFallback：外形与头像一致
         painter.setPen(Qt::NoPen);
         painter.setBrush(shadTheme->getColor(Muted));
         painter.drawRoundedRect(circleRect, radius, radius);
@@ -254,7 +254,7 @@ void ShadAvatar::paintEvent(QPaintEvent* event)
         }
     }
 
-    // after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten：1px 细线画在外形内侧
+    // 1px 细线画在外形内侧
     painter.save();
     painter.setCompositionMode(shadTheme->isDark() ? QPainter::CompositionMode_Lighten : QPainter::CompositionMode_Darken);
     painter.setPen(QPen(shadTheme->getColor(Border), 1.0));
@@ -262,7 +262,7 @@ void ShadAvatar::paintEvent(QPaintEvent* event)
     painter.drawRoundedRect(circleRect.adjusted(0.5, 0.5, -0.5, -0.5), radius - 0.5, radius - 0.5);
     painter.restore();
 
-    // AvatarBadge：absolute right-0 bottom-0 rounded-full ring-2 ring-background，RTL 下位于左下角
+    // AvatarBadge：位于右下角的圆点，RTL 下位于左下角
     if (d->_isBadgeVisible)
     {
         const qreal badgeDiameter = ShadAvatarPrivate::badgeDiameter(d->_size);
@@ -272,7 +272,7 @@ void ShadAvatar::paintEvent(QPaintEvent* event)
         painter.setPen(Qt::NoPen);
         painter.setBrush(getBadgeColor());
         painter.drawEllipse(badgeRect);
-        // size="sm" 时 [&>svg]:hidden
+        // size="sm" 时不显示图标
         if (d->_badgeIcon != ShadIconType::None && d->_size != ShadAvatarType::Small)
         {
             ShadIcon::paint(&painter, badgeRect, d->_badgeIcon, shadTheme->getColor(PrimaryForeground), ShadAvatarPrivate::kBadgeIconSize);

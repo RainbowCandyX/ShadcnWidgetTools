@@ -41,6 +41,7 @@
 #include "ShadTableRowHeader.h"
 #include "ShadTextContextMenu.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 namespace
 {
@@ -121,11 +122,16 @@ ShadTable::ShadTable(QWidget* parent)
     connect(d->_header, &ShadTableHeader::selectAllClicked, this, [d]() { d->toggleAllChecked(); });
     // 是否出现横向滚动条会影响自动高度
     connect(horizontalScrollBar(), &QScrollBar::rangeChanged, this, [this]() { updateGeometry(); });
+    connect(verticalScrollBar(), &QScrollBar::valueChanged, this, [d]() { d->positionRowDetails(); });
+    connect(horizontalScrollBar(), &QScrollBar::valueChanged, this, [d]() { d->positionRowDetails(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { viewport()->update(); });
+    ShadTouchScroller::install(this);
 }
 
 ShadTable::~ShadTable()
 {
+    Q_D(ShadTable);
+    d->detachPinnedTables();
 }
 
 void ShadTable::setModel(QAbstractItemModel* model)
@@ -511,7 +517,9 @@ QString ShadTable::selectedText() const
     int lastRow = -1;
     for (const QModelIndex& index : std::as_const(indexes))
     {
-        if (index.column() == d->_selectionColumn || index.column() == d->_actionColumn || isColumnHidden(index.column()) || isRowHidden(index.row()))
+        // 固定列在侧边表格中显示
+        const bool isHidden = isRowHidden(index.row()) || (isColumnHidden(index.column()) && !d->isGrouped());
+        if (index.column() == d->_selectionColumn || index.column() == d->_actionColumn || index.column() == d->_expandColumn || isHidden)
         {
             continue;
         }
@@ -568,7 +576,7 @@ QSize ShadTable::minimumSizeHint() const
 QItemSelectionModel::SelectionFlags ShadTable::selectionCommand(const QModelIndex& index, const QEvent* event) const
 {
     Q_D(const ShadTable);
-    if (index.isValid() && (index.column() == d->_selectionColumn || index.column() == d->_actionColumn))
+    if (index.isValid() && (index.column() == d->_selectionColumn || index.column() == d->_actionColumn || index.column() == d->_expandColumn))
     {
         return QItemSelectionModel::NoUpdate;
     }
@@ -628,17 +636,26 @@ bool ShadTable::viewportEvent(QEvent* event)
     {
         d->clearHover();
     }
+    if (event->type() == QEvent::LayoutRequest && !d->_rowDetails.isEmpty())
+    {
+        d->scheduleLayout();
+    }
     return QTableView::viewportEvent(event);
 }
 
 void ShadTable::mousePressEvent(QMouseEvent* event)
 {
     Q_D(ShadTable);
+    const QPoint pos = event->position().toPoint();
+    if (indexAt(pos).isValid() && !d->cellAt(pos).isValid())
+    {
+        event->accept();
+        return;
+    }
     if (event->button() == Qt::LeftButton && d->_isRowDragEnabled && !d->_isTextSelectable)
     {
-        const QPoint pos = event->position().toPoint();
         const QModelIndex index = indexAt(pos);
-        const bool isDraggable = index.isValid() && index.column() != d->_selectionColumn && index.column() != d->_actionColumn;
+        const bool isDraggable = index.isValid() && index.column() != d->_selectionColumn && index.column() != d->_actionColumn && index.column() != d->_expandColumn;
         d->_dragPressRow = isDraggable ? index.row() : -1;
         d->_dragPressPos = pos;
     }
@@ -691,11 +708,17 @@ void ShadTable::mouseReleaseEvent(QMouseEvent* event)
     if (event->button() == Qt::LeftButton)
     {
         const QPoint pos = event->position().toPoint();
-        const QModelIndex index = indexAt(pos);
+        const QModelIndex index = d->cellAt(pos);
         // 行选择列整个单元格都可以点击切换（对应 [role=checkbox] 单元格）
         if (index.isValid() && index.column() == d->_selectionColumn)
         {
             d->toggleRowChecked(index);
+            event->accept();
+            return;
+        }
+        if (index.isValid() && index.column() == d->_expandColumn && d->_expandHandler)
+        {
+            d->_expandHandler(index.row());
             event->accept();
             return;
         }
@@ -716,9 +739,11 @@ void ShadTable::mouseReleaseEvent(QMouseEvent* event)
 void ShadTable::mouseDoubleClickEvent(QMouseEvent* event)
 {
     Q_D(ShadTable);
-    // 行选择列与行操作列的双击按两次单击处理，不触发视图的 doubleClicked
-    const QModelIndex index = indexAt(event->position().toPoint());
-    if (index.isValid() && (index.column() == d->_selectionColumn || index.column() == d->_actionColumn))
+    // 行选择列、行操作列与展开列的双击按两次单击处理，不触发视图的 doubleClicked；展开内容区域不响应
+    const QPoint pos = event->position().toPoint();
+    const QModelIndex index = d->cellAt(pos);
+    const bool isDetailArea = !index.isValid() && indexAt(pos).isValid();
+    if (isDetailArea || (index.isValid() && (index.column() == d->_selectionColumn || index.column() == d->_actionColumn || index.column() == d->_expandColumn)))
     {
         event->accept();
         return;

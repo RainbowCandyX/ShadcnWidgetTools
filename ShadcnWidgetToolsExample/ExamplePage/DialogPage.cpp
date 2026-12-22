@@ -28,18 +28,18 @@
 
 namespace
 {
-    // dialog-demo 的 sm:max-w-sm
+    // dialog-demo 的对话框宽度
     constexpr int kFormDialogWidth = 384;
-    // 可滚动内容 max-h-[50vh]：打开时的高度，缩小对话框时最低保留的高度
+    // 可滚动内容：打开时的高度，缩小对话框时最低保留的高度
     constexpr int kScrollHeight = 320;
     constexpr int kMinimumScrollHeight = 120;
     // 固定尺寸示例的窗口尺寸
     constexpr int kFixedDialogWidth = 400;
     constexpr int kFixedDialogHeight = 260;
-    // 段落数量与段落间距 mb-4
+    // 段落数量与段落间距
     constexpr int kParagraphCount = 10;
     constexpr int kParagraphGap = 16;
-    // FieldGroup gap-7 与 Field gap-3
+    // FieldGroup 与 Field 的间距
     constexpr int kFieldGroupGap = 28;
     constexpr int kFieldGap = 12;
 
@@ -193,7 +193,7 @@ namespace
         bindDialogTexts(dialog, [] { return QCoreApplication::translate("DialogPage", "编辑资料"); }, [] { return QCoreApplication::translate("DialogPage", "在这里修改你的个人资料，完成后点击保存。"); });
         dialog->resize(kFormDialogWidth, dialog->height());
         ExampleLayout::addStayOnTopButton(dialog);
-        // 字段间距 gap-7，扣除焦点环边距
+        // 字段间距扣除焦点环边距
         dialog->contentLayout()->setSpacing(kFieldGroupGap - ExampleLayout::kFocusRingWidth);
         dialog->contentLayout()->addLayout(createField([] { return QCoreApplication::translate("DialogPage", "名称"); }, QStringLiteral("Pedro Duarte"), dialog));
         dialog->contentLayout()->addLayout(createField([] { return QCoreApplication::translate("DialogPage", "用户名"); }, QStringLiteral("@peduarte"), dialog));

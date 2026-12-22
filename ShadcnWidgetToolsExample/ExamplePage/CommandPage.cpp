@@ -26,7 +26,6 @@
 
 namespace
 {
-    // md:min-w-[450px]
     constexpr int kCommandWidth = 450;
 
     QString shortcut(const QKeySequence& sequence)

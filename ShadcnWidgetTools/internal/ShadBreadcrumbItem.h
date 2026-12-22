@@ -28,15 +28,15 @@ class ShadBreadcrumbItem : public QWidget
     public:
         enum class Kind
         {
-            // BreadcrumbLink：text-muted-foreground hover:text-foreground
+            // BreadcrumbLink：muted-foreground 色，悬停为 foreground 色
             Link,
-            // BreadcrumbPage：text-foreground，不可点击
+            // BreadcrumbPage：foreground 色，不可点击
             Page,
             // 文字 + ChevronDown，点击弹出菜单
             Dropdown,
-            // BreadcrumbSeparator：[&>svg]:size-3.5
+            // BreadcrumbSeparator
             Separator,
-            // BreadcrumbEllipsis：size-9 的 MoreHorizontal，只做展示
+            // BreadcrumbEllipsis：MoreHorizontal 图标，只做展示
             Ellipsis,
             // 放在 ghost icon-sm 按钮中的省略号，点击弹出菜单
             EllipsisButton,

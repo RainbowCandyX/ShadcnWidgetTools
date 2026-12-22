@@ -6,6 +6,8 @@
 #include <QWindow>
 #include <QtGlobal>
 
+#include "ShadTheme.h"
+
 namespace
 {
     // 兜底定时器在动画时长之后再等待的时间
@@ -76,7 +78,7 @@ void ShadFrameAnimation::start()
     stop();
     QWidget* window = _target.isNull() ? nullptr : _target->window();
     QWindow* handle = window != nullptr ? window->windowHandle() : nullptr;
-    if (handle == nullptr || !_target->isVisible() || _duration <= 0)
+    if (handle == nullptr || !_target->isVisible() || _duration <= 0 || shadTheme->isReducedMotion())
     {
         // 没有可显示的窗口就没有帧回调，直接到达终点
         _isRunning = true;

@@ -9,7 +9,7 @@ class QEvent;
 class QMouseEvent;
 class QPaintEvent;
 
-// 颜色选择器的预览条，组件库内部使用：上半为当前颜色，下半为原始颜色，rounded-md，1px 边框
+// 颜色选择器的预览条，组件库内部使用：上半为当前颜色，下半为原始颜色，1px 边框
 // 宽度随布局拉伸，可视高度 48，四周预留 3px 与输入框对齐；鼠标位于下半时为手形指针，点击下半发出 originalClicked
 class ShadColorPreview : public QWidget
 {

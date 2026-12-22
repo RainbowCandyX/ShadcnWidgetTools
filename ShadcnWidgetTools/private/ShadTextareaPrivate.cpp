@@ -109,7 +109,6 @@ int ShadTextareaPrivate::frameInset() const
 
 int ShadTextareaPrivate::paddingY() const
 {
-    // InputGroupTextarea 为 py-3
     return isEmbedded() ? kEmbeddedPaddingY : kPaddingY;
 }
 

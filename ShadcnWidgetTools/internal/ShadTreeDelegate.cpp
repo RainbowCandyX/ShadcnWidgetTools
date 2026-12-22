@@ -28,7 +28,7 @@
 
 namespace
 {
-    // 第一列内容紧跟展开箭头，其余列 px-2
+    // 第一列内容紧跟展开箭头
     constexpr int kFirstColumnPadding = 4;
     constexpr int kCellPaddingX = 8;
     constexpr int kIconSize = 16;
@@ -145,7 +145,7 @@ void ShadTreeDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         }
     }
 
-    // 选中行 font-medium；模型 FontRole 中显式设置的属性优先
+    // 选中行为 medium 字重；模型 FontRole 中显式设置的属性优先
     QFont font = option.font;
     if (isSelected)
     {

@@ -237,10 +237,8 @@ void ShadInputOtp::paintEvent(QPaintEvent* event)
     const QColor foreground = shadTheme->getColor(ShadThemeType::Foreground);
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
-    // 对应 has-disabled:opacity-50
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // 每组：shadow-xs，暗色 bg-input/30
     for (const QRect& groupRect : geometry.groups)
     {
         drawShadowXs(&painter, QRectF(groupRect), radius);
@@ -249,7 +247,7 @@ void ShadInputOtp::paintEvent(QPaintEvent* event)
             fillRoundedRect(&painter, QRectF(groupRect), radius, withAlpha(shadTheme->getColor(ShadThemeType::Input), 0.3));
         }
     }
-    // 同组相邻格子之间的 border-r，位于格子的逻辑结束侧
+    // 同组相邻格子之间的分隔边框，位于格子的逻辑结束侧
     painter.setPen(QPen(borderColor, 1.0));
     for (int index = 0; index < geometry.slotRects.size(); ++index)
     {
@@ -280,7 +278,7 @@ void ShadInputOtp::paintEvent(QPaintEvent* event)
         painter.drawText(QRectF(geometry.slotRects.at(index)), Qt::AlignCenter, QString(d->_value.at(index)));
     }
 
-    // has-aria-invalid:ring-3 ring-destructive/20：整组外围的错误圆环
+    // 整组外围的错误圆环
     if (d->_isInvalid)
     {
         for (const QRect& groupRect : geometry.groups)
@@ -289,7 +287,7 @@ void ShadInputOtp::paintEvent(QPaintEvent* event)
         }
     }
 
-    // 当前格：data-[active=true]:border-ring ring-3 ring-ring/50 z-10，盖住相邻格子共用的边框
+    // 当前格：ring 色边框与焦点环，盖住相邻格子共用的边框
     const int active = d->activeIndex();
     if (active < 0 || active >= geometry.slotRects.size())
     {
@@ -300,7 +298,7 @@ void ShadInputOtp::paintEvent(QPaintEvent* event)
     QRectF activeRect(geometry.slotRects.at(active));
     if (!isStart)
     {
-        // 向逻辑起始侧扩展 1px，覆盖前一格的 border-r
+        // 向逻辑起始侧扩展 1px，覆盖前一格的结束侧边框
         activeRect.adjust(isRightToLeft ? 0.0 : -1.0, 0.0, isRightToLeft ? 1.0 : 0.0, 0.0);
     }
     // 只有组的首尾格为圆角，按物理方向换算
@@ -310,7 +308,7 @@ void ShadInputOtp::paintEvent(QPaintEvent* event)
     strokeRoundedRect(&painter, activeRect, radius, activeBorder, 1.0, roundLeft, roundRight);
     drawFocusRing(&painter, activeRect, radius, focusRingColor(d->_isInvalid), kFocusRingWidth, roundLeft, roundRight);
 
-    // 当前格为空时的假光标：h-4 w-px bg-foreground animate-caret-blink
+    // 当前格为空时的假光标
     if (active >= d->_value.size() && isEnabled())
     {
         const QPointF center = QRectF(geometry.slotRects.at(active)).center();
@@ -428,7 +426,6 @@ void ShadInputOtp::changeEvent(QEvent* event)
     Q_D(ShadInputOtp);
     if (event->type() == QEvent::EnabledChange)
     {
-        // 对应 disabled:cursor-not-allowed
         setCursor(isEnabled() ? Qt::IBeamCursor : Qt::ForbiddenCursor);
         d->updateCaretTimer();
         update();

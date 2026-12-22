@@ -47,7 +47,7 @@ class SHADCN_EXPORT ShadKeySequenceEdit : public QWidget
         void setPlaceholderText(const QString& text);
         QString getPlaceholderText() const;
 
-        // 错误态：border-destructive 与 destructive 焦点环
+        // 错误态：destructive 色边框与焦点环
         void setInvalid(bool invalid);
         bool isInvalid() const;
 

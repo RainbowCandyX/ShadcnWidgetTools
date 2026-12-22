@@ -31,6 +31,7 @@
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadHexView::ShadHexView(QWidget* parent)
     : QAbstractScrollArea(parent), d_ptr(new ShadHexViewPrivate())
@@ -58,6 +59,7 @@ ShadHexView::ShadHexView(QWidget* parent)
         update();
         viewport()->update();
     });
+    ShadTouchScroller::install(this, [d]() { return qreal(d->_rowHeight) * d->_scrollScale; });
 }
 
 ShadHexView::~ShadHexView()

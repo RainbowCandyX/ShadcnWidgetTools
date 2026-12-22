@@ -19,7 +19,7 @@
 
 namespace
 {
-    // 标签在输入框上方：gap-2，标签缩进焦点环宽度以对齐输入框边缘；标签文字随语言刷新
+    // 标签在输入框上方，标签缩进焦点环宽度以对齐输入框边缘；标签文字随语言刷新
     QWidget* createStackedField(const ExampleI18n::TextFunction& text, QWidget* control, QWidget* parent)
     {
         QWidget* field = new QWidget(parent);
@@ -35,7 +35,7 @@ namespace
         return field;
     }
 
-    // 标签在控件后面：gap-2，扣除焦点环边距；标签文字随语言刷新
+    // 标签在控件后面，扣除焦点环边距；标签文字随语言刷新
     QWidget* createInlineField(QWidget* control, const ExampleI18n::TextFunction& text, QWidget* parent)
     {
         QWidget* field = new QWidget(parent);

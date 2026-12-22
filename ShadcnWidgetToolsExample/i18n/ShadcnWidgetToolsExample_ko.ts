@@ -2984,8 +2984,8 @@ Unlisted languages render as plain text.
         <translation>기본 사용법</translation>
     </message>
     <message>
-        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行高亮</source>
-        <translation>setLanguage로 강조 언어를 설정하며 편집하는 동안 실시간으로 색상이 적용되고 커서가 있는 줄이 강조됩니다</translation>
+        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行与配对括号高亮，回车自动缩进</source>
+        <translation>setLanguage로 강조 언어를 설정하며 편집하는 동안 실시간으로 색상이 적용되고 커서가 있는 줄과 짝이 맞는 괄호가 강조되며 Enter를 누르면 자동으로 들여쓰기됩니다</translation>
     </message>
     <message>
         <source>切换语言</source>
@@ -3018,6 +3018,42 @@ Unlisted languages render as plain text.
     <message>
         <source>setTabSize(2) 让 Tab 显示为 2 个空格宽</source>
         <translation>setTabSize(2)로 Tab을 공백 2칸 너비로 표시합니다</translation>
+    </message>
+    <message>
+        <source>查找与替换</source>
+        <translation>찾기 및 바꾸기</translation>
+    </message>
+    <message>
+        <source>Ctrl+F / Cmd+F 查找，Ctrl+H / Cmd+Option+F 替换，也可调用 setFindBarVisible(true)；全部替换可一次撤销</source>
+        <translation>Ctrl+F / Cmd+F로 찾고 Ctrl+H / Cmd+Option+F로 바꾸며 setFindBarVisible(true)로도 열 수 있습니다. 모두 바꾸기는 한 번에 실행 취소됩니다</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>찾기 표시줄 열기</translation>
+    </message>
+    <message>
+        <source>代码折叠</source>
+        <translation>코드 접기</translation>
+    </message>
+    <message>
+        <source>setCodeFoldingEnabled(true) 在行号右侧显示折叠箭头，按括号折叠，Python 按缩进折叠</source>
+        <translation>setCodeFoldingEnabled(true)로 줄 번호 오른쪽에 접기 화살표를 표시합니다. 괄호 단위로 접고 Python은 들여쓰기 단위로 접습니다</translation>
+    </message>
+    <message>
+        <source>全部折叠</source>
+        <translation>모두 접기</translation>
+    </message>
+    <message>
+        <source>全部展开</source>
+        <translation>모두 펼치기</translation>
+    </message>
+    <message>
+        <source>代码补全</source>
+        <translation>코드 완성</translation>
+    </message>
+    <message>
+        <source>setCompletionEnabled(true) 后键入两个字符弹出候选，Ctrl+Space 立即弹出；setCompletionWords 添加自定义单词</source>
+        <translation>setCompletionEnabled(true)로 설정하면 두 글자를 입력할 때 후보가 표시되고 Ctrl+Space로 바로 표시할 수 있습니다. setCompletionWords로 사용자 단어를 추가합니다</translation>
     </message>
     <message>
         <source>错误态</source>
@@ -3678,6 +3714,54 @@ echo &quot;빌드 완료&quot;
         <source>筛选成员...</source>
         <translation>멤버 필터링...</translation>
     </message>
+    <message>
+        <source>按列筛选与导出</source>
+        <translation>열별 필터 및 내보내기</translation>
+    </message>
+    <message>
+        <source>点击表头的漏斗按钮设置条件，各列条件同时生效；导出筛选后的全部页</source>
+        <translation>헤더의 깔때기 버튼을 클릭해 조건을 설정합니다. 모든 열의 조건이 함께 적용되며 필터링된 전체 페이지를 내보냅니다</translation>
+    </message>
+    <message>
+        <source>已导出到 %1</source>
+        <translation>%1(으)로 내보냈습니다</translation>
+    </message>
+    <message>
+        <source>导出失败: 无法写入 %1</source>
+        <translation>내보내기 실패: %1에 쓸 수 없습니다</translation>
+    </message>
+    <message>
+        <source>导出 CSV</source>
+        <translation>CSV 내보내기</translation>
+    </message>
+    <message>
+        <source>固定列</source>
+        <translation>열 고정</translation>
+    </message>
+    <message>
+        <source>横向滚动时第一列与最后一列保持可见</source>
+        <translation>가로로 스크롤해도 첫 번째 열과 마지막 열이 계속 표시됩니다</translation>
+    </message>
+    <message>
+        <source>服务端分页</source>
+        <translation>서버 측 페이지 나누기</translation>
+    </message>
+    <message>
+        <source>源模型只保存当前页，翻页、排序或筛选后由 queryChanged 重新查询，共 200 行</source>
+        <translation>소스 모델은 현재 페이지만 보관하며 페이지 이동, 정렬, 필터링 후 queryChanged로 다시 조회합니다. 총 200개 행입니다</translation>
+    </message>
+    <message>
+        <source>行展开</source>
+        <translation>행 펼치기</translation>
+    </message>
+    <message>
+        <source>点击左侧箭头显示订单说明</source>
+        <translation>왼쪽 화살표를 클릭하면 주문 설명이 표시됩니다</translation>
+    </message>
+    <message>
+        <source>订单 %1 由 %2 提交，金额 %3</source>
+        <translation>주문 %1: %2 님이 제출, 금액 %3</translation>
+    </message>
 </context>
 <context>
     <name>DatePickerPage</name>
@@ -3740,6 +3824,14 @@ echo &quot;빌드 완료&quot;
     <message>
         <source>选择起止日期，并排显示两个月</source>
         <translation>시작일과 종료일을 선택하며 두 달을 나란히 표시합니다</translation>
+    </message>
+    <message>
+        <source>预设</source>
+        <translation>프리셋</translation>
+    </message>
+    <message>
+        <source>addPreset 在日历旁显示预设列表，日期在点击时计算；单日模式取预设的开始日期</source>
+        <translation>addPreset은 달력 옆에 프리셋 목록을 표시합니다. 날짜는 클릭할 때 계산되며 단일 날짜 모드에서는 프리셋의 시작일을 사용합니다</translation>
     </message>
     <message>
         <source>M月d日</source>
@@ -11435,6 +11527,18 @@ def fibonacci(count):
     <message>
         <source>主题切换时长</source>
         <translation>테마 전환 시간</translation>
+    </message>
+    <message>
+        <source>减少动画</source>
+        <translation>애니메이션 줄이기</translation>
+    </message>
+    <message>
+        <source>开启</source>
+        <translation>켜기</translation>
+    </message>
+    <message>
+        <source>触摸滚动</source>
+        <translation>터치 스크롤</translation>
     </message>
     <message>
         <source>侧栏指示条</source>

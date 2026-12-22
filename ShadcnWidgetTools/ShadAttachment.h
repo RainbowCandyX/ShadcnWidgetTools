@@ -26,7 +26,7 @@ class QShowEvent;
 class ShadButton;
 
 // 附件，对应 shadcn Attachment：图标区（Lucide 图标或图片）+ 标题与描述 + 结束侧的操作按钮
-// 横向排列时最小宽度 160（min-w-40）；纵向排列时宽度固定为 96，有文字时为 120，操作按钮浮在右上角
+// 横向排列时最小宽度 160；纵向排列时宽度固定为 96，有文字时为 120，操作按钮浮在右上角
 // 四周预留焦点环边距，与本库其他可聚焦组件一致
 class ShadAttachmentPrivate;
 
@@ -65,7 +65,7 @@ class SHADCN_EXPORT ShadAttachment : public QWidget
         ShadIconType::IconName getShadIcon() const;
 
         // 图标区显示的图片（variant="image"），裁剪为正方形铺满；传入空图片移除
-        // 状态不是 Done 或 Idle 时图片半透明（opacity-60）
+        // 状态不是 Done 或 Idle 时图片半透明
         void setImage(const QPixmap& image);
         QPixmap getImage() const;
 
@@ -82,7 +82,7 @@ class SHADCN_EXPORT ShadAttachment : public QWidget
         // 删除全部操作按钮
         void clearActions();
 
-        // 整张卡片可点击（对应 AttachmentTrigger）：悬停背景变为 bg-muted/50，可通过 Tab 聚焦，回车或空格触发 clicked
+        // 整张卡片可点击（对应 AttachmentTrigger）：悬停背景变为半透明 muted 色，可通过 Tab 聚焦，回车或空格触发 clicked
         // 点击操作按钮不会触发 clicked
         void setClickable(bool clickable);
         bool isClickable() const;

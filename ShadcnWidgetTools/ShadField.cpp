@@ -35,15 +35,12 @@ ShadField::ShadField(QWidget* parent)
     d->_contentLayout = new QVBoxLayout(d->_content);
     d->_contentLayout->setContentsMargins(0, 0, 0, 0);
     d->_contentLayout->setSpacing(0);
-    // FieldLabel：text-sm font-medium leading-snug
     d->_label = new ShadLabel(this);
     d->_label->setWordWrap(true);
-    // FieldDescription：text-sm text-muted-foreground font-normal
     d->_description = new ShadLabel(this);
     d->_description->setColorRole(ShadThemeType::MutedForeground);
     d->_description->setWordWrap(true);
     ShadStyleHelper::applyFont(d->_description, 14, QFont::Normal);
-    // FieldError：text-sm text-destructive font-normal
     d->_error = new ShadLabel(this);
     d->_error->setColorRole(ShadThemeType::Destructive);
     d->_error->setWordWrap(true);
@@ -349,7 +346,6 @@ void ShadField::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     QColor borderColor = shadTheme->getColor(ShadThemeType::Border);
-    // has-data-checked:bg-primary/5 border-primary/30（暗色 bg-primary/10 border-primary/20）
     if (d->isControlChecked())
     {
         fillRoundedRect(&painter, bodyRect, radius, withAlpha(primary, isDark ? 0.1 : 0.05));
@@ -357,10 +353,8 @@ void ShadField::paintEvent(QPaintEvent* event)
     }
     else if (d->_isHovered && isControlEnabled)
     {
-        // not-has-[:disabled]:hover:bg-muted/50
         fillRoundedRect(&painter, bodyRect, radius, withAlpha(shadTheme->getColor(ShadThemeType::Muted), 0.5));
     }
-    // has-[:focus-visible]:border-ring ring-ring/50 ring-3
     const bool isFocusVisible = d->_isControlFocusVisible && !d->_control.isNull() && d->_control->hasFocus();
     if (isFocusVisible)
     {

@@ -28,6 +28,7 @@
 #include "ShadComboBoxSearch.h"
 #include "ShadDropdownMenu.h"
 #include "ShadIcon.h"
+#include "ShadMotion.h"
 #include "ShadPlacement.h"
 #include "ShadSidebarMenuButton.h"
 #include "ShadStyleHelper.h"
@@ -35,25 +36,22 @@
 
 namespace
 {
-    // p-1、1px ring；min-w-32，菜单栏 min-w-36，子菜单 min-w-[96px]
     constexpr int kPadding = 4;
     constexpr int kBorderWidth = 1;
     constexpr int kMinWidth = 128;
     constexpr int kMenubarMinWidth = 144;
     constexpr int kSubmenuMinWidth = 96;
-    // 菜单项 px-2 py-1.5；分组标题 py-1.5；分隔线 h-px my-1
     constexpr int kItemHeight = 32;
     constexpr int kLabelHeight = 28;
     constexpr int kMenubarLabelHeight = 32;
     constexpr int kSeparatorHeight = 9;
     constexpr int kItemPaddingX = 8;
-    // data-inset:pl-8
     constexpr int kInsetPadding = 32;
-    // 图标 size-4，与文字间距 gap-2；快捷键与文字之间至少间隔 gap-2
+    // 图标尺寸与间距；快捷键与文字之间至少间隔 8px
     constexpr int kIconSize = 16;
     constexpr int kIconGap = 8;
     constexpr int kShortcutGap = 8;
-    // 勾选标记：pr-8 right-2 size-3.5，菜单栏 pl-8 left-2 size-4
+    // 勾选标记：默认在右侧，菜单栏在左侧
     constexpr int kCheckablePaddingRight = 32;
     constexpr int kIndicatorOffset = 8;
     constexpr int kIndicatorSize = 14;
@@ -61,13 +59,12 @@ namespace
     constexpr int kCheckIconSize = 16;
     constexpr int kSmallFontSize = 12;
     constexpr int kMenubarLabelFontSize = 14;
-    // 快捷键 tracking-widest（0.1em）
+    // 快捷键字距（0.1em）
     constexpr qreal kShortcutLetterSpacing = 1.2;
     // 子菜单 alignOffset=-3
     constexpr int kSubmenuAlignOffset = -3;
     constexpr int kSubmenuDelayMs = 100;
 
-    // text-xs font-medium，菜单栏 text-sm
     QFont labelFont(const QFont& baseFont, bool isMenubarStyle)
     {
         QFont font = baseFont;
@@ -76,7 +73,6 @@ namespace
         return font;
     }
 
-    // 快捷键字体：text-xs tracking-widest
     QFont shortcutFont(const QFont& baseFont)
     {
         QFont font = baseFont;
@@ -237,7 +233,7 @@ int ShadDropdownMenuPrivate::entryHeight(int index) const
 QRect ShadDropdownMenuPrivate::cardRect() const
 {
     Q_Q(const ShadDropdownMenu);
-    // 从锚点一侧滑入（slide-in-from-top-2 等）
+    // 从锚点一侧滑入
     constexpr int kSlideDistance = 8;
     const int slide = qRound((1.0 - _openProgress) * kSlideDistance);
     QRect card = q->rect().adjusted(kShadowMargin, kShadowMargin, -kShadowMargin, -kShadowMargin);
@@ -614,7 +610,7 @@ void ShadDropdownMenuPrivate::showAt(const QPoint& cardTopLeft, ShadPlacementTyp
     q->show();
     q->raise();
     q->setFocus(Qt::PopupFocusReason);
-    _openAnimation->start();
+    ShadMotion::start(_openAnimation);
 }
 
 QRect ShadDropdownMenuPrivate::anchorRect(const QWidget* anchor)
@@ -668,7 +664,7 @@ void ShadDropdownMenuPrivate::paintEntry(QPainter* painter, int index) const
     {
         case EntryKind::Separator:
             {
-                // -mx-1 抵消内边距，分隔线横跨整个卡片
+                // 分隔线横跨整个卡片
                 const QRect card = cardRect();
                 painter->fillRect(QRect(card.left() + kBorderWidth, rowRect.top() + (kSeparatorHeight - 1) / 2, card.width() - 2 * kBorderWidth, 1), shadTheme->getColor(ShadThemeType::Border));
                 return;
@@ -697,12 +693,11 @@ void ShadDropdownMenuPrivate::paintEntry(QPainter* painter, int index) const
             }
     }
 
-    // data-open:bg-accent
     const bool isSubmenuOpen = entry.kind == EntryKind::Submenu && !_openSubmenu.isNull() && _openSubmenu->isVisible() && _openSubmenuIndex == index;
     const bool isHighlighted = index == _highlightIndex || isSubmenuOpen;
     painter->save();
     painter->setOpacity(entry.action->isEnabled() ? 1.0 : kDisabledOpacity);
-    // 高亮：focus:bg-accent；危险项 focus:bg-destructive/10（暗色 /20），文字保持 destructive 色
+    // 高亮：accent 底色；危险项为 10% destructive 底色（暗色 20%），文字保持 destructive 色
     if (isHighlighted)
     {
         const QColor highlight = entry.isDestructive ? withAlpha(shadTheme->getColor(ShadThemeType::Destructive), shadTheme->isDark() ? 0.2 : 0.1) : shadTheme->getColor(ShadThemeType::Accent);
@@ -741,7 +736,7 @@ void ShadDropdownMenuPrivate::paintEntry(QPainter* painter, int index) const
     const QString shortcutText = entry.kind == EntryKind::Item ? shortcutDisplayText(entry) : QString();
     if (!shortcutText.isEmpty())
     {
-        // 快捷键位于结束侧（ml-auto），高亮时与文字同色
+        // 快捷键位于结束侧，高亮时与文字同色
         const QFont font = shortcutFont(q->font());
         const int shortcutWidth = textWidth(font, shortcutText);
         const QColor shortcutColor = isHighlighted && !entry.isDestructive ? shadTheme->getColor(ShadThemeType::AccentForeground) : shadTheme->getColor(ShadThemeType::MutedForeground);

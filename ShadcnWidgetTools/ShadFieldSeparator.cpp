@@ -17,9 +17,7 @@
 
 namespace
 {
-    // h-5
     constexpr int kHeight = 20;
-    // 文字两侧 px-2
     constexpr int kTextPadding = 8;
 } // namespace
 
@@ -85,14 +83,14 @@ void ShadFieldSeparator::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
     const QColor lineColor = shadTheme->getColor(ShadThemeType::Border);
-    // Separator 位于 top-1/2，1px 高
+    // Separator 位于垂直居中处，1px 高
     const int lineY = height() / 2;
     if (d->_text.isEmpty())
     {
         painter.fillRect(QRect(0, lineY, width(), 1), lineColor);
         return;
     }
-    // 文字居中，背景为 bg-background，这里直接在文字两侧断开横线
+    // 文字居中，这里直接在文字两侧断开横线
     const int textWidth = qMin(width(), ShadStyleHelper::textWidth(font(), d->_text) + 2 * kTextPadding);
     const int textLeft = (width() - textWidth) / 2;
     painter.fillRect(QRect(0, lineY, textLeft, 1), lineColor);

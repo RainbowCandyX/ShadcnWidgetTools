@@ -19,6 +19,8 @@ class ShadCodeEditorDocumentLayout : public QPlainTextDocumentLayout
 
         void setLineHeight(int height);
         int lineHeight() const;
+        // 通知编辑器重算滚动范围
+        void notifyVisibilityChanged();
 
         QRectF blockBoundingRect(const QTextBlock& block) const override;
 

@@ -23,6 +23,7 @@
 #include "ShadSpinner.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 #include "ShadTreeViewStyle.h"
 
 namespace
@@ -73,6 +74,7 @@ ShadListView::ShadListView(QWidget* parent)
     connect(verticalScrollBar(), &QScrollBar::rangeChanged, this, [d]() { d->scheduleEndCheck(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { viewport()->update(); });
     d->updateEmptyState();
+    ShadTouchScroller::install(this);
 }
 
 ShadListView::~ShadListView()

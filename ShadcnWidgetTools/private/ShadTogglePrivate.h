@@ -37,7 +37,7 @@ class ShadTogglePrivate
         static SizeMetrics sizeMetrics(ShadToggleType::Size size);
         bool hasIcon() const;
         // 组内按钮互相重叠焦点环边距：未显示焦点环时遮罩只保留按钮主体，避免盖住相邻按钮的点击区域；
-        // 显示焦点环时去掉遮罩并置顶（对应 focus-visible:z-10）
+        // 显示焦点环时去掉遮罩并置顶
         void updateGroupMask();
 
         ShadToggleType::Variant _variant{ShadToggleType::Default};

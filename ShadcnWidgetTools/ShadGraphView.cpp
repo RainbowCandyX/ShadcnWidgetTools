@@ -37,6 +37,7 @@
 #include "ShadIconType.h"
 #include "ShadTheme.h"
 #include "ShadTooltip.h"
+#include "ShadTouchScroller.h"
 
 namespace
 {
@@ -89,7 +90,9 @@ ShadGraphView::ShadGraphView(QWidget* parent)
         d->_dashOffset = std::fmod(d->_dashOffset - ShadGraphViewPrivate::kFlowStep, ShadGraphViewPrivate::kFlowDash + ShadGraphViewPrivate::kFlowGap);
         update();
     });
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [d]() { d->updateFlowTimer(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
+    ShadTouchScroller::setDragConsumer(this);
     d->retranslate();
     d->updateControls();
 }

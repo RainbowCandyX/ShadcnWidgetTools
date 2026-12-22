@@ -21,10 +21,11 @@
 #include "ShadAttachment.h"
 #include "ShadAttachmentGroupPrivate.h"
 #include "ShadStyleHelper.h"
+#include "ShadTouchScroller.h"
 
 namespace
 {
-    // gap-3 py-1，扣除附件四周的焦点环边距
+    // 扣除附件四周的焦点环边距
     constexpr int kItemSpacing = 12 - 2 * ShadStyleHelper::kFocusRingWidth;
     constexpr int kPaddingY = 4 - ShadStyleHelper::kFocusRingWidth;
 } // namespace
@@ -84,13 +85,14 @@ ShadAttachmentGroup::ShadAttachmentGroup(QWidget* parent)
     QScrollBar* bar = d->_scrollArea->horizontalScrollBar();
     connect(bar, &QScrollBar::valueChanged, this, [d]()
     {
-        if (!d->_isSnapping)
+        if (!d->_isSnapping && !d->_isTouchScrolling)
         {
             d->_snapTimer->start();
         }
         d->updateFade();
     });
     connect(bar, &QScrollBar::rangeChanged, this, [d]() { d->updateFade(); });
+    ShadTouchScroller::install(d->_scrollArea, ShadTouchScroller::UnitFunction(), [d](bool isScrolling) { d->setTouchScrolling(isScrolling); });
 
     // 滚轮从附件冒泡到视口时转换方向；内容布局变化时重新计算内容尺寸
     d->_scrollArea->viewport()->installEventFilter(this);
@@ -222,7 +224,7 @@ QSize ShadAttachmentGroup::sizeHint() const
 QSize ShadAttachmentGroup::minimumSizeHint() const
 {
     Q_D(const ShadAttachmentGroup);
-    // min-w-0：宽度可以任意收窄，内容横向滚动
+    // 宽度可以任意收窄，内容横向滚动
     return QSize(0, d->_layout->sizeHint().height());
 }
 

@@ -20,7 +20,7 @@ class QWidget;
 // ShadSpinBox 与 ShadDoubleSpinBox 共用的样式，组件库内部使用
 // QAbstractSpinBox 按样式的 subControlRect 放置输入区并判断按钮点击，这里按按钮布局计算区域，并自绘外框与按钮
 // 每个数字输入框各有一个实例（父对象为输入框），记录该输入框的按钮布局与错误态
-// 外观与 ShadInput 一致：可视高度 36，border-input rounded-md shadow-xs，获得焦点时 border-ring 与 3px ring，四周预留 3px 焦点环边距
+// 外观与 ShadInput 一致：可视高度 36，获得焦点时边框为 ring 色并显示 3px ring，四周预留 3px 焦点环边距
 class ShadSpinBoxStyle : public QProxyStyle
 {
     Q_OBJECT

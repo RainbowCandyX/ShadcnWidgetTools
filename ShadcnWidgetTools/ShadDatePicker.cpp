@@ -4,6 +4,7 @@
 #include <QEvent>
 #include <QFocusEvent>
 #include <QFont>
+#include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QObject>
@@ -15,8 +16,10 @@
 #include <QStringList>
 #include <QVBoxLayout>
 #include <QtGlobal>
+#include <functional>
 #include <utility>
 
+#include "ShadButton.h"
 #include "ShadCalendar.h"
 #include "ShadDatePickerPrivate.h"
 #include "ShadIconType.h"
@@ -24,9 +27,15 @@
 #include "ShadPickerTrigger.h"
 #include "ShadPopover.h"
 #include "ShadPopoverPrivate.h"
+#include "ShadSeparator.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTransition.h"
+
+namespace
+{
+    constexpr int kPresetPadding = 12 - ShadStyleHelper::kFocusRingWidth;
+} // namespace
 
 ShadDatePicker::ShadDatePicker(QWidget* parent)
     : QWidget(parent), d_ptr(new ShadDatePickerPrivate())
@@ -40,11 +49,25 @@ ShadDatePicker::ShadDatePicker(QWidget* parent)
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
     d->_hoverTransition = new ShadTransition(this);
 
-    // PopoverContent className="w-auto p-0"：内边距由日历自身的 p-3 提供
+    // PopoverContent：内边距由日历自身提供
     d->_popover = new ShadPopover(this);
     d->_popover->setContentPadding(0);
     d->_calendar = new ShadCalendar(d->_popover);
-    d->_popover->contentLayout()->addWidget(d->_calendar);
+    d->_presetPanel = new QWidget(d->_popover);
+    d->_presetLayout = new QVBoxLayout(d->_presetPanel);
+    d->_presetLayout->setContentsMargins(kPresetPadding, kPresetPadding, kPresetPadding, kPresetPadding);
+    d->_presetLayout->setSpacing(0);
+    d->_presetLayout->addStretch(1);
+    d->_presetPanel->hide();
+    d->_presetSeparator = new ShadSeparator(Qt::Vertical, d->_popover);
+    d->_presetSeparator->hide();
+    QHBoxLayout* bodyLayout = new QHBoxLayout();
+    bodyLayout->setContentsMargins(0, 0, 0, 0);
+    bodyLayout->setSpacing(0);
+    bodyLayout->addWidget(d->_presetPanel);
+    bodyLayout->addWidget(d->_presetSeparator);
+    bodyLayout->addWidget(d->_calendar, 1, Qt::AlignTop);
+    d->_popover->contentLayout()->addLayout(bodyLayout);
     connect(d->_calendar, &ShadCalendar::dateClicked, this, [d]() { d->onCalendarDateClicked(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
     d->syncCalendar();
@@ -61,6 +84,10 @@ ShadDatePicker::~ShadDatePicker()
     Q_D(ShadDatePicker);
     // 私有数据先于子组件释放，断开捕获 d 的连接
     QObject::disconnect(d->_calendar, nullptr, this, nullptr);
+    for (const ShadDatePickerPrivate::Preset& preset : std::as_const(d->_presets))
+    {
+        QObject::disconnect(preset.button, nullptr, this, nullptr);
+    }
     if (d->_editor != nullptr)
     {
         QObject::disconnect(d->_editor, nullptr, this, nullptr);
@@ -282,6 +309,49 @@ QDate ShadDatePicker::getMaximumDate() const
     return d->_calendar->getMaximumDate();
 }
 
+void ShadDatePicker::addPreset(ShadDatePickerType::Preset preset)
+{
+    Q_D(ShadDatePicker);
+    d->appendPreset(static_cast<int>(preset), ShadDatePickerPrivate::presetText(preset), [d, preset]() { return d->builtinPresetRange(preset); });
+}
+
+void ShadDatePicker::addPreset(const QString& text, const QDate& start, const QDate& end)
+{
+    Q_D(ShadDatePicker);
+    d->appendPreset(-1, text, [start, end]() { return std::pair<QDate, QDate>(start, end); });
+}
+
+void ShadDatePicker::addPreset(const QString& text, std::function<std::pair<QDate, QDate>()> resolver)
+{
+    Q_D(ShadDatePicker);
+    if (!resolver)
+    {
+        return;
+    }
+    d->appendPreset(-1, text, std::move(resolver));
+}
+
+void ShadDatePicker::clearPresets()
+{
+    Q_D(ShadDatePicker);
+    for (const ShadDatePickerPrivate::Preset& preset : std::as_const(d->_presets))
+    {
+        d->_presetLayout->removeWidget(preset.button);
+        QObject::disconnect(preset.button, nullptr, this, nullptr);
+        preset.button->hide();
+        preset.button->deleteLater();
+    }
+    d->_presets.clear();
+    d->_presetPanel->hide();
+    d->_presetSeparator->hide();
+}
+
+int ShadDatePicker::getPresetCount() const
+{
+    Q_D(const ShadDatePicker);
+    return int(d->_presets.size());
+}
+
 ShadCalendar* ShadDatePicker::calendar() const
 {
     Q_D(const ShadDatePicker);
@@ -304,8 +374,8 @@ void ShadDatePicker::showPopup()
     // 对应 defaultMonth={date}：打开时显示已选日期所在的月份，没有选择时显示今天所在的月份
     const QDate selected = d->_mode == ShadDatePickerType::SingleDate ? d->_date : d->_rangeStart;
     d->_calendar->setCurrentMonth(selected.isValid() ? selected : QDate::currentDate());
-    // 浮层宽度为日历宽度加左右边框（w-auto）
-    d->_popover->setContentWidth(d->_calendar->sizeHint().width() + 2 * ShadPopoverPrivate::kBorderWidth);
+    d->updatePresets();
+    d->_popover->setContentWidth(d->popupContentWidth() + 2 * ShadPopoverPrivate::kBorderWidth);
     d->_popover->popup(this, ShadPlacementType::Bottom, ShadPlacementType::Start);
     d->_calendar->setFocus(Qt::PopupFocusReason);
 }
@@ -351,6 +421,7 @@ bool ShadDatePicker::event(QEvent* event)
             break;
         case QEvent::LanguageChange:
             ShadStyleHelper::applyDefaultText(this, "placeholderText", getPlaceholderText(), tr("选择日期"), [this](const QString& text) { setPlaceholderText(text); });
+            d->retranslatePresets();
             break;
         default:
             break;

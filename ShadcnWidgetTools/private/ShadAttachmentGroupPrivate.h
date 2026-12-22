@@ -27,7 +27,7 @@ class ShadAttachmentGroupPrivate
         // 滚动停止多久后吸附，以及吸附动画时长
         static constexpr int kSnapDelayMs = 150;
         static constexpr int kSnapDurationMs = 200;
-        // scroll-px-1：吸附时附件起始边与视口起始边保持 4px
+        // 吸附时附件起始边与视口起始边保持 4px
         static constexpr int kScrollPadding = 4;
 
         // 去掉已被外部删除的附件
@@ -39,6 +39,8 @@ class ShadAttachmentGroupPrivate
         // 对齐到离当前位置最近的吸附点
         void snapToNearest();
         void animateTo(int value);
+        // 触摸滚动停止后再吸附
+        void setTouchScrolling(bool isScrolling);
         // 按滚动位置更新两端的渐隐遮罩
         void updateFade();
         // 竖向滚轮转换为横向滚动，返回是否已处理
@@ -53,6 +55,7 @@ class ShadAttachmentGroupPrivate
         QVariantAnimation* _snapAnimation{nullptr};
         // 吸附动画设置的滚动值不再触发吸附
         bool _isSnapping{false};
+        bool _isTouchScrolling{false};
 };
 
 #endif // SHADATTACHMENTGROUPPRIVATE_H

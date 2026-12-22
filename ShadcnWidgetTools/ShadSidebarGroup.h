@@ -17,9 +17,9 @@ class QPaintEvent;
 class QVBoxLayout;
 class ShadSidebarMenuButton;
 
-// 侧栏分组，对应 SidebarGroup（p-2）：顶部为 SidebarGroupLabel（h-8 px-2 text-xs font-medium，sidebar-foreground/70），
-// 下方为 SidebarMenu（gap-1）；标题行结束侧可显示 SidebarGroupAction（w-5，top-3.5 right-3）
-// 可折叠时整个标题行作为触发器（悬停 bg-sidebar-accent，结束侧箭头展开时旋转 180°），菜单高度过渡 200ms
+// 侧栏分组，对应 SidebarGroup：顶部为 SidebarGroupLabel，
+// 下方为 SidebarMenu；标题行结束侧可显示 SidebarGroupAction
+// 可折叠时整个标题行作为触发器（悬停为 sidebar-accent 底色，结束侧箭头展开时旋转 180°），菜单高度过渡 200ms
 // 侧栏收起为图标时隐藏标题行与操作按钮
 class ShadSidebarGroupPrivate;
 

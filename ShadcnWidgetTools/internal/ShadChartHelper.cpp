@@ -139,7 +139,7 @@ namespace ShadChartHelper
             int markerSize = kLegendSwatchSize;
             if (item.icon != ShadIconType::None)
             {
-                // 图标为 text-muted-foreground
+                // 图标为 muted-foreground 色
                 markerSize = kLegendIconSize;
                 const QRectF iconRect(x, y + (kLegendLineHeight - kLegendIconSize) / 2.0, kLegendIconSize, kLegendIconSize);
                 ShadStyleHelper::drawIconText(painter, ShadStyleHelper::visualRect(direction, bounds, iconRect), item.icon, QIcon(), QString(), font, shadTheme->getColor(ShadThemeType::MutedForeground), 0.0, Qt::AlignCenter, kLegendIconSize);
@@ -217,7 +217,6 @@ namespace ShadChartHelper
         top = qBound(0.0, top, qMax(0.0, static_cast<qreal>(widget->height() - height)));
         const QRectF cardRect(std::round(left), std::round(top), width, height);
 
-        // 卡片：rounded-lg border-border/50 bg-background shadow-xl
         const qreal radius = shadTheme->getRadius(ShadThemeType::Large);
         ShadStyleHelper::drawShadowLg(painter, cardRect, radius);
         // 不随窗口特效变透明
@@ -243,7 +242,7 @@ namespace ShadChartHelper
             }
             else if (markerWidth > 0 && indicator == ShadChartType::Dashed)
             {
-                // border-[1.5px] border-dashed：宽 3px 的虚线框
+                // 宽 3px 的虚线框
                 const QRectF dashedRect = ShadStyleHelper::visualRect(direction, cardRect, QRectF(inner.left(), rowTop, markerWidth, kTooltipRowHeight));
                 painter->save();
                 painter->setPen(QPen(row.color, 1.5, Qt::DashLine));

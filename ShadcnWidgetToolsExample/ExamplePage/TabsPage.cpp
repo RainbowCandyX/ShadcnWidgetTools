@@ -17,7 +17,7 @@ namespace
     // 纵向示例中内容卡片的宽度
     constexpr int kVerticalContentWidth = 320;
 
-    // 标签对应的内容：一张卡片，内容为 text-sm text-muted-foreground；文字随语言刷新
+    // 标签对应的内容：一张卡片，内容为 muted-foreground 色文字；文字随语言刷新
     ShadCard* createPanel(ExampleI18n::TextFunction title, ExampleI18n::TextFunction description, ExampleI18n::TextFunction content, QWidget* parent)
     {
         ShadCard* card = new ShadCard(parent);

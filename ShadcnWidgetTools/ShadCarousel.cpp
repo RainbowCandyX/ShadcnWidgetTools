@@ -20,6 +20,8 @@
 #include "ShadButton.h"
 #include "ShadCarouselPrivate.h"
 #include "ShadFrameAnimation.h"
+#include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadCarousel::ShadCarousel(QWidget* parent)
     : QWidget(parent), d_ptr(new ShadCarouselPrivate())
@@ -30,11 +32,11 @@ ShadCarousel::ShadCarousel(QWidget* parent)
     // 不参与 Tab 顺序，键盘用户通过翻页按钮进入
     setFocusPolicy(Qt::ClickFocus);
 
-    // 视口裁剪超出范围的幻灯片，对应 CarouselContent 的 overflow-hidden
+    // 视口裁剪超出范围的幻灯片，对应 CarouselContent
     d->_viewport = new QWidget(this);
     d->installFilter(d->_viewport);
 
-    // 对应 CarouselPrevious / CarouselNext：variant="outline" size="icon-sm" rounded-full
+    // 对应 CarouselPrevious / CarouselNext
     d->_prevButton = new ShadButton(this);
     d->_nextButton = new ShadButton(this);
     for (ShadButton* button : {d->_prevButton, d->_nextButton})
@@ -73,6 +75,7 @@ ShadCarousel::ShadCarousel(QWidget* parent)
     d->_autoplayTimer = new QTimer(this);
     d->_autoplayTimer->setSingleShot(true);
     connect(d->_autoplayTimer, &QTimer::timeout, this, [d]() { d->autoplayStep(); });
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [d]() { d->restartAutoplay(); });
 
     d->updateLayout();
 }
@@ -151,6 +154,7 @@ void ShadCarousel::setOrientation(Qt::Orientation orientation)
         return;
     }
     d->_orientation = orientation;
+    ShadTouchScroller::setDragConsumer(this, orientation == Qt::Vertical);
     d->updateLayout();
     updateGeometry();
 }

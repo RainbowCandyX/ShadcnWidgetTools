@@ -33,6 +33,12 @@ int ShadCodeEditorDocumentLayout::lineHeight() const
     return _lineHeight;
 }
 
+void ShadCodeEditorDocumentLayout::notifyVisibilityChanged()
+{
+    Q_EMIT documentSizeChanged(documentSize());
+    requestUpdate();
+}
+
 QRectF ShadCodeEditorDocumentLayout::blockBoundingRect(const QTextBlock& block) const
 {
     // 基类负责未排版文本块的排版

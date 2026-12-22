@@ -35,6 +35,7 @@
 #include "ShadTerminalBackend.h"
 #include "ShadTerminalPrivate.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadTerminal::ShadTerminal(QWidget* parent)
     : QAbstractScrollArea(parent), d_ptr(new ShadTerminalPrivate())
@@ -73,6 +74,7 @@ ShadTerminal::ShadTerminal(QWidget* parent)
         }
     });
     connect(shadTheme, &ShadTheme::themeChanged, this, [d]() { d->applyThemeColors(); });
+    ShadTouchScroller::install(this, [d]() { return qreal(d->_cellHeight); });
 }
 
 ShadTerminal::~ShadTerminal()

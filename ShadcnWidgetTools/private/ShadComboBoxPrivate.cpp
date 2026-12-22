@@ -24,7 +24,7 @@ ShadComboBoxPrivate::~ShadComboBoxPrivate()
 
 int ShadComboBoxPrivate::bodyHeight(ShadComboBoxType::Size size)
 {
-    // Medium 对应 data-[size=default]:h-9；Small 为 24px，比 shadcn 的 h-8 更紧凑
+    // Medium 为 36px；Small 为 24px，比 shadcn 的 32px 更紧凑
     return size == ShadComboBoxType::Small ? 24 : 36;
 }
 

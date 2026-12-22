@@ -6,8 +6,12 @@
 #include <QMetaObject>
 #include <QModelIndex>
 #include <QPoint>
+#include <QPointer>
 #include <QString>
+#include <QWidget>
 #include <QtCore/qnamespace.h>
+
+#include <functional>
 
 #include "ShadProperty.h"
 #include "ShadTableDelegate.h"
@@ -35,11 +39,8 @@ class ShadTablePrivate
             int span{1};
         };
 
-        // 空状态行 h-24
         static constexpr int kEmptyHeight = 96;
-        // 表尾行：p-2 + text-sm 行高
         static constexpr int kFooterHeight = 36;
-        // 说明文字 mt-4 + text-sm 行高
         static constexpr int kCaptionTop = 16;
         static constexpr int kCaptionHeight = 20;
         // 计算列宽时最多测量的行数，避免大数据量时卡顿
@@ -66,6 +67,8 @@ class ShadTablePrivate
         void applyColumnWidths();
         // 列的当前目标宽度（未分配剩余宽度前）
         int baseColumnWidth(int column) const;
+        // 展开行下方的内容区域返回无效索引
+        QModelIndex cellAt(const QPoint& pos) const;
         void updateHover(const QPoint& pos);
         void clearHover();
         void toggleRowChecked(const QModelIndex& index);
@@ -83,6 +86,30 @@ class ShadTablePrivate
         int dropSlotTop(int slot) const;
         void moveRow(int from, int slot);
         void cancelRowDrag();
+
+        // 固定列的侧边表格，行高、悬停与纵向滚动跟随主表格
+        void attachPinnedTable(ShadTablePrivate* table);
+        void detachPinnedTables();
+        // 主表格与全部侧边表格
+        QList<ShadTablePrivate*> tableGroup();
+        bool isGrouped() const;
+        void updatePinnedTables();
+        void setHoveredRow(int row, int actionRow);
+
+        void setExpandColumn(int column);
+        // 键为行号，组件显示在该行下方
+        void setRowDetails(const QHash<int, QWidget*>& details);
+        void updateRowDetailHeights();
+        void positionRowDetails();
+        int rowDetailHeight() const;
+
+        ShadTablePrivate* _mainTable{nullptr};
+        QList<ShadTablePrivate*> _pinnedTables;
+        int _expandColumn{-1};
+        std::function<void(int)> _expandHandler;
+        QHash<int, QPointer<QWidget>> _rowDetails;
+        QHash<int, int> _rowDetailHeights;
+        QList<int> _resizedRows;
 
         ShadTableHeader* _header{nullptr};
         ShadTableDelegate* _delegate{nullptr};

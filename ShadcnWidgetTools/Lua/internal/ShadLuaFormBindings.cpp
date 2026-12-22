@@ -372,7 +372,11 @@ namespace
         });
 
         // new(code, parent) 或 new(parent)
-        ShadLuaClass<ShadCodeEditor>("CodeEditor").constructor(&ShadLuaBind::newWithText<ShadCodeEditor>);
+        ShadLuaClass<ShadCodeEditor> codeEditor("CodeEditor");
+        codeEditor.constructor(&ShadLuaBind::newWithText<ShadCodeEditor>);
+        codeEditor.method("getMatchCount", &ShadCodeEditor::getMatchCount);
+        codeEditor.method("setFolded", &ShadCodeEditor::setFolded);
+        codeEditor.method("isFolded", &ShadCodeEditor::isFolded);
 
         ShadLuaClass<ShadRichTextEditor> richTextEditor("RichTextEditor");
         richTextEditor.constructor(&ShadLuaBind::newWithParent<ShadRichTextEditor>);

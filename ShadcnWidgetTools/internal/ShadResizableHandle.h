@@ -6,7 +6,7 @@
 class QPaintEvent;
 class QSplitter;
 
-// ShadResizable 的拖动手柄：中间 1px bg-border 分隔线，可选 withHandle 抓手
+// ShadResizable 的拖动手柄：中间 1px border 色分隔线，可选 withHandle 抓手
 class ShadResizableHandle : public QSplitterHandle
 {
     Q_OBJECT

@@ -49,17 +49,16 @@ class SHADCN_EXPORT ShadAlert : public QWidget
         void setTextSelectable(bool selectable);
         bool isTextSelectable() const;
 
-        // 右上角的操作组件（例如按钮），旧组件会被删除，传 nullptr 只移除；设置后文字右侧预留 72px（pr-18）
+        // 右上角的操作组件（例如按钮），旧组件会被删除，传 nullptr 只移除；设置后文字右侧预留 72px
         void setAction(QWidget* action);
         QWidget* getAction() const;
 
         // 自定义颜色，覆盖变体颜色：分别设置亮色与暗色主题下的背景、边框与前景（标题与图标）颜色，描述保持 muted-foreground
-        // 对应 shadcn 示例中的 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50
         void setCustomColors(ShadThemeType::ThemeMode themeMode, const QColor& background, const QColor& border, const QColor& foreground);
         void clearCustomColors();
 
         // 不使用内部布局，按宽度手动计算高度：计算前把宽度夹到 maximumWidth 以内
-        // （QWidgetItem 计算带布局组件的高度时不会考虑最大宽度，设置 max-w 后高度会算小）
+        // （QWidgetItem 计算带布局组件的高度时不会考虑最大宽度，设置最大宽度后高度会算小）
         bool hasHeightForWidth() const override;
         int heightForWidth(int width) const override;
         QSize sizeHint() const override;

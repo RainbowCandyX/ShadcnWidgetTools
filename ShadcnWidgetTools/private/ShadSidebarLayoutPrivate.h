@@ -16,7 +16,7 @@ class QVBoxLayout;
 class ShadSidebar;
 class ShadSidebarLayout;
 
-// 主内容区：普通变体铺满 bg-background；Inset 变体在内容区四周留出边距，并在边距内绘制 rounded-xl shadow-sm 的卡片
+// 主内容区：普通变体铺满 background 色；Inset 变体在内容区四周留出边距，并在边距内绘制带圆角与阴影的卡片
 class ShadSidebarInsetArea : public QWidget
 {
     public:
@@ -41,12 +41,11 @@ class ShadSidebarLayoutPrivate : public QObject
         ShadSidebarLayoutPrivate();
         ~ShadSidebarLayoutPrivate() override;
 
-        // m-2
         static constexpr int kInsetMargin = 8;
 
         // 按侧栏的位置重新排列侧栏与主内容区
         void arrange();
-        // Inset 变体时主内容区的边距：靠侧栏一侧由侧栏的 p-2 提供，侧栏宽度为 0 时补上
+        // Inset 变体时主内容区的边距：靠侧栏一侧由侧栏的内边距提供，侧栏宽度为 0 时补上
         void updateInsetMargins();
         void connectSidebar();
         void disconnectSidebar();

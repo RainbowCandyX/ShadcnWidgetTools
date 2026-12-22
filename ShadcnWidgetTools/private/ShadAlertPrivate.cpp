@@ -14,18 +14,15 @@
 
 namespace
 {
-    // 1px 边框 + px-4 py-3
     constexpr int kBorderWidth = 1;
     constexpr int kPaddingX = 16;
     constexpr int kPaddingY = 12;
-    // 图标 size-4，与文字间距 gap-x-2.5
     constexpr int kIconSize = 16;
     constexpr int kIconGap = 10;
-    // 有操作组件时右内边距 pr-18，操作组件位于 top-2.5 right-3
+    // 有操作组件时的右内边距与操作组件位置
     constexpr int kActionPaddingRight = 72;
     constexpr int kActionTop = 10;
     constexpr int kActionRight = 12;
-    // 标题与描述间距 gap-0.5
     constexpr int kTextGap = 2;
 } // namespace
 
@@ -44,7 +41,7 @@ const ShadAlertPrivate::CustomColors& ShadAlertPrivate::currentCustomColors() co
 
 QColor ShadAlertPrivate::backgroundColor() const
 {
-    // 两种变体都是 bg-card
+    // 两种变体都使用 card 底色
     const QColor custom = currentCustomColors().background;
     return custom.isValid() ? custom : shadTheme->getColor(ShadThemeType::Card);
 }
@@ -67,7 +64,7 @@ QColor ShadAlertPrivate::foregroundColor() const
 
 QColor ShadAlertPrivate::descriptionColor() const
 {
-    // destructive 变体描述为 text-destructive/90，其余为 text-muted-foreground
+    // destructive 变体描述为 90% 不透明度的 destructive 色，其余为 muted-foreground
     if (_variant == ShadAlertType::Destructive && !currentCustomColors().foreground.isValid())
     {
         return ShadStyleHelper::withAlpha(shadTheme->getColor(ShadThemeType::Destructive), 0.9);
@@ -93,7 +90,7 @@ void ShadAlertPrivate::updateContent()
     _descriptionLabel->setPalette(descriptionPalette);
     _titleLabel->setVisible(!_titleLabel->text().isEmpty());
     _descriptionLabel->setVisible(!_descriptionLabel->text().isEmpty());
-    // 只有一行文字时，保证操作组件上下各留出 top-2.5 的距离而不超出卡片
+    // 只有一行文字时，保证操作组件上下各留出 10px 的距离而不超出卡片
     if (_action.isNull())
     {
         q->setMinimumHeight(0);
@@ -111,7 +108,7 @@ void ShadAlertPrivate::updateContent()
 
 QMargins ShadAlertPrivate::textMargins() const
 {
-    // 有图标时文字从图标右侧开始（grid-cols-[auto_1fr]）
+    // 有图标时文字从图标右侧开始
     const int left = kBorderWidth + kPaddingX + (_icon != ShadIconType::None ? kIconSize + kIconGap : 0);
     const int right = kBorderWidth + (_action.isNull() ? kPaddingX : kActionPaddingRight);
     return QMargins(left, kBorderWidth + kPaddingY, right, kBorderWidth + kPaddingY);

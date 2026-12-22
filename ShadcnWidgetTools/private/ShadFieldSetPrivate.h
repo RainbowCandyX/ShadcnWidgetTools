@@ -20,7 +20,6 @@ class ShadFieldSetPrivate
         ShadFieldSetPrivate();
         ~ShadFieldSetPrivate();
 
-        // 标题下方 mb-3，说明 -mt-1.5，内容区与上方 gap-6
         static constexpr int kLegendGap = 12;
         static constexpr int kDescriptionGap = 6;
         static constexpr int kContentGap = 24;

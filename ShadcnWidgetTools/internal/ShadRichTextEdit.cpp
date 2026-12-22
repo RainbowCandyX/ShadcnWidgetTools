@@ -30,6 +30,7 @@
 #include "ShadStyleHelper.h"
 #include "ShadTextContextMenu.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 namespace
 {
@@ -88,6 +89,7 @@ ShadRichTextEdit::ShadRichTextEdit(QWidget* parent)
 {
     setFrameShape(QFrame::NoFrame);
     viewport()->setAutoFillBackground(false);
+    ShadTouchScroller::install(this);
 }
 
 ShadRichTextEdit::~ShadRichTextEdit()

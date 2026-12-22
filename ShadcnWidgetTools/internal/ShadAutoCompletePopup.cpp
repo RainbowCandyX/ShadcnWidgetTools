@@ -15,6 +15,7 @@
 #include <QtGlobal>
 
 #include "ShadDef.h"
+#include "ShadMotion.h"
 #include "ShadPopupEffect.h"
 #include "ShadScrollArea.h"
 #include "ShadScrollBar.h"
@@ -117,7 +118,7 @@ void ShadAutoCompletePopup::open()
     show();
     raise();
     scrollToHighlight();
-    _openAnimation->start();
+    ShadMotion::start(_openAnimation);
 }
 
 void ShadAutoCompletePopup::updatePopupGeometry()

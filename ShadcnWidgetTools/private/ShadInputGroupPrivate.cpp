@@ -151,7 +151,7 @@ void ShadInputGroupPrivate::relayout()
         const QRect logicalRect = hasFocusMargin(widget) ? logicalBody.adjusted(-margin, -margin, margin, margin) : logicalBody;
         widget->setGeometry(ShadStyleHelper::visualRect(direction, bounds, logicalRect));
     };
-    // 上下附加区：px-3 起始侧对齐，弹性空白平分剩余宽度
+    // 上下附加区：起始侧对齐，弹性空白平分剩余宽度
     const auto layoutBlockRow = [&](ShadInputGroupType::AddonPosition position, int top)
     {
         const QList<Addon> items = addons(position);
@@ -202,7 +202,7 @@ void ShadInputGroupPrivate::relayout()
         top += rowHeight(ShadInputGroupType::BlockStart);
     }
 
-    // 行内附加区与输入框：附加区 pl-3 / pr-3（含按钮时向外收），输入框靠近附加区一侧为 pl-2 / pr-2
+    // 行内附加区与输入框：附加区留内边距（含按钮时向外收），输入框靠近附加区一侧的内边距较小
     const int controlHeight = controlRowHeight();
     const int inputPadding = isLineEdit() ? kAddonPadding : 0;
     int controlLeft = inner.left() + inputPadding;

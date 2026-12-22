@@ -141,7 +141,6 @@ void ShadExpander::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     using namespace ShadStyleHelper;
-    // rounded-lg border bg-card
     const QRectF body(rect());
     const qreal radius = shadTheme->getRadius(ShadThemeType::Large);
     QPainter painter(this);

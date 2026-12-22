@@ -18,13 +18,12 @@
 
 namespace
 {
-    // shadow-sm 预留边距，与可聚焦组件的焦点环边距一致，便于对齐
+    // 阴影预留边距，与可聚焦组件的焦点环边距一致，便于对齐
     constexpr int kShadowMargin = ShadStyleHelper::kFocusRingWidth;
     constexpr int kBorderWidth = 1;
-    // 内边距与区块间距，对应 py-6 px-6 gap-6
     constexpr int kPadding = 24;
     constexpr int kSectionGap = 24;
-    // 标题与描述间距，对应 CardHeader gap-1.5
+    // 标题与描述间距，对应 CardHeader
     constexpr int kHeaderGap = 6;
 } // namespace
 
@@ -154,7 +153,6 @@ void ShadCard::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     using namespace ShadStyleHelper;
-    // 对应 bg-card rounded-xl border shadow-sm
     const QRectF bodyRect = insetRect(rect(), kShadowMargin);
     const qreal radius = shadTheme->getRadius(ShadThemeType::ExtraLarge);
     QPainter painter(this);

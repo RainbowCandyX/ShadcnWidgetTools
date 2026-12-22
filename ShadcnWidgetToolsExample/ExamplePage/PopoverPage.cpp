@@ -16,9 +16,9 @@
 
 namespace
 {
-    // popover-demo 的 w-80
+    // popover-demo 的浮层宽度
     constexpr int kFormPopoverWidth = 320;
-    // 表单标签列宽，对应 grid-cols-3 的一列
+    // 表单标签列宽
     constexpr int kFormLabelWidth = 80;
 
     // 演示方向与对齐时浮层里的说明文字
@@ -67,7 +67,7 @@ PopoverPage::PopoverPage(QWidget* parent)
         {[] { return tr("高度"); }, QStringLiteral("25px")},
         {[] { return tr("最大高度"); }, QStringLiteral("none")},
     };
-    // 字段之间 gap-2，扣除输入框上下的焦点环边距
+    // 字段间距扣除输入框上下的焦点环边距
     formPopover->contentLayout()->setSpacing(8 - 2 * ExampleLayout::kFocusRingWidth);
     for (const Field& field : fields)
     {

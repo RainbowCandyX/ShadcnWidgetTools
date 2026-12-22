@@ -17,6 +17,7 @@
 #include <QVariantAnimation>
 #include <QtCore/qnamespace.h>
 
+#include "ShadMotion.h"
 #include "ShadPopupEffect.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -25,17 +26,13 @@ namespace
 {
     constexpr int kShadowMargin = 12;
     constexpr int kBorderWidth = 1;
-    // p-2 pr-2.5
     constexpr int kPaddingLeft = 8;
     constexpr int kPaddingRight = 10;
     constexpr int kPaddingY = 8;
-    // mt-1.5
     constexpr int kSideOffset = 6;
     constexpr int kScreenMargin = 8;
     constexpr int kAnimationDurationMs = 150;
-    // zoom-in-90
     constexpr qreal kOpenScale = 0.9;
-    // slide-in-from-right-52
     constexpr int kSlideDistance = 208;
 } // namespace
 
@@ -161,7 +158,7 @@ void ShadNavigationMenuViewport::showContent(QWidget* content, int step, const Q
         _openPixmap = ShadStyleHelper::grabContent(_body);
         _body->hide();
         _isFocusPending = focusContent;
-        _openAnimation->start();
+        ShadMotion::start(_openAnimation);
         return;
     }
     _switchSign = step >= 0 ? 1 : -1;
@@ -177,7 +174,7 @@ void ShadNavigationMenuViewport::showContent(QWidget* content, int step, const Q
         focusFirstChild();
     }
     update();
-    _switchAnimation->start();
+    ShadMotion::start(_switchAnimation);
 }
 
 bool ShadNavigationMenuViewport::eventFilter(QObject* watched, QEvent* event)
@@ -218,14 +215,12 @@ void ShadNavigationMenuViewport::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
     if (_openProgress < 1.0)
     {
-        // origin-top-center
         const qreal scale = kOpenScale + (1.0 - kOpenScale) * _openProgress;
         const QPointF origin(card.center().x(), card.top());
         painter.translate(origin);
         painter.scale(scale, scale);
         painter.translate(-origin);
     }
-    // rounded-md border bg-popover shadow
     drawShadowSm(&painter, card, radius);
     ShadPopupEffect::paintBackdrop(&painter, this, card, radius);
     fillRoundedRect(&painter, card, radius, shadTheme->getColor(ShadThemeType::Popover));

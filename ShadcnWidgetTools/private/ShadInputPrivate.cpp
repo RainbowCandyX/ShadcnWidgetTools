@@ -16,12 +16,11 @@ namespace
 {
     // 1px 边框 + 焦点环边距
     constexpr int kBodyInset = 1 + ShadStyleHelper::kFocusRingWidth;
-    // 水平内边距，对应 px-3
+    // 水平内边距
     constexpr int kPaddingX = 12;
-    // 前置图标 size-4，与文字间距 gap-2
     constexpr int kLeadingIconSize = 16;
     constexpr int kLeadingIconGap = 8;
-    // 尾部按钮 size-6，图标 size-3.5，距右边框 6px，与文字间距 4px
+    // 尾部按钮 24px，图标 14px，距右边框 6px，与文字间距 4px
     constexpr int kTrailingButtonSize = 24;
     constexpr int kTrailingIconSize = 14;
     constexpr int kTrailingRightGap = 6;
@@ -183,7 +182,7 @@ void ShadInputPrivate::paintDecorations(QPainter* painter) const
         return;
     }
     const QRectF buttonRect = trailingButtonRect();
-    // 对应 InputGroupButton：ghost 风格，hover:bg-accent（暗色 accent/50），圆角 radius - 5px
+    // 对应 InputGroupButton：ghost 风格，悬停为 accent 底色（暗色 50% 不透明度），圆角 radius - 5px
     if (_isTrailingHovered)
     {
         const QColor accent = shadTheme->getColor(ShadThemeType::Accent);

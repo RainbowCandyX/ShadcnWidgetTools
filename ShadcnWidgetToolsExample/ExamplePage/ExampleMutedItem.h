@@ -6,7 +6,7 @@
 class QHBoxLayout;
 class QPaintEvent;
 
-// 示例用的横向条目容器，近似 shadcn Item variant="muted"：bg-muted/50 rounded-lg p-4 gap-4
+// 示例用的横向条目容器，近似 shadcn Item variant="muted"
 // 组件库没有 Item 组件，只在示例页中使用；内容放入 itemLayout()
 class ExampleMutedItem : public QWidget
 {

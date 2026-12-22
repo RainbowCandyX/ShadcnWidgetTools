@@ -32,14 +32,12 @@
 
 namespace
 {
-    // p-6；圆形图标区 size-10 rounded-full，图标 size-5
     constexpr int kPadding = 24;
     constexpr int kIconCircleSize = 40;
     constexpr int kIconSize = 20;
-    // 图标与标题 gap-3，标题与描述 gap-1
     constexpr int kIconGap = 12;
     constexpr int kTextGap = 4;
-    // 标题 text-sm font-medium（行高 20），描述 text-xs（行高 16）
+    // 标题行高 20，描述行高 16
     constexpr int kTitlePixelSize = 14;
     constexpr int kTitleLineHeight = 20;
     constexpr int kDescriptionPixelSize = 12;
@@ -406,7 +404,7 @@ void ShadFileDropZone::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // 悬停与拖入时 bg-muted/50；拖入时边框变为 ring 色，键盘聚焦时为实线 ring 边框加焦点环
+    // 悬停与拖入时背景为半透明 muted 色；拖入时边框变为 ring 色，键盘聚焦时为实线 ring 边框加焦点环
     const qreal highlight = d->_isDragOver ? 1.0 : d->_hoverTransition->value();
     fillRoundedRect(&painter, card, radius, withAlpha(shadTheme->getColor(ShadThemeType::Muted), 0.5 * highlight));
     if (showFocusRing)

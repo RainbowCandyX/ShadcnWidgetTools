@@ -23,6 +23,7 @@
 #include "ShadScrollBar.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadLogView::ShadLogView(QWidget* parent)
     : QPlainTextEdit(parent), d_ptr(new ShadLogViewPrivate())
@@ -60,6 +61,7 @@ ShadLogView::ShadLogView(QWidget* parent)
         d->applyThemeColors();
         d->rebuild();
     });
+    ShadTouchScroller::install(this);
 }
 
 ShadLogView::~ShadLogView()

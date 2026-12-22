@@ -21,7 +21,6 @@
 
 namespace
 {
-    // w-80
     constexpr int kProfileCardWidth = 320;
     constexpr int kHintCardWidth = 200;
 

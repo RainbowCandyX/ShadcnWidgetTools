@@ -25,11 +25,13 @@ class ShadScrollAreaPrivate
         void syncScrollBar(QScrollBar* source, ShadScrollBar* overlay);
         // 根据视口位置与悬停状态更新覆盖滚动条的几何与可见性
         void updateOverlayBars();
+        void setTouchScrolling(bool isScrolling);
 
         ShadScrollBar* _verticalBar{nullptr};
         ShadScrollBar* _horizontalBar{nullptr};
         QTimer* _hideTimer{nullptr};
         bool _isHovered{false};
+        bool _isTouchScrolling{false};
 };
 
 #endif // SHADSCROLLAREAPRIVATE_H

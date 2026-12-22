@@ -32,6 +32,9 @@ class ShadThemePrivate
         ShadThemeType::PageTransitionStyle _pageTransitionStyle{ShadThemeType::Slide};
         bool _isThemeTransitionEnabled{true};
         int _themeTransitionDuration{300};
+        bool _isReducedMotion{false};
+        bool _isFollowSystemMotion{true};
+        bool _isTouchScrollEnabled{true};
         static constexpr int kWindowEffectCount = ShadWindowType::LiquidGlass + 1;
         static constexpr qreal kMutedTextOpacityThreshold = 0.5;
 
@@ -52,6 +55,10 @@ class ShadThemePrivate
         // 与当前主题相同时不处理
         void applyThemeMode(ShadThemeType::ThemeMode themeMode);
         void onSystemColorSchemeChanged(Qt::ColorScheme colorScheme);
+        // Qt 低于 6.12 时始终为 false
+        static bool systemReducedMotion();
+        void applyReducedMotion(bool reduced);
+        void syncSystemMotion();
         bool isEffectActive() const;
         bool isEffectBackgroundTranslucent() const;
         // 随组件不透明度变化的颜色

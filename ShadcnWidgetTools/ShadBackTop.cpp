@@ -14,6 +14,7 @@
 #include "ShadBackTopPrivate.h"
 #include "ShadDef.h"
 #include "ShadIconType.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 
 ShadBackTop::ShadBackTop(QAbstractScrollArea* target)
@@ -156,7 +157,7 @@ void ShadBackTop::scrollToTop()
     d->_scrollAnimation->setStartValue(scrollBar->value());
     d->_scrollAnimation->setEndValue(scrollBar->minimum());
     d->_scrollAnimation->setDuration(d->_durationMs);
-    d->_scrollAnimation->start();
+    ShadMotion::start(d->_scrollAnimation);
 }
 
 bool ShadBackTop::eventFilter(QObject* watched, QEvent* event)

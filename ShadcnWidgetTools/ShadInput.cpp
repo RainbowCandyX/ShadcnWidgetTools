@@ -21,7 +21,7 @@
 
 namespace
 {
-    // h-9 可视高度
+    // 可视高度
     constexpr int kInputHeight = 36;
 } // namespace
 
@@ -252,7 +252,7 @@ void ShadInput::paintEvent(QPaintEvent* event)
         QPainter painter(this);
         painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
         painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
-        // 嵌入输入组时外框、焦点环由输入组绘制（InputGroupInput：border-0 bg-transparent shadow-none ring-0）
+        // 嵌入输入组时外框、焦点环由输入组绘制（对应 InputGroupInput）
         if (!isEmbedded(this))
         {
             drawShadowXs(&painter, bodyRect, radius, edges);
@@ -266,7 +266,7 @@ void ShadInput::paintEvent(QPaintEvent* event)
                 borderColor = shadTheme->getColor(ShadThemeType::Destructive);
             }
             strokeRoundedRect(&painter, bodyRect, radius, borderColor, edges);
-            // 输入框获得焦点即显示焦点环（浏览器对文本框的 :focus-visible 行为）；错误态常驻 destructive 焦点环
+            // 输入框获得焦点即显示焦点环（与浏览器对文本框的处理一致）；错误态常驻 destructive 焦点环
             if (isFocused || d->_isInvalid)
             {
                 drawFocusRing(&painter, bodyRect, radius, focusRingColor(d->_isInvalid), edges);

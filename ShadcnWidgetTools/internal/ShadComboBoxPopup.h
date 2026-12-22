@@ -41,9 +41,7 @@ class ShadComboBoxList : public QWidget
     Q_OBJECT
 
     public:
-        // 对应 py-1.5 + text-sm 行高
         static constexpr int kItemHeight = 32;
-        // 对应 p-1
         static constexpr int kPadding = 4;
 
         explicit ShadComboBoxList(QWidget* parent = nullptr);
@@ -151,7 +149,7 @@ class ShadComboBoxPopup : public QWidget
         void handleTypeahead(const QString& text);
         void activateHighlighted();
         void scrollToHighlight();
-        // 卡片在弹出层中的区域（含打开动画的位移），四周留给 shadow-md
+        // 卡片在弹出层中的区域（含打开动画的位移），四周留给阴影
         QRect cardRect() const;
         int searchBarHeight() const;
         int maxListHeight() const;

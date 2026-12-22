@@ -15,7 +15,7 @@ class QMouseEvent;
 class QPaintEvent;
 class QPainter;
 
-// ShadTable 的表头，对应 TableHead：h-10 px-2 font-medium，下方 1px 边框，不对外导出
+// ShadTable 的表头，对应 TableHead：medium 字重，下方 1px 边框，不对外导出
 // 可排序列显示 ghost 按钮（文字 + 排序图标），行选择列显示全选复选框
 // 开启拖动调整列宽后：列的结束边缘左右 4px 为拖动把手，悬停时显示 2px border 色竖条，拖动中为 primary 色，双击发出重置请求
 // 本类只发出请求信号，实际列宽由使用方设置（ShadTable 保存拖动后的宽度并重新分配其余列）
@@ -24,9 +24,7 @@ class ShadTableHeader : public QHeaderView
     Q_OBJECT
 
     public:
-        // 对应 h-10
         static constexpr int kHeaderHeight = 40;
-        // 对应 px-2
         static constexpr int kCellPaddingX = 8;
         // 拖动调整时的最小列宽
         static constexpr int kMinimumResizeWidth = 48;
@@ -39,6 +37,7 @@ class ShadTableHeader : public QHeaderView
         // column 为 -1 时没有排序列
         void setSortState(int column, Qt::SortOrder order);
         void setSelectionColumn(int column);
+        void setFilterColumns(const QSet<int>& filterable, const QSet<int>& filtered);
 
         // 表头内容所需宽度（含内边距），用于计算列宽
         int contentWidth(int column) const;
@@ -63,6 +62,8 @@ class ShadTableHeader : public QHeaderView
     Q_SIGNALS:
         void sortClicked(int column);
         void selectAllClicked();
+        // buttonRect 为视口坐标
+        void filterClicked(int column, const QRect& buttonRect);
         // 拖动中按鼠标位置计算的新列宽（不小于 kMinimumResizeWidth）
         void columnResizing(int column, int width);
         // 拖动结束，width 为该列当前宽度
@@ -82,6 +83,10 @@ class ShadTableHeader : public QHeaderView
     private:
         // 可排序列 ghost 按钮在表头中的区域
         QRect sortButtonRect(int column) const;
+        // 文字靠结束侧的列位于文字之前，其余位于文字之后
+        QRect filterButtonRect(int column) const;
+        int filterColumnAt(const QPoint& pos) const;
+        void setHoveredFilterColumn(int column);
         // 行选择列复选框在表头中的区域
         QRect checkboxRect() const;
         QRect sectionRect(int column) const;
@@ -112,6 +117,10 @@ class ShadTableHeader : public QHeaderView
         int _selectionColumn{-1};
         int _hoveredSortColumn{-1};
         int _pressedSortColumn{-1};
+        QSet<int> _filterableColumns;
+        QSet<int> _filteredColumns;
+        int _hoveredFilterColumn{-1};
+        int _pressedFilterColumn{-1};
         bool _isCheckboxPressed{false};
         bool _isMoveEnabled{false};
         QSet<int> _nonMovableColumns;

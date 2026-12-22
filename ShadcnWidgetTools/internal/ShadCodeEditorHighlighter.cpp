@@ -1,12 +1,54 @@
 #include "ShadCodeEditorHighlighter.h"
 
+#include <QChar>
 #include <QColor>
 #include <QList>
 #include <QTextCharFormat>
 #include <QTextDocument>
 #include <QtGlobal>
 
+#include "ShadCodeEditorBlockData.h"
 #include "ShadTheme.h"
+
+namespace
+{
+    bool isBracket(QChar character)
+    {
+        return QStringLiteral("()[]{}").contains(character);
+    }
+
+    // JSON 键按 Constant 着色，以引号开头
+    bool isTextSpan(const QString& text, const ShadCodeHighlighter::Span& span)
+    {
+        return span.kind == ShadCodeHighlighter::TokenKind::String || span.kind == ShadCodeHighlighter::TokenKind::Comment || (span.start < text.size() && text.at(span.start) == QLatin1Char('"'));
+    }
+
+    QList<ShadCodeEditorBlockData::Bracket> collectBrackets(const QString& text, const QList<ShadCodeHighlighter::Span>& spans)
+    {
+        QList<ShadCodeEditorBlockData::Bracket> brackets;
+        qsizetype spanIndex = 0;
+        for (int position = 0; position < text.size(); ++position)
+        {
+            if (!isBracket(text.at(position)))
+            {
+                continue;
+            }
+            while (spanIndex < spans.size() && spans.at(spanIndex).start + spans.at(spanIndex).length <= position)
+            {
+                ++spanIndex;
+            }
+            if (spanIndex < spans.size() && spans.at(spanIndex).start <= position && isTextSpan(text, spans.at(spanIndex)))
+            {
+                continue;
+            }
+            ShadCodeEditorBlockData::Bracket bracket;
+            bracket.position = position;
+            bracket.character = text.at(position);
+            brackets.append(bracket);
+        }
+        return brackets;
+    }
+} // namespace
 
 ShadCodeEditorHighlighter::ShadCodeEditorHighlighter(QTextDocument* document)
     : QSyntaxHighlighter(document)
@@ -51,4 +93,12 @@ void ShadCodeEditorHighlighter::highlightBlock(const QString& text)
         setFormat(span.start, span.length, format);
     }
     setCurrentBlockState(state);
+
+    ShadCodeEditorBlockData* blockData = static_cast<ShadCodeEditorBlockData*>(currentBlockUserData());
+    if (blockData == nullptr)
+    {
+        blockData = new ShadCodeEditorBlockData();
+        setCurrentBlockUserData(blockData);
+    }
+    blockData->brackets = collectBrackets(text, spans);
 }

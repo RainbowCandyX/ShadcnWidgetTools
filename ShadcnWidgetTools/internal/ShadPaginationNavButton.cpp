@@ -16,11 +16,10 @@
 
 namespace
 {
-    // default 尺寸 h-9；图标 size-4，图标与文字 gap-2
+    // default 尺寸
     constexpr int kButtonHeight = 36;
     constexpr int kIconSize = 16;
     constexpr int kIconGap = 8;
-    // 箭头一侧 pl-2 / pr-2，文字一侧 has-[>svg]:px-3
     constexpr int kIconSidePadding = 8;
     constexpr int kTextSidePadding = 12;
 } // namespace

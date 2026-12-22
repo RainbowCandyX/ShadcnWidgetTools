@@ -1,5 +1,9 @@
 #include "ShadThemePrivate.h"
 
+#include <QtGlobal>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+#include <QAccessibilityHints>
+#endif
 #include <QGuiApplication>
 #include <QStyleHints>
 
@@ -165,7 +169,7 @@ void ShadThemePrivate::applyThemeMode(ShadThemeType::ThemeMode themeMode)
     {
         return;
     }
-    if (_isThemeTransitionEnabled && _themeTransitionDuration > 0)
+    if (_isThemeTransitionEnabled && _themeTransitionDuration > 0 && !_isReducedMotion)
     {
         ShadThemeTransition::start(_themeTransitionDuration);
     }
@@ -216,4 +220,34 @@ void ShadThemePrivate::onSystemColorSchemeChanged(Qt::ColorScheme colorScheme)
         return;
     }
     applyThemeMode(colorScheme == Qt::ColorScheme::Dark ? ShadThemeType::Dark : ShadThemeType::Light);
+}
+
+bool ShadThemePrivate::systemReducedMotion()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+    return qGuiApp != nullptr && QGuiApplication::styleHints()->accessibility()->motionPreference() == Qt::MotionPreference::ReducedMotion;
+#else
+    return false;
+#endif
+}
+
+void ShadThemePrivate::applyReducedMotion(bool reduced)
+{
+    Q_Q(ShadTheme);
+    if (_isReducedMotion == reduced)
+    {
+        return;
+    }
+    _isReducedMotion = reduced;
+    Q_EMIT q->reducedMotionChanged(reduced);
+}
+
+void ShadThemePrivate::syncSystemMotion()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+    if (_isFollowSystemMotion)
+    {
+        applyReducedMotion(systemReducedMotion());
+    }
+#endif
 }

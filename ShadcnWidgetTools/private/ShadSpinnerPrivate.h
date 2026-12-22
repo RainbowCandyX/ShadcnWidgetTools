@@ -19,7 +19,6 @@ class ShadSpinnerPrivate
         ShadSpinnerPrivate();
         ~ShadSpinnerPrivate();
 
-        // size-4
         static constexpr int kDefaultSize = 16;
 
         // 设置为旋转且控件可见时运行动画，否则停止并回到初始角度

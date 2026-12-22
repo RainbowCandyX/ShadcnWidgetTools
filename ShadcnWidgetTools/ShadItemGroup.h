@@ -10,8 +10,8 @@ class QChildEvent;
 class ShadItem;
 
 // 列表项分组，对应 shadcn ItemGroup / ItemSeparator：列表项纵向排列，宽度随父布局拉伸
-// 间距 gap-4；组内有 Small 尺寸的列表项时为 gap-2.5，有 ExtraSmall 时为 gap-2；列表项改变尺寸后自动更新
-// 分隔线为 1px 横线，上下各 my-2，左右与列表项的可视边缘对齐
+// 间距 16px；组内有 Small 尺寸的列表项时为 10px，有 ExtraSmall 时为 8px；列表项改变尺寸后自动更新
+// 分隔线为 1px 横线，上下各 8px，左右与列表项的可视边缘对齐
 class ShadItemGroupPrivate;
 
 class SHADCN_EXPORT ShadItemGroup : public QWidget

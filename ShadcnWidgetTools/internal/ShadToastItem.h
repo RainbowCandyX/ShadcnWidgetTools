@@ -37,7 +37,7 @@ class ShadToastItem : public QWidget
         void setMoveDuration(int msecs);
         // 是否已经被摆放过（新建的 toast 需要先放到入场起点）
         bool isPlaced() const;
-        // 收起堆叠时后面的 toast 隐藏内容（对应 data-behind:opacity-0）
+        // 收起堆叠时后面的 toast 隐藏内容
         void setContentVisible(bool visible);
         bool isExiting() const;
         // 移动到离场位置并同时淡出，结束后发出 exitFinished
@@ -45,7 +45,7 @@ class ShadToastItem : public QWidget
         // 整体不透明度，离场时由 1 渐变到 0，ShadToaster 绘制阴影时同步使用
         qreal opacity() const;
 
-        // rounded-2xl，随主题基础圆角变化
+        // 随主题基础圆角变化
         static int cardRadius();
 
     Q_SIGNALS:

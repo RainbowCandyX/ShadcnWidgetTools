@@ -57,7 +57,6 @@ class ShadAttachmentPrivate
             QRectF actionsRect;
         };
 
-        // 横向最小宽度，对应 min-w-40
         static constexpr int kHorizontalMinWidth = 160;
 
         static SizeMetrics sizeMetrics(ShadAttachmentType::Size size);
@@ -116,13 +115,13 @@ class ShadAttachmentPrivate
         ShadDropdownMenu* _contextMenu{nullptr};
         bool _isPressed{false};
         bool _isFocusVisible{false};
-        // 操作按钮通过键盘获得焦点时卡片同样显示焦点环（对应 focus-within）
+        // 操作按钮通过键盘获得焦点时卡片同样显示焦点环
         bool _isActionFocusVisible{false};
         ShadTransition* _hoverTransition{nullptr};
-        // LoaderCircle 旋转角度，对应 animate-spin（1s 匀速一圈）
+        // LoaderCircle 旋转角度（1s 匀速一圈）
         QVariantAnimation* _spinAnimation{nullptr};
         qreal _spinAngle{0.0};
-        // 扫光进度 0 到 1，对应 tw-shimmer 2s linear infinite
+        // 扫光进度 0 到 1，2s 匀速循环
         QVariantAnimation* _shimmerAnimation{nullptr};
         qreal _shimmerProgress{0.0};
 };

@@ -124,7 +124,7 @@ QWidget* SpinBoxPage::createField(const ExampleI18n::TextFunction& labelText, QW
     QWidget* container = new QWidget(this);
     QVBoxLayout* layout = new QVBoxLayout(container);
     layout->setContentsMargins(0, 0, 0, 0);
-    // gap-3 扣除输入框上方 3px 焦点环边距
+    // 间距扣除输入框上方 3px 焦点环边距
     layout->setSpacing(12 - ExampleLayout::kFocusRingWidth);
     ShadLabel* label = new ShadLabel(container);
     ExampleI18n::bind(label, [label, labelText]() { label->setText(labelText()); });

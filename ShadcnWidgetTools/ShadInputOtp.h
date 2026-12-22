@@ -18,7 +18,7 @@ class QMouseEvent;
 class QPaintEvent;
 
 // 验证码输入，对应 shadcn InputOTP（基于 input-otp）：一排格子，每格一个字符，格子按组相连，组之间显示减号分隔符
-// 格子 size-9 border-input，同组相邻格子共用边框，组的首尾为圆角，整组 shadow-xs；获得焦点时当前格为 border-ring 加 3px ring，空格显示闪烁的假光标
+// 同组相邻格子共用边框，组的首尾为圆角，整组带阴影；获得焦点时当前格为 ring 色边框加 3px ring，空格显示闪烁的假光标
 // 输入：输入字符后跳到下一格；左右方向键回到已输入的格子后输入会替换该格；Backspace 删除前一个字符，Delete 删除当前格，Home / End 跳到首尾
 // 值总是从第一格开始的连续字符串，不会出现中间空着的格子；Ctrl+V 从当前格开始粘贴，按 pattern 过滤并截断到总位数，Ctrl+C 复制整个值
 // RTL 下格子从右向左排列，左右方向键对调
@@ -66,10 +66,10 @@ class SHADCN_EXPORT ShadInputOtp : public QWidget
         void setInvalid(bool invalid);
         bool isInvalid() const;
 
-        // 每个格子的尺寸，默认 36 x 36（size-9）
+        // 每个格子的尺寸，默认 36 x 36
         void setSlotSize(const QSize& size);
         QSize getSlotSize() const;
-        // 格子内文字的像素大小，默认 14（text-sm）
+        // 格子内文字的像素大小，默认 14
         void setSlotTextPixelSize(int pixelSize);
         int getSlotTextPixelSize() const;
 

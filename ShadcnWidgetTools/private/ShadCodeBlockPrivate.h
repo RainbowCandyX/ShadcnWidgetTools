@@ -22,7 +22,7 @@ class ShadCodeBlock;
 class ShadCodeBlockView;
 class ShadScrollArea;
 
-// 操作区容器（CodeBlockActions）：悬浮在代码块右上角时，为每个按钮绘制 bg-background 与 ring-1 ring-foreground/10
+// 操作区容器（CodeBlockActions）：悬浮在代码块右上角时，为每个按钮绘制 background 底色与 10% 不透明度的 foreground 描边
 class ShadCodeBlockActions : public QWidget
 {
     public:
@@ -49,13 +49,13 @@ class ShadCodeBlockPrivate
 
         // 1px 边框
         static constexpr int kBorderWidth = 1;
-        // 操作按钮之间 gap-1；标题栏中的操作区 -me-1.5，向结束侧伸出 6px
+        // 标题栏中的操作区向结束侧伸出 6px
         static constexpr int kActionGap = 4;
         static constexpr int kActionEndOffset = 6;
-        // 标题与操作区之间 gap-2，标题图标与文字之间 me-1.5
+        // 标题与操作区之间、标题图标与文字之间的间距
         static constexpr int kHeaderGap = 8;
         static constexpr int kTitleIconGap = 6;
-        // 悬浮操作区的淡入时长（transition-opacity 默认 150ms）
+        // 悬浮操作区的淡入时长
         static constexpr int kFadeDurationMs = 150;
         // 复制成功后显示对勾的时长
         static constexpr int kCopiedResetMs = 2000;
@@ -63,20 +63,20 @@ class ShadCodeBlockPrivate
         // 各尺寸的间距与字号
         struct Metrics
         {
-            // 标题栏、代码区与底栏的左右内边距 px-4（sm 为 px-3）
+            // 标题栏、代码区与底栏的左右内边距
             int paddingX;
-            // 标题栏顶部、代码区上下与底栏底部的内边距 py-4（sm 为 py-3）
+            // 标题栏顶部、代码区上下与底栏底部的内边距
             int paddingY;
-            // 有标题栏时代码区顶部为 pt-2（sm 为 pt-1.5），有底栏时代码区底部为 pb-2
+            // 有标题栏时代码区顶部、有底栏时代码区底部的间距
             int headerGap;
             int footerGap;
-            // 标题行高、字号与图标尺寸：text-sm / size-4，sm 为 text-xs / size-3.5
+            // 标题行高、字号与图标尺寸
             int titleHeight;
             int titlePixelSize;
             int titleIconSize;
             // 代码字号
             int codePixelSize;
-            // 悬浮操作区距离右上角 top-3 end-3（sm 为 top-2 end-2）
+            // 悬浮操作区到右上角的距离
             int floatingInset;
         };
 

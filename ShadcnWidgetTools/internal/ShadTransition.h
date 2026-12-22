@@ -11,7 +11,7 @@ class QVariantAnimation;
 class QWidget;
 
 // 0 到 1 之间的状态过渡动画，数值变化时自动重绘目标组件
-// 默认 150ms + cubic-bezier(0.4, 0, 0.2, 1)，与 Tailwind transition 默认值一致
+// 默认 150ms + cubic-bezier(0.4, 0, 0.2, 1)
 class ShadTransition : public QObject
 {
     Q_OBJECT

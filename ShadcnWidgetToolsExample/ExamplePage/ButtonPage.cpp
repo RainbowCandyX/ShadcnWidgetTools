@@ -390,7 +390,7 @@ void ButtonPage::addButtonGroupSections(ShadToaster* toaster)
     });
     connect(voiceButton, &ShadButton::clicked, this, [voiceButton, messageInputGroup, updateMessagePlaceholder]()
     {
-        // 语音模式下禁用文字输入，按钮以 secondary 背景表示已开启（对应 data-[active=true]）
+        // 语音模式下禁用文字输入，按钮以 secondary 背景表示已开启
         const bool isVoiceEnabled = voiceButton->getVariant() != ShadButtonType::Secondary;
         voiceButton->setVariant(isVoiceEnabled ? ShadButtonType::Secondary : ShadButtonType::Ghost);
         messageInputGroup->getInput()->setEnabled(!isVoiceEnabled);

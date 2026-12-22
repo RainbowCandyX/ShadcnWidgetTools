@@ -16,7 +16,7 @@ namespace
 {
     constexpr int kIconSize = 14;
     constexpr int kDefaultHeight = 40;
-    // 按下时背景透明度，与 hover:bg-xxx/80 一致
+    // 按下时背景透明度
     constexpr qreal kPressedAlpha = 0.8;
 } // namespace
 

@@ -189,6 +189,61 @@
     </message>
 </context>
 <context>
+    <name>ShadCodeFindBar</name>
+    <message>
+        <source>无结果</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>表达式无效</source>
+        <translation>Invalid regex</translation>
+    </message>
+    <message>
+        <source>查找</source>
+        <translation>Find</translation>
+    </message>
+    <message>
+        <source>替换为</source>
+        <translation>Replace with</translation>
+    </message>
+    <message>
+        <source>显示或隐藏替换</source>
+        <translation>Toggle Replace</translation>
+    </message>
+    <message>
+        <source>区分大小写</source>
+        <translation>Match Case</translation>
+    </message>
+    <message>
+        <source>全字匹配</source>
+        <translation>Match Whole Word</translation>
+    </message>
+    <message>
+        <source>正则表达式</source>
+        <translation>Use Regular Expression</translation>
+    </message>
+    <message>
+        <source>上一个</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <source>下一个</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>替换</source>
+        <translation>Replace</translation>
+    </message>
+    <message>
+        <source>全部替换</source>
+        <translation>Replace All</translation>
+    </message>
+</context>
+<context>
     <name>ShadColorDialog</name>
     <message>
         <source>选择颜色</source>
@@ -277,12 +332,79 @@
         <source>已选择 %1 / %2 行</source>
         <translation>%1 of %2 row(s) selected.</translation>
     </message>
+    <message>
+        <source>清除筛选</source>
+        <translation>Clear filters</translation>
+    </message>
+</context>
+<context>
+    <name>ShadDataTableFilterPanel</name>
+    <message>
+        <source>清除</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>包含文字</source>
+        <translation>Contains</translation>
+    </message>
+    <message>
+        <source>（空）</source>
+        <translation>(Empty)</translation>
+    </message>
+    <message>
+        <source>最小值</source>
+        <translation>Minimum</translation>
+    </message>
+    <message>
+        <source>最大值</source>
+        <translation>Maximum</translation>
+    </message>
+    <message>
+        <source>开始日期</source>
+        <translation>Start date</translation>
+    </message>
+    <message>
+        <source>结束日期</source>
+        <translation>End date</translation>
+    </message>
 </context>
 <context>
     <name>ShadDatePicker</name>
     <message>
         <source>选择日期</source>
         <translation>Pick a date</translation>
+    </message>
+    <message>
+        <source>今天</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>昨天</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>最近 7 天</source>
+        <translation>Last 7 days</translation>
+    </message>
+    <message>
+        <source>最近 30 天</source>
+        <translation>Last 30 days</translation>
+    </message>
+    <message>
+        <source>本周</source>
+        <translation>This week</translation>
+    </message>
+    <message>
+        <source>本月</source>
+        <translation>This month</translation>
+    </message>
+    <message>
+        <source>上月</source>
+        <translation>Last month</translation>
+    </message>
+    <message>
+        <source>今年</source>
+        <translation>This year</translation>
     </message>
 </context>
 <context>

@@ -10,7 +10,7 @@ class ShadColorDialogPrivate
         ShadColorDialogPrivate();
         ~ShadColorDialogPrivate();
 
-        // 对话框宽度：取色面板 472 加左右 p-6
+        // 对话框宽度：取色面板 472 加左右内边距
         static constexpr int kDialogWidth = 520;
 
         ShadColorPicker* _picker{nullptr};

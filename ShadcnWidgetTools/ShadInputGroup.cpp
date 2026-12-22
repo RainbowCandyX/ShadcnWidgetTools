@@ -29,7 +29,6 @@
 
 namespace
 {
-    // 附加区图标 size-4，text-muted-foreground
     constexpr int kIconSize = 16;
     // 宽度由布局决定，没有附加区时的理想宽度
     constexpr int kDefaultInputWidth = 240;
@@ -110,7 +109,7 @@ ShadInputGroup::ShadInputGroup(ShadInputGroupType::Control control, QWidget* par
     Q_D(ShadInputGroup);
     d->q_ptr = this;
     d->_controlType = control;
-    // 对应 w-full：横向占满，高度由内容决定
+    // 横向占满，高度由内容决定
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     setCursor(Qt::IBeamCursor);
     QWidget* widget = nullptr;
@@ -233,7 +232,7 @@ QSize ShadInputGroup::minimumSizeHint() const
     Q_D(const ShadInputGroup);
     using Position = ShadInputGroupType::AddonPosition;
     const int margin = 2 * (ShadStyleHelper::kFocusRingWidth + 1);
-    // min-w-0：输入框可以收窄，附加区保持完整
+    // 输入框可以收窄，附加区保持完整
     const int inlineWidth = 2 * ShadInputGroupPrivate::kAddonPadding + d->rowWidth(Position::InlineStart) + d->rowWidth(Position::InlineEnd);
     return QSize(inlineWidth + margin, d->innerHeight() + margin);
 }
@@ -269,7 +268,7 @@ bool ShadInputGroup::eventFilter(QObject* watched, QEvent* event)
     Q_D(ShadInputGroup);
     if (watched == d->control() && (event->type() == QEvent::FocusIn || event->type() == QEvent::FocusOut))
     {
-        // 输入框焦点变化时外框切换 border-ring 与焦点环
+        // 输入框焦点变化时外框切换边框颜色与焦点环
         update();
     }
     else if (event->type() == QEvent::ShowToParent || event->type() == QEvent::HideToParent)
@@ -328,7 +327,7 @@ void ShadInputGroup::paintEvent(QPaintEvent* event)
     {
         fillRoundedRect(&painter, bodyRect, radius, withAlpha(shadTheme->getColor(ShadThemeType::Input), 0.3), edges);
     }
-    // 输入框聚焦：border-ring ring-[3px] ring-ring/50；错误态：border-destructive 与 destructive 焦点环
+    // 输入框聚焦：ring 色边框与焦点环；错误态：destructive 色边框与焦点环
     QColor borderColor = shadTheme->getColor(isFocused ? ShadThemeType::Ring : ShadThemeType::Input);
     if (d->_isInvalid)
     {

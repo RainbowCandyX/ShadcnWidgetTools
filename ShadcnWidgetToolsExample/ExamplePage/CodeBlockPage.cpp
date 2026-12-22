@@ -23,7 +23,6 @@ namespace
 {
     // 小尺寸示例并排显示
     constexpr int kSmallBlockWidth = 280 + 2 * ExampleLayout::kFocusRingWidth;
-    // max-h-72 与 max-h-64
     constexpr int kLogMaxHeight = 288;
     constexpr int kCollapsedHeight = 256;
     // 流式输出每次追加的字符数与间隔

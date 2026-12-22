@@ -18,7 +18,7 @@ class InputPage : public ExampleBasePage
         ~InputPage() override;
 
     private:
-        // 标签在上、输入组件在下的表单项，对应 grid gap-3
+        // 标签在上、输入组件在下的表单项
         QWidget* createField(ExampleI18n::TextFunction labelText, QWidget* field);
 };
 

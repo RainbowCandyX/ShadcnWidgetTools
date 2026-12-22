@@ -18,10 +18,10 @@ class ShadLabel;
 
 // 表单项，对应 shadcn Field / FieldLabel / FieldContent / FieldTitle / FieldDescription / FieldError：标签、控件、说明与错误信息
 // 标签为 ShadLabel 并关联控件：点击标签聚焦或切换控件，控件禁用时标签半透明
-// 竖排（默认）：标签、控件、说明、错误依次排列，间距 gap-3；文字与控件的可视边缘对齐（扣除控件四周 3px 焦点环边距）
-// 横排：标签、说明与错误组成一列（gap-1），与控件左右并排；没有说明时垂直居中，有说明时顶部对齐
+// 竖排（默认）：标签、控件、说明、错误依次排列；文字与控件的可视边缘对齐（扣除控件四周 3px 焦点环边距）
+// 横排：标签、说明与错误组成一列，与控件左右并排；没有说明时垂直居中，有说明时顶部对齐
 // 错误态（setInvalid）：标签为 destructive 色，并同步设置控件的 invalid 属性（ShadInput、ShadCheckbox、ShadComboBox 等）
-// 选择卡片（setChoiceCard）：整个表单项为带边框的圆角卡片（p-3），悬停 bg-muted/50，控件选中时 bg-primary/5 border-primary/30，
+// 选择卡片（setChoiceCard）：整个表单项为带边框的圆角卡片，悬停为半透明 muted 色，控件选中时背景与边框为半透明 primary 色，
 // 控件通过键盘获得焦点时卡片显示焦点环，点击卡片任意位置切换控件；用于复选框、单选框与开关
 class ShadFieldPrivate;
 
@@ -50,7 +50,7 @@ class SHADCN_EXPORT ShadField : public QWidget
         void setControl(QWidget* control);
         QWidget* getControl() const;
 
-        // 说明文字，text-sm text-muted-foreground，自动换行；为空时不显示
+        // 说明文字，muted-foreground 色，自动换行；为空时不显示
         void setDescription(const QString& description);
         QString getDescription() const;
 

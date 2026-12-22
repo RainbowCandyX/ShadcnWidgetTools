@@ -25,6 +25,7 @@
 #include "ShadFrameAnimation.h"
 #include "ShadIconType.h"
 #include "ShadStyleHelper.h"
+#include "ShadTheme.h"
 
 namespace
 {
@@ -499,7 +500,7 @@ void ShadCarouselPrivate::restartAutoplay()
 {
     Q_Q(ShadCarousel);
     _autoplayTimer->stop();
-    if (_autoplayInterval > 0 && q->isVisible() && !_isHovered && !_isPointerDown && _snaps.size() > 1)
+    if (_autoplayInterval > 0 && !shadTheme->isReducedMotion() && q->isVisible() && !_isHovered && !_isPointerDown && _snaps.size() > 1)
     {
         _autoplayTimer->start(_autoplayInterval);
     }

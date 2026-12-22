@@ -17,15 +17,11 @@
 
 namespace
 {
-    // text-sm / text-xs
     constexpr int kTextPixelSize = 14;
     constexpr int kExtraSmallTextPixelSize = 12;
-    // leading-snug / leading-normal
     constexpr qreal kTitleLineHeightRatio = 1.375;
     constexpr qreal kDescriptionLineHeightRatio = 1.5;
-    // gap-1
     constexpr int kGap = 4;
-    // line-clamp-2
     constexpr int kMaxDescriptionLines = 2;
 
     // 换行符按行分隔符处理，QTextLayout 只在行分隔符处强制换行

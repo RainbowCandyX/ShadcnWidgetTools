@@ -23,14 +23,12 @@ class ShadPopoverPrivate
         ShadPopoverPrivate();
         ~ShadPopoverPrivate();
 
-        // 窗口四周留给 shadow-md 与位移动画的透明边距
+        // 窗口四周留给阴影与位移动画的透明边距
         static constexpr int kShadowMargin = 12;
-        // 1px 边框 + p-4
         static constexpr int kBorderWidth = 1;
         static constexpr int kDefaultPadding = 16;
         // sideOffset=4
         static constexpr int kSideOffset = 4;
-        // 默认宽度 w-72
         static constexpr int kDefaultWidth = 288;
 
         // 卡片尺寸（含边框与内边距）

@@ -19,8 +19,8 @@ class ShadTimeline;
 class ShadTimelinePrivate;
 
 // 时间轴中的一个节点：圆点（或图标）、时间、标题、描述与可放任意组件的内容区
-// 圆点 size-2.5，默认 primary 色；设置图标后以 size-4 图标代替圆点，LoaderCircle 自动旋转
-// 时间 text-xs muted-foreground，标题 text-sm font-medium，描述 text-sm muted-foreground，均自动换行；为空的部分不占空间
+// 圆点默认 primary 色；设置图标后以图标代替圆点，LoaderCircle 自动旋转
+// 时间与描述为 muted-foreground 色；时间、标题、描述均自动换行；为空的部分不占空间
 // 节点由 ShadTimeline 创建和排列，位置与连线由时间轴决定
 class ShadTimelineItemPrivate;
 

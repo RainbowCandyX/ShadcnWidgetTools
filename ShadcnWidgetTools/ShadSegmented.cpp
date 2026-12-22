@@ -20,6 +20,7 @@
 #include <QtGlobal>
 #include <QtMath>
 
+#include "ShadMotion.h"
 #include "ShadSegmentedPrivate.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -641,7 +642,7 @@ void ShadSegmented::syncBlock(bool animate)
     }
     d->_slideAnimation->setStartValue(d->_blockRect);
     d->_slideAnimation->setEndValue(target);
-    d->_slideAnimation->start();
+    ShadMotion::start(d->_slideAnimation);
 }
 
 void ShadSegmented::layoutItems()

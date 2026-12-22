@@ -2984,8 +2984,8 @@ Unlisted languages render as plain text.
         <translation>基本的な使い方</translation>
     </message>
     <message>
-        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行高亮</source>
-        <translation>setLanguage でハイライトの言語を設定します。編集中はリアルタイムで色分けされ、カーソルのある行がハイライトされます</translation>
+        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行与配对括号高亮，回车自动缩进</source>
+        <translation>setLanguage でハイライトの言語を設定します。編集中はリアルタイムで色分けされ、カーソルのある行と対応する括弧がハイライトされ、Enter で自動インデントされます</translation>
     </message>
     <message>
         <source>切换语言</source>
@@ -3018,6 +3018,42 @@ Unlisted languages render as plain text.
     <message>
         <source>setTabSize(2) 让 Tab 显示为 2 个空格宽</source>
         <translation>setTabSize(2) で Tab を半角スペース2個分の幅で表示します</translation>
+    </message>
+    <message>
+        <source>查找与替换</source>
+        <translation>検索と置換</translation>
+    </message>
+    <message>
+        <source>Ctrl+F / Cmd+F 查找，Ctrl+H / Cmd+Option+F 替换，也可调用 setFindBarVisible(true)；全部替换可一次撤销</source>
+        <translation>Ctrl+F / Cmd+F で検索、Ctrl+H / Cmd+Option+F で置換します。setFindBarVisible(true) でも開けます。すべて置換は1回で元に戻せます</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>検索バーを開く</translation>
+    </message>
+    <message>
+        <source>代码折叠</source>
+        <translation>コードの折りたたみ</translation>
+    </message>
+    <message>
+        <source>setCodeFoldingEnabled(true) 在行号右侧显示折叠箭头，按括号折叠，Python 按缩进折叠</source>
+        <translation>setCodeFoldingEnabled(true) で行番号の右に折りたたみ矢印を表示します。括弧単位で、Python はインデント単位で折りたたみます</translation>
+    </message>
+    <message>
+        <source>全部折叠</source>
+        <translation>すべて折りたたむ</translation>
+    </message>
+    <message>
+        <source>全部展开</source>
+        <translation>すべて展開</translation>
+    </message>
+    <message>
+        <source>代码补全</source>
+        <translation>コード補完</translation>
+    </message>
+    <message>
+        <source>setCompletionEnabled(true) 后键入两个字符弹出候选，Ctrl+Space 立即弹出；setCompletionWords 添加自定义单词</source>
+        <translation>setCompletionEnabled(true) にすると2文字入力した時点で候補が表示され、Ctrl+Space ですぐに表示できます。setCompletionWords で独自の単語を追加します</translation>
     </message>
     <message>
         <source>错误态</source>
@@ -3678,6 +3714,54 @@ echo &quot;ビルド完了&quot;
         <source>筛选成员...</source>
         <translation>メンバーを絞り込み...</translation>
     </message>
+    <message>
+        <source>按列筛选与导出</source>
+        <translation>列ごとの絞り込みとエクスポート</translation>
+    </message>
+    <message>
+        <source>点击表头的漏斗按钮设置条件，各列条件同时生效；导出筛选后的全部页</source>
+        <translation>ヘッダーの漏斗ボタンで条件を設定します。各列の条件は同時に適用され、絞り込み後の全ページをエクスポートします</translation>
+    </message>
+    <message>
+        <source>已导出到 %1</source>
+        <translation>%1 にエクスポートしました</translation>
+    </message>
+    <message>
+        <source>导出失败: 无法写入 %1</source>
+        <translation>エクスポートに失敗しました: %1 に書き込めません</translation>
+    </message>
+    <message>
+        <source>导出 CSV</source>
+        <translation>CSV をエクスポート</translation>
+    </message>
+    <message>
+        <source>固定列</source>
+        <translation>列の固定</translation>
+    </message>
+    <message>
+        <source>横向滚动时第一列与最后一列保持可见</source>
+        <translation>横スクロール中も最初の列と最後の列を表示し続けます</translation>
+    </message>
+    <message>
+        <source>服务端分页</source>
+        <translation>サーバーサイドのページ分割</translation>
+    </message>
+    <message>
+        <source>源模型只保存当前页，翻页、排序或筛选后由 queryChanged 重新查询，共 200 行</source>
+        <translation>ソースモデルは現在のページだけを保持し、ページ移動、並べ替え、絞り込みの後に queryChanged で再取得します。全 200 行です</translation>
+    </message>
+    <message>
+        <source>行展开</source>
+        <translation>行の展開</translation>
+    </message>
+    <message>
+        <source>点击左侧箭头显示订单说明</source>
+        <translation>左側の矢印をクリックすると注文の説明を表示します</translation>
+    </message>
+    <message>
+        <source>订单 %1 由 %2 提交，金额 %3</source>
+        <translation>注文 %1 は %2 が送信、金額は %3</translation>
+    </message>
 </context>
 <context>
     <name>DatePickerPage</name>
@@ -3740,6 +3824,14 @@ echo &quot;ビルド完了&quot;
     <message>
         <source>选择起止日期，并排显示两个月</source>
         <translation>開始日と終了日を選択します。2か月分を横に並べて表示します</translation>
+    </message>
+    <message>
+        <source>预设</source>
+        <translation>プリセット</translation>
+    </message>
+    <message>
+        <source>addPreset 在日历旁显示预设列表，日期在点击时计算；单日模式取预设的开始日期</source>
+        <translation>addPreset でカレンダーの横にプリセット一覧を表示します。日付はクリック時に計算され、単一日付モードではプリセットの開始日を使います</translation>
     </message>
     <message>
         <source>M月d日</source>
@@ -11435,6 +11527,18 @@ def fibonacci(count):
     <message>
         <source>主题切换时长</source>
         <translation>テーマ切り替え時間</translation>
+    </message>
+    <message>
+        <source>减少动画</source>
+        <translation>アニメーションを減らす</translation>
+    </message>
+    <message>
+        <source>开启</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>触摸滚动</source>
+        <translation>タッチスクロール</translation>
     </message>
     <message>
         <source>侧栏指示条</source>

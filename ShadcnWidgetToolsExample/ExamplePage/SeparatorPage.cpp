@@ -21,7 +21,7 @@
 
 namespace
 {
-    // 演示面板组外框，对应 rounded-lg border
+    // 演示面板组外框
     class BorderedFrame : public QWidget
     {
         public:

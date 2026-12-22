@@ -10,6 +10,7 @@
 #include <QPixmap>
 #include <QPoint>
 #include <QPointF>
+#include <QPointer>
 #include <QRect>
 #include <QRectF>
 #include <QSizeF>
@@ -464,8 +465,12 @@ void ShadDrawerPrivate::requestClose()
     _isSwiping = false;
     const qreal closed = closedOffset();
     const qreal strength = closed > 0.0 ? qBound(kMinCloseStrength, (closed - _offset) / closed, 1.0) : 1.0;
-    animateTo(closed, qRound(kCloseDurationMs * strength));
+    const QPointer<ShadDrawer> guard(q);
     Q_EMIT q->openChanged(false);
+    if (!guard.isNull() && _isClosing)
+    {
+        animateTo(closed, qRound(kCloseDurationMs * strength));
+    }
 }
 
 void ShadDrawerPrivate::finishClose()

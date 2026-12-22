@@ -151,7 +151,7 @@ void ShadNavigationMenuLink::paintEvent(QPaintEvent* event)
     const qreal radius = shadTheme->getRadius(ShadThemeType::Small);
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
-    // hover / focus 为 bg-accent
+    // hover / focus 时为 accent 底色
     if (isEnabled() && (d->_isHovered || hasFocus()))
     {
         fillRoundedRect(&painter, bounds, radius, shadTheme->getColor(ShadThemeType::Accent));

@@ -9,6 +9,8 @@
 
 #include <chrono>
 
+#include "ShadTheme.h"
+
 ShadTransition::ShadTransition(QWidget* target, int durationMs)
     : QObject(target), _target(target), _durationMs(qMax(0, durationMs))
 {
@@ -42,7 +44,7 @@ void ShadTransition::animateTo(qreal endValue)
     _endValue = endValue;
     _animation->stop();
     const qreal distance = qAbs(endValue - _value);
-    if (isRapidChange || _durationMs == 0 || distance <= 0.0 || _target == nullptr || !_target->isVisible())
+    if (isRapidChange || _durationMs == 0 || shadTheme->isReducedMotion() || distance <= 0.0 || _target == nullptr || !_target->isVisible())
     {
         jumpTo(endValue);
         return;

@@ -20,7 +20,6 @@
 
 namespace
 {
-    // px-2 py-1 text-sm
     constexpr int kPaddingX = 8;
     constexpr int kHeight = 28;
 } // namespace
@@ -148,7 +147,6 @@ void ShadMenubarTrigger::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
-    // hover:bg-muted aria-expanded:bg-muted
     if ((_isHovered && isEnabled()) || _isOpen)
     {
         fillRoundedRect(&painter, bounds, radius, shadTheme->getColor(ShadThemeType::Muted));

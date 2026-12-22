@@ -51,7 +51,7 @@ void ShadScrollAreaPrivate::updateOverlayBars()
 {
     Q_Q(ShadScrollArea);
     const QRect viewportRect = q->viewport()->geometry();
-    const bool isShowing = _isHovered || _hideTimer->isActive();
+    const bool isShowing = _isHovered || _isTouchScrolling || _hideTimer->isActive();
     const bool showVertical = isShowing && _verticalBar->maximum() > _verticalBar->minimum();
     const bool showHorizontal = isShowing && _horizontalBar->maximum() > _horizontalBar->minimum();
     const int verticalThickness = _verticalBar->sizeHint().width();
@@ -67,4 +67,18 @@ void ShadScrollAreaPrivate::updateOverlayBars()
     _horizontalBar->setVisible(showHorizontal);
     _verticalBar->raise();
     _horizontalBar->raise();
+}
+
+void ShadScrollAreaPrivate::setTouchScrolling(bool isScrolling)
+{
+    if (_isTouchScrolling == isScrolling)
+    {
+        return;
+    }
+    _isTouchScrolling = isScrolling;
+    if (!isScrolling)
+    {
+        _hideTimer->start();
+    }
+    updateOverlayBars();
 }

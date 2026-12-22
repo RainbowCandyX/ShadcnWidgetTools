@@ -14,8 +14,8 @@ class QPaintEvent;
 class ShadTransition;
 
 // 颜色选择器的色相滑条，组件库内部使用
-// 轨道高 12、rounded-full，从左到右为 0 到 360 度的彩虹渐变；方向不随布局方向镜像
-// 滑块外观与 ShadSlider 相同：16px 白色圆形，border-primary shadow-sm，悬停或键盘聚焦时外圈 ring-4 ring-ring/50
+// 轨道高 12，从左到右为 0 到 360 度的彩虹渐变；方向不随布局方向镜像
+// 滑块外观与 ShadSlider 相同：16px 白色圆形，primary 色边框，悬停或键盘聚焦时显示外圈 ring
 // 左右各预留 4px 绘制 ring；可视宽度为 sizeHint 宽度减 8，与 ShadColorArea 的可视宽度相同
 // 键盘：左右方向键每次 1 度，按住 Shift 为 10 度；Home / End 跳到两端
 class ShadHueSlider : public QWidget

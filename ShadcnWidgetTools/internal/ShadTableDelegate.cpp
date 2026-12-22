@@ -29,7 +29,7 @@ namespace
 {
     constexpr int kIconSize = 16;
     constexpr int kIconGap = 8;
-    // text-sm 行高；有说明时两行文字加上下 p-2
+    // 文字行高；有说明时两行文字加上下内边距
     constexpr int kTextLineHeight = 20;
     constexpr int kTwoLineRowHeight = 2 * ShadTableDelegate::kImagePaddingY + 2 * kTextLineHeight;
     // 占位块中 ImageOff 图标的尺寸范围
@@ -72,6 +72,30 @@ void ShadTableDelegate::setActionColumn(int column)
     _actionColumn = column;
 }
 
+void ShadTableDelegate::setExpandColumn(int column)
+{
+    _expandColumn = column;
+}
+
+void ShadTableDelegate::setExpandedRows(const QSet<int>& rows)
+{
+    _expandedRows = rows;
+}
+
+void ShadTableDelegate::setCellHeight(int height)
+{
+    _cellHeight = height;
+}
+
+QRect ShadTableDelegate::cellContentRect(const QRect& cellRect) const
+{
+    if (_cellHeight <= 0 || cellRect.height() <= _cellHeight)
+    {
+        return cellRect;
+    }
+    return QRect(cellRect.left(), cellRect.top(), cellRect.width(), _cellHeight);
+}
+
 void ShadTableDelegate::setImageColumns(const QHash<int, ImageColumn>& columns)
 {
     _imageColumns = columns;
@@ -101,23 +125,25 @@ QRect ShadTableDelegate::actionButtonRect(const QRect& cellRect, const QModelInd
 {
     // 按钮位置跟随该列的 TextAlignmentRole，默认靠起始侧；按 LTR 计算后镜像
     const Qt::Alignment alignment = ShadStyleHelper::logicalAlignment(direction, cellAlignment(index));
-    int left = cellRect.left() + kCellPaddingX;
+    const QRect content = cellContentRect(cellRect);
+    int left = content.left() + kCellPaddingX;
     if (alignment.testFlag(Qt::AlignRight))
     {
-        left = cellRect.right() + 1 - kCellPaddingX - kActionButtonSize;
+        left = content.right() + 1 - kCellPaddingX - kActionButtonSize;
     }
     else if (alignment.testFlag(Qt::AlignHCenter))
     {
-        left = cellRect.left() + (cellRect.width() - kActionButtonSize) / 2;
+        left = content.left() + (content.width() - kActionButtonSize) / 2;
     }
-    const QRect logicalRect(left, cellRect.top() + (cellRect.height() - kActionButtonSize) / 2, kActionButtonSize, kActionButtonSize);
-    return ShadStyleHelper::visualRect(direction, cellRect, logicalRect);
+    const QRect logicalRect(left, content.top() + (content.height() - kActionButtonSize) / 2, kActionButtonSize, kActionButtonSize);
+    return ShadStyleHelper::visualRect(direction, content, logicalRect);
 }
 
 QRect ShadTableDelegate::checkboxRect(const QRect& cellRect, Qt::LayoutDirection direction) const
 {
-    const QRect logicalRect(cellRect.left() + kCellPaddingX, cellRect.top() + (cellRect.height() - kCheckboxSize) / 2, kCheckboxSize, kCheckboxSize);
-    return ShadStyleHelper::visualRect(direction, cellRect, logicalRect);
+    const QRect content = cellContentRect(cellRect);
+    const QRect logicalRect(content.left() + kCellPaddingX, content.top() + (content.height() - kCheckboxSize) / 2, kCheckboxSize, kCheckboxSize);
+    return ShadStyleHelper::visualRect(direction, content, logicalRect);
 }
 
 bool ShadTableDelegate::isRowChecked(const QModelIndex& index) const
@@ -143,13 +169,13 @@ QFont ShadTableDelegate::cellFont(const QFont& baseFont, const QModelIndex& inde
 void ShadTableDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     using namespace ShadStyleHelper;
-    const QRect rect = option.rect;
+    const QRect rowRect = option.rect;
+    const QRect rect = cellContentRect(rowRect);
     // option.rect 已是 RTL 下的实际位置，单元格内部元素再按 option.direction 镜像
     const Qt::LayoutDirection direction = option.direction;
     painter->save();
     painter->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
 
-    // hover:bg-muted/50 data-[state=selected]:bg-muted
     const QColor muted = shadTheme->getColor(ShadThemeType::Muted);
     if (isRowChecked(index))
     {
@@ -159,15 +185,28 @@ void ShadTableDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opt
     {
         painter->fillRect(rect, withAlpha(muted, 0.5));
     }
-    if (option.state.testFlag(QStyle::State_Selected) && index.column() != _selectionColumn && index.column() != _actionColumn)
+    if (option.state.testFlag(QStyle::State_Selected) && index.column() != _selectionColumn && index.column() != _actionColumn && index.column() != _expandColumn)
     {
         painter->fillRect(rect, withAlpha(shadTheme->getColor(ShadThemeType::Primary), kSelectedAlpha));
     }
-    // border-b，表体最后一行 border-0
+    // 下边框，表体最后一行不画
     const QAbstractItemModel* model = index.model();
     if (model != nullptr && index.row() < model->rowCount(index.parent()) - 1)
     {
+        painter->fillRect(QRect(rowRect.left(), rowRect.bottom(), rowRect.width(), 1), shadTheme->getColor(ShadThemeType::Border));
+    }
+    if (rect.height() < rowRect.height())
+    {
         painter->fillRect(QRect(rect.left(), rect.bottom(), rect.width(), 1), shadTheme->getColor(ShadThemeType::Border));
+    }
+
+    if (index.column() == _expandColumn)
+    {
+        const QRect buttonRect(rect.left() + (rect.width() - kExpandButtonSize) / 2, rect.top() + (rect.height() - kExpandButtonSize) / 2, kExpandButtonSize, kExpandButtonSize);
+        const ShadIconType::IconName collapsedIcon = direction == Qt::RightToLeft ? ShadIconType::ChevronLeft : ShadIconType::ChevronRight;
+        ShadIcon::paint(painter, QRectF(buttonRect), _expandedRows.contains(index.row()) ? ShadIconType::ChevronDown : collapsedIcon, shadTheme->getColor(ShadThemeType::MutedForeground), kIconSize);
+        painter->restore();
+        return;
     }
 
     if (index.column() == _selectionColumn)
@@ -179,7 +218,7 @@ void ShadTableDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opt
     }
     if (index.column() == _actionColumn)
     {
-        // ghost 按钮：hover:bg-accent（暗色 hover:bg-accent/50）
+        // ghost 按钮
         const QRect buttonRect = actionButtonRect(rect, index, direction);
         const bool isHovered = index.row() == _hoveredActionRow;
         if (isHovered)
@@ -252,7 +291,7 @@ void ShadTableDelegate::paintImage(QPainter* painter, const QRect& imageRect, co
         painter->drawPixmap(imageRect, pixmap);
         return;
     }
-    // 没有图片：bg-muted 占位块，中间为 muted-foreground 色的 ImageOff 图标
+    // 没有图片：muted 色占位块，中间为 muted-foreground 色的 ImageOff 图标
     const QRectF placeholderRect(imageRect);
     const qreal radius = image.shape == ShadTableType::Circle ? qMin(placeholderRect.width(), placeholderRect.height()) / 2.0 : shadTheme->getRadius(ShadThemeType::Medium);
     fillRoundedRect(painter, placeholderRect, radius, shadTheme->getColor(ShadThemeType::Muted));
@@ -307,7 +346,7 @@ QPixmap ShadTableDelegate::renderedImage(const QVariant& decoration, const QSize
     {
         return QPixmap();
     }
-    // object-cover：按短边缩放填满，再从中间裁剪
+    // 按短边缩放填满，再从中间裁剪
     const QImage scaled = source.scaled(physicalSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
     const QImage cropped = scaled.copy((scaled.width() - physicalSize.width()) / 2, (scaled.height() - physicalSize.height()) / 2, physicalSize.width(), physicalSize.height());
     result = QPixmap(physicalSize);
@@ -336,8 +375,12 @@ QSize ShadTableDelegate::sizeHint(const QStyleOptionViewItem& option, const QMod
 {
     if (index.column() == _selectionColumn)
     {
-        // 复选框单元格 pr-0
+        // 复选框单元格没有结束侧内边距
         return QSize(kCellPaddingX + kCheckboxSize, kDefaultRowHeight);
+    }
+    if (index.column() == _expandColumn)
+    {
+        return QSize(2 * kExpandPaddingX + kExpandButtonSize, kDefaultRowHeight);
     }
     if (index.column() == _actionColumn)
     {
@@ -351,7 +394,7 @@ QSize ShadTableDelegate::sizeHint(const QStyleOptionViewItem& option, const QMod
     int height = description.isEmpty() ? kDefaultRowHeight : kTwoLineRowHeight;
     if (_imageColumns.contains(index.column()))
     {
-        // 图片列：图片 + 间距 + 文字，高度至少为图片高度加上下 p-2
+        // 图片列：图片 + 间距 + 文字，高度至少为图片高度加上下内边距
         const QSize imageSize = _imageColumns.value(index.column()).size;
         width += imageSize.width() + (contentWidth > 0 ? kImageTextGap : 0);
         height = qMax(height, imageSize.height() + 2 * kImagePaddingY);
@@ -366,7 +409,7 @@ QSize ShadTableDelegate::sizeHint(const QStyleOptionViewItem& option, const QMod
 QWidget* ShadTableDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     Q_UNUSED(option);
-    if (index.column() == _selectionColumn || index.column() == _actionColumn)
+    if (index.column() == _selectionColumn || index.column() == _actionColumn || index.column() == _expandColumn)
     {
         return nullptr;
     }
@@ -376,12 +419,12 @@ QWidget* ShadTableDelegate::createEditor(QWidget* parent, const QStyleOptionView
 void ShadTableDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     Q_UNUSED(index);
-    editor->setGeometry(ShadItemEditor::geometry(option.rect));
+    editor->setGeometry(ShadItemEditor::geometry(cellContentRect(option.rect)));
 }
 
 Qt::Alignment ShadTableDelegate::cellAlignment(const QModelIndex& index)
 {
-    // 默认 text-left align-middle；模型可通过 TextAlignmentRole 指定（例如金额列 text-right）
+    // 默认左对齐并垂直居中；模型可通过 TextAlignmentRole 指定（例如金额列右对齐）
     const QVariant value = index.data(Qt::TextAlignmentRole);
     Qt::Alignment alignment = value.isValid() ? Qt::Alignment(value.toInt()) : Qt::Alignment(Qt::AlignLeft);
     if ((alignment & Qt::AlignVertical_Mask) == 0)

@@ -139,7 +139,7 @@ void ShadSidebarLayout::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     Q_D(ShadSidebarLayout);
-    // Inset 变体：has-data-[variant=inset]:bg-sidebar
+    // Inset 变体铺 sidebar 底色
     if (!d->_insetArea->isInset())
     {
         return;

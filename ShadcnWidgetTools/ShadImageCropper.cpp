@@ -28,6 +28,7 @@
 #include "ShadImageCropperPrivate.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 namespace
 {
@@ -116,6 +117,7 @@ ShadImageCropper::ShadImageCropper(QWidget* parent)
     setMouseTracking(true);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
+    ShadTouchScroller::setDragConsumer(this);
 }
 
 ShadImageCropper::~ShadImageCropper()

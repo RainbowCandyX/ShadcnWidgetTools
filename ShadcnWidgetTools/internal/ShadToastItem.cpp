@@ -27,13 +27,13 @@
 
 namespace
 {
-    // ToastContent：p-4 gap-3，图标 size-4，标题与描述间距 gap-1，文字行高 20px（text-sm）
+    // ToastContent：文字行高 20px
     constexpr int kPadding = 16;
     constexpr int kGap = 12;
     constexpr int kIconSize = 16;
     constexpr int kTextGap = 4;
     constexpr int kLineHeight = 20;
-    // 操作按钮 size-sm 与关闭按钮 icon-sm 的可视高度
+    // sm 尺寸操作按钮与 icon-sm 关闭按钮的可视高度
     constexpr int kButtonHeight = 32;
     // 收起时后面 toast 的内容淡出：250ms
     constexpr int kContentFadeDuration = 250;
@@ -118,7 +118,7 @@ ShadToastItem::ShadToastItem(int id, QWidget* parent)
         }
     });
 
-    // loading 图标对应 animate-spin（1s 匀速一圈）
+    // loading 图标旋转，1s 匀速一圈
     _spinAnimation = new QVariantAnimation(this);
     _spinAnimation->setStartValue(0.0);
     _spinAnimation->setEndValue(360.0);
@@ -298,7 +298,7 @@ void ShadToastItem::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(itemOpacity);
-    // 卡片背景与边框，对应 bg-popover border
+    // 卡片背景与边框
     fillRoundedRect(&painter, cardRect, radius, shadTheme->getColor(ShadThemeType::Popover));
     strokeRoundedRect(&painter, cardRect, radius, shadTheme->getColor(ShadThemeType::Border));
 

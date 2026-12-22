@@ -1,5 +1,9 @@
 #include "ShadTheme.h"
 
+#include <QtGlobal>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+#include <QAccessibilityHints>
+#endif
 #include <QApplication>
 #include <QFont>
 #include <QGuiApplication>
@@ -8,7 +12,6 @@
 #include <QString>
 #include <QStringList>
 #include <QStyleHints>
-#include <QtGlobal>
 
 #include "ShadStyleHelper.h"
 #include "ShadThemePrivate.h"
@@ -48,6 +51,10 @@ ShadTheme::ShadTheme(QObject* parent)
     if (qGuiApp != nullptr)
     {
         connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [d](Qt::ColorScheme colorScheme) { d->onSystemColorSchemeChanged(colorScheme); });
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+        connect(QGuiApplication::styleHints()->accessibility(), &QAccessibilityHints::motionPreferenceChanged, this, [d]() { d->syncSystemMotion(); });
+#endif
+        d->_isReducedMotion = ShadThemePrivate::systemReducedMotion();
         // 主题可能在某个组件的构造函数中首次创建，此时同步修改全局字体会让构造到一半的组件收到 FontChange，排到事件队列中执行
         QMetaObject::invokeMethod(qApp, &appendEmojiFontToApplicationFont, Qt::QueuedConnection);
     }
@@ -306,6 +313,54 @@ int ShadTheme::getThemeTransitionDuration() const
 {
     Q_D(const ShadTheme);
     return d->_themeTransitionDuration;
+}
+
+void ShadTheme::setReducedMotion(bool reduced)
+{
+    Q_D(ShadTheme);
+    setFollowSystemMotion(false);
+    d->applyReducedMotion(reduced);
+}
+
+bool ShadTheme::isReducedMotion() const
+{
+    Q_D(const ShadTheme);
+    return d->_isReducedMotion;
+}
+
+void ShadTheme::setFollowSystemMotion(bool isFollow)
+{
+    Q_D(ShadTheme);
+    if (d->_isFollowSystemMotion == isFollow)
+    {
+        return;
+    }
+    d->_isFollowSystemMotion = isFollow;
+    Q_EMIT followSystemMotionChanged(isFollow);
+    d->syncSystemMotion();
+}
+
+bool ShadTheme::isFollowSystemMotion() const
+{
+    Q_D(const ShadTheme);
+    return d->_isFollowSystemMotion;
+}
+
+void ShadTheme::setTouchScrollEnabled(bool enabled)
+{
+    Q_D(ShadTheme);
+    if (d->_isTouchScrollEnabled == enabled)
+    {
+        return;
+    }
+    d->_isTouchScrollEnabled = enabled;
+    Q_EMIT touchScrollEnabledChanged(enabled);
+}
+
+bool ShadTheme::isTouchScrollEnabled() const
+{
+    Q_D(const ShadTheme);
+    return d->_isTouchScrollEnabled;
 }
 
 void ShadTheme::setWindowEffect(ShadWindowType::Effect effect)

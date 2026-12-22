@@ -686,7 +686,7 @@ ShadCategoryChartPrivate::PlotGeometry ShadCategoryChartPrivate::buildGeometry()
     const qreal originX = plot.left();
     const qreal originY = plot.top();
 
-    // 水平网格线：stroke-border/50，1px，对齐到像素中心
+    // 水平网格线：50% 不透明度的 border 色，1px，对齐到像素中心
     if (_isGridVisible)
     {
         const qreal lineWidth = ShadChartHelper::kGridLineWidth;
@@ -1069,7 +1069,7 @@ void ShadCategoryChartPrivate::paintHover(QPainter* painter) const
         return;
     }
     const qreal x = physicalX(categoryX(_hoverIndex));
-    // 光标线：stroke-border，1px，对齐到像素中心
+    // 光标线：border 色，1px，对齐到像素中心
     painter->save();
     painter->setPen(QPen(shadTheme->getColor(shadTheme->getThemeMode(), ShadThemeType::Border), 1.0));
     const qreal lineX = std::floor(x) + 0.5;

@@ -88,7 +88,7 @@ QPixmap ShadAvatarPrivate::shapedImage(qreal devicePixelRatio)
     {
         return _cache;
     }
-    // object-cover：按短边缩放填满正方形，再从中间裁剪
+    // 按短边缩放填满正方形，再从中间裁剪
     const QImage scaled = _image.toImage().scaled(side, side, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
     QImage cropped = scaled.copy((scaled.width() - side) / 2, (scaled.height() - side) / 2, side, side).convertToFormat(QImage::Format_ARGB32);
     if (_isGrayscale)

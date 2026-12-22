@@ -17,7 +17,6 @@ class ShadCommandDialogPrivate
         ShadCommandDialogPrivate();
         ~ShadCommandDialogPrivate();
 
-        // sm:max-w-lg
         static constexpr int kWidth = 512;
 
         bool matchesShortcut(const QKeyEvent* event) const;

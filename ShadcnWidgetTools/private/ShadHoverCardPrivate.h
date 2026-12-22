@@ -24,9 +24,9 @@ class ShadHoverCardPrivate
         ShadHoverCardPrivate();
         ~ShadHoverCardPrivate();
 
-        // 留给 shadow-md 与位移动画的透明边距
+        // 留给阴影与位移动画的透明边距
         static constexpr int kShadowMargin = 12;
-        // w-64 p-4 border，sideOffset=4
+        // sideOffset=4
         static constexpr int kBorderWidth = 1;
         static constexpr int kDefaultWidth = 256;
         static constexpr int kDefaultPadding = 16;

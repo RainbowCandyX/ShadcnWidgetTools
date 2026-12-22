@@ -15,6 +15,7 @@
 #include <QPen>
 #include <QPixmap>
 #include <QPointF>
+#include <QPointer>
 #include <QRectF>
 #include <QSizeF>
 #include <QString>
@@ -406,9 +407,13 @@ void ShadDrawer::open()
     }
     ShadDrawerPrivate::restack(host);
     d->_isOpening = true;
-    d->animateTo(d->restingOffset(), ShadDrawerPrivate::kOpenDurationMs);
     d->focusFirstChild();
+    const QPointer<ShadDrawer> guard(this);
     Q_EMIT openChanged(true);
+    if (!guard.isNull() && d->_isOpening)
+    {
+        d->animateTo(d->restingOffset(), ShadDrawerPrivate::kOpenDurationMs);
+    }
 }
 
 void ShadDrawer::closeEvent(QCloseEvent* event)

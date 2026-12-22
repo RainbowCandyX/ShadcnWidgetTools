@@ -14,7 +14,7 @@ ShadRadioGroupPrivate::~ShadRadioGroupPrivate()
 
 void ShadRadioGroupPrivate::applyOrientation()
 {
-    // 每个选项四周已预留焦点环边距，间距需扣除两侧边距：纵向 gap-3，横向 gap-4
+    // 每个选项四周已预留焦点环边距，间距需扣除两侧边距：纵向 12px，横向 16px
     const int ringMargins = 2 * ShadStyleHelper::kFocusRingWidth;
     if (_orientation == Qt::Horizontal)
     {

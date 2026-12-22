@@ -776,6 +776,25 @@ namespace ShadQrCodeType
     Q_ENUM_NS(ErrorCorrection)
 } // namespace ShadQrCodeType
 
+namespace ShadCodeEditorType
+{
+    Q_NAMESPACE_EXPORT (SHADCN_EXPORT)
+
+    enum FindOption
+    {
+        NoFindOption          = 0x0,
+        FindCaseSensitive     = 0x1,
+        FindWholeWord         = 0x2,
+        // 逐行匹配，替换文字中 $0 到 $9 为捕获内容，$$ 为 $
+        FindRegularExpression = 0x4,
+    };
+
+    Q_DECLARE_FLAGS(FindOptions, FindOption)
+    Q_FLAG_NS (FindOptions)
+} // namespace ShadCodeEditorType
+
+Q_DECLARE_OPERATORS_FOR_FLAGS (ShadCodeEditorType::FindOptions)
+
 namespace ShadCalendarType
 {
     Q_NAMESPACE_EXPORT (SHADCN_EXPORT)
@@ -809,6 +828,21 @@ namespace ShadDatePickerType
     };
 
     Q_ENUM_NS(Mode)
+
+    enum Preset
+    {
+        Today = 0,
+        Yesterday,
+        // 含今天
+        Last7Days,
+        Last30Days,
+        ThisWeek,
+        ThisMonth,
+        LastMonth,
+        ThisYear,
+    };
+
+    Q_ENUM_NS(Preset)
 } // namespace ShadDatePickerType
 
 namespace ShadSidebarType
@@ -1040,6 +1074,36 @@ namespace ShadTableType
     };
 
     Q_ENUM_NS(ImageShape)
+
+    enum FilterType
+    {
+        NoFilter = 0,
+        // 包含匹配，不区分大小写
+        TextFilter,
+        SelectFilter,
+        NumberFilter,
+        DateFilter,
+    };
+
+    Q_ENUM_NS(FilterType)
+
+    enum ExportScope
+    {
+        FilteredRows = 0,
+        SelectedRows,
+        AllRows,
+    };
+
+    Q_ENUM_NS(ExportScope)
+
+    enum PinSide
+    {
+        NotPinned = 0,
+        PinnedStart,
+        PinnedEnd,
+    };
+
+    Q_ENUM_NS(PinSide)
 } // namespace ShadTableType
 
 namespace ShadChartType

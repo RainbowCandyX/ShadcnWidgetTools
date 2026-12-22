@@ -29,14 +29,12 @@
 
 namespace
 {
-    // 输入组 max-w-md
     constexpr int kInputGroupWidth = 448;
-    // EmptyMedia variant="icon"：size-10 rounded-lg bg-muted
+    // EmptyMedia variant="icon" 的尺寸
     constexpr int kEmptyMediaSize = 40;
-    // 尺寸示例 gap-6
     constexpr int kSizeGap = 24;
 
-    // 空状态的图标框：bg-muted rounded-lg，中间放一个 Spinner
+    // 空状态的图标框：muted 底色圆角框，中间放一个 Spinner
     class EmptyMedia : public QWidget
     {
         public:
@@ -109,7 +107,6 @@ SpinnerPage::SpinnerPage(QWidget* parent)
     paymentItem->itemLayout()->addWidget(paymentAmount);
     addStretchItem(basicCard, paymentItem);
 
-    // spinner-size：size-3 / size-4 / size-6 / size-8
     ShadCard* sizeCard = addSection([] { return tr("尺寸"); }, [] { return tr("setSpinnerSize：设置不同的图标尺寸"); });
     QWidget* sizeRow = new QWidget(this);
     QHBoxLayout* sizeLayout = new QHBoxLayout(sizeRow);

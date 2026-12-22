@@ -23,10 +23,10 @@ class QPaintEvent;
 class QResizeEvent;
 
 // 表格，对应 shadcn Table：接受任意 QAbstractItemModel，只负责外观
-// 表头 h-10 px-2 font-medium，单元格 p-2，每行 border-b，悬停 bg-muted/50；对齐读取 TextAlignmentRole，字重等读取 FontRole
-// 列宽按内容计算，宽度有剩余时按比例铺满（对应 w-full 的自动表格布局），内容超宽时横向滚动
+// 每行有底部分隔线，悬停为半透明 muted 底色；对齐读取 TextAlignmentRole，字重等读取 FontRole
+// 列宽按内容计算，宽度有剩余时按比例铺满，内容超宽时横向滚动
 // 默认开启自动高度：高度随行数撑开、不在表格内部纵向滚动，由外层页面滚动
-// 图片列（setColumnImage）：Qt::DecorationRole 的 QPixmap / QImage / QIcon 按 object-cover 显示为圆角矩形或圆形，有文字时显示在图片右侧
+// 图片列（setColumnImage）：Qt::DecorationRole 的 QPixmap / QImage / QIcon 按比例裁剪填满，显示为圆角矩形或圆形，有文字时显示在图片右侧
 // 所有行等高：默认按单元格内容自动计算（普通行 36，有行操作列时 48，图片列为图片高度加 16，有说明文字时至少 56）
 class ShadTablePrivate;
 
@@ -34,6 +34,7 @@ class SHADCN_EXPORT ShadTable : public QTableView
 {
     Q_OBJECT
     SHAD_Q_CREATE(ShadTable)
+    friend class ShadDataTablePrivate;
     Q_PROPERTY(bool autoHeight READ isAutoHeight WRITE setAutoHeight)
     Q_PROPERTY(QString caption READ getCaption WRITE setCaption)
     Q_PROPERTY(QString emptyText READ getEmptyText WRITE setEmptyText)
@@ -69,18 +70,18 @@ class SHADCN_EXPORT ShadTable : public QTableView
         void setRowTexts(int row, const QStringList& texts);
         QStringList getRowTexts(int row) const;
 
-        // 固定列宽（对应 w-[100px]），不参与剩余宽度分配；width 小于 0 时取消
+        // 固定列宽，不参与剩余宽度分配；width 小于 0 时取消
         void setColumnFixedWidth(int column, int width);
 
-        // 表尾一个单元格，对应 TableFooter：bg-muted/50 border-t font-medium；span 为跨越的列数（对应 colSpan）
+        // 表尾一个单元格，对应 TableFooter；span 为跨越的列数（对应 colSpan）
         void setFooterText(int column, const QString& text, Qt::Alignment alignment = Qt::AlignLeft | Qt::AlignVCenter, int span = 1);
         void clearFooter();
 
-        // 表格下方的说明文字，对应 TableCaption：mt-4 text-sm text-muted-foreground，水平居中
+        // 表格下方的说明文字，对应 TableCaption：muted-foreground 色，水平居中
         void setCaption(const QString& caption);
         QString getCaption() const;
 
-        // 没有数据时在表体居中显示的文字（对应 h-24 text-center 的 "No results." 行），默认为空不显示
+        // 没有数据时在表体居中显示的文字（对应 "No results." 行），默认为空不显示
         void setEmptyText(const QString& text);
         QString getEmptyText() const;
 
@@ -88,7 +89,7 @@ class SHADCN_EXPORT ShadTable : public QTableView
         void setAutoHeight(bool autoHeight);
         bool isAutoHeight() const;
 
-        // 行选择列：该列显示复选框（读写模型的 Qt::CheckStateRole），点击单元格切换；表头显示全选复选框（支持半选）；勾选的行为 bg-muted
+        // 行选择列：该列显示复选框（读写模型的 Qt::CheckStateRole），点击单元格切换；表头显示全选复选框（支持半选）；勾选的行为 muted 底色
         void setSelectionColumn(int column);
         int getSelectionColumn() const;
 

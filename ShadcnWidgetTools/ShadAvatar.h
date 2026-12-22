@@ -15,7 +15,7 @@ class QEvent;
 class QPaintEvent;
 
 // 头像，对应 shadcn Avatar：圆形或圆角方形图片，图片为空或加载失败时显示后备文字或图标
-// 图片按 object-cover 裁剪，四周有 1px 细线（after:border）
+// 图片缩放裁剪铺满，四周有 1px 细线
 // 组件四周预留 2px，用于绘制徽章与头像组中的 ring，实际尺寸为直径加 4
 class ShadAvatarPrivate;
 
@@ -49,18 +49,18 @@ class SHADCN_EXPORT ShadAvatar : public QWidget
         bool setImagePath(const QString& path);
         bool hasImage() const;
 
-        // 对应 AvatarFallback：bg-muted text-muted-foreground，文字 text-sm（Small 为 text-xs），通常为姓名缩写
+        // 对应 AvatarFallback，通常为姓名缩写
         void setFallbackText(const QString& text);
         QString getFallbackText() const;
         // 后备图标（Lucide），设置后代替后备文字显示；传入 None 移除
         void setFallbackIcon(ShadIconType::IconName icon);
         ShadIconType::IconName getFallbackIcon() const;
 
-        // 图片显示为灰度，对应 className="grayscale"
+        // 图片显示为灰度
         void setGrayscale(bool grayscale);
         bool isGrayscale() const;
 
-        // 对应 AvatarBadge：位于结束侧下方（RTL 下为左下角）的圆点，bg-primary，外圈 2px 背景色 ring；直径 Small 8 / Medium 10 / Large 12
+        // 对应 AvatarBadge：位于结束侧下方（RTL 下为左下角）的圆点，primary 色，外圈 2px 背景色 ring；直径 Small 8 / Medium 10 / Large 12
         void setBadgeVisible(bool visible);
         bool isBadgeVisible() const;
         // 徽章中的图标，8px，primary-foreground 色；Small 尺寸不显示图标（与 shadcn 一致）

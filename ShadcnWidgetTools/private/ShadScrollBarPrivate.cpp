@@ -18,7 +18,7 @@ ShadScrollBarPrivate::~ShadScrollBarPrivate()
 QRectF ShadScrollBarPrivate::trackRect() const
 {
     Q_Q(const ShadScrollBar);
-    // p-px：四周 1px 内边距，主轴两端再加 trackInset
+    // 四周 1px 内边距，主轴两端再加 trackInset
     const qreal padding = ShadScrollBarMetrics::kPadding;
     if (q->orientation() == Qt::Horizontal)
     {

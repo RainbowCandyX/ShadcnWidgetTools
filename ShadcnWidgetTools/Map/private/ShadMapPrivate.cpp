@@ -344,7 +344,7 @@ void ShadMapPrivate::animateView(const QPointF& center, double zoom, double bear
     _animationToCenter = QPointF(_center.x() + deltaX, target.y());
     _animationFromZoom = _zoom;
     _animationToZoom = targetZoom;
-    _animation->start();
+    startAnimation();
 }
 
 void ShadMapPrivate::animateZoomAround(const QPointF& screen, double zoom)
@@ -363,7 +363,16 @@ void ShadMapPrivate::animateZoomAround(const QPointF& screen, double zoom)
     _animationAnchor = anchorAt(_requestedCenter, _animationAnchorScreen, QSizeF(q->size()), _zoom);
     _animationFromZoom = _zoom;
     _animationToZoom = clampZoom(zoom);
+    startAnimation();
+}
+
+void ShadMapPrivate::startAnimation()
+{
     _animation->start();
+    if (shadTheme->isReducedMotion())
+    {
+        _animation->setCurrentTime(_animation->duration());
+    }
 }
 
 void ShadMapPrivate::stopAnimation()

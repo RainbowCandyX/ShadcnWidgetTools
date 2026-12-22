@@ -271,7 +271,41 @@ namespace
         ShadLuaClass<ShadStatistic>("Statistic").constructor(&ShadLuaBind::newWithText<ShadStatistic>);
         ShadLuaClass<ShadQrCode>("QrCode").constructor(&ShadLuaBind::newWithText<ShadQrCode>);
         ShadLuaClass<ShadAvatar>("Avatar").constructor(&ShadLuaBind::newWithText<ShadAvatar>);
-        ShadLuaClass<ShadDatePicker>("DatePicker").constructor(&ShadLuaBind::newWithParent<ShadDatePicker>);
+        ShadLuaClass<ShadDatePicker> datePicker("DatePicker");
+        datePicker.constructor(&ShadLuaBind::newWithParent<ShadDatePicker>);
+        // addPreset(preset) 或 addPreset(text, start, [end])
+        datePicker.rawMethod("addPreset", [](lua_State* L, ShadDatePicker* self) -> int
+        {
+            if (lua_type(L, 2) == LUA_TNUMBER)
+            {
+                const int preset = optionalInt(L, 2, -1);
+                if (preset < ShadDatePickerType::Today || preset > ShadDatePickerType::ThisYear)
+                {
+                    return ShadLuaStack::argumentError(L, 1);
+                }
+                self->addPreset(static_cast<ShadDatePickerType::Preset>(preset));
+                return 0;
+            }
+            QString text;
+            if (!ShadLuaStack::getString(L, 2, text))
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            QDate start;
+            if (!getDate(L, 3, start))
+            {
+                return ShadLuaStack::argumentError(L, 2);
+            }
+            QDate end;
+            if (!lua_isnoneornil(L, 4) && !getDate(L, 4, end))
+            {
+                return ShadLuaStack::argumentError(L, 3);
+            }
+            self->addPreset(text, start, end);
+            return 0;
+        });
+        datePicker.method("clearPresets", &ShadDatePicker::clearPresets);
+        datePicker.method("getPresetCount", &ShadDatePicker::getPresetCount);
         ShadLuaClass<ShadPagination>("Pagination").constructor(&ShadLuaBind::newWithParent<ShadPagination>);
 
         ShadLuaClass<ShadCalendar> calendar("Calendar");

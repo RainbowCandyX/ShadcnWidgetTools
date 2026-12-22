@@ -20,7 +20,6 @@
 
 namespace
 {
-    // 尺寸对应 rounded-md border px-2 py-0.5 text-xs gap-1 [&>svg]:size-3
     constexpr int kPaddingX = 8;
     constexpr int kPaddingY = 2;
     constexpr int kBorderWidth = 1;
@@ -173,7 +172,6 @@ void ShadBadge::paintEvent(QPaintEvent* event)
             textColor = shadTheme->getColor(SecondaryForeground);
             break;
         case ShadBadgeType::Destructive:
-            // 对应 bg-destructive text-white dark:bg-destructive/60
             background = shadTheme->isDark() ? withAlpha(shadTheme->getColor(Destructive), 0.6) : shadTheme->getColor(Destructive);
             textColor = shadTheme->getColor(DestructiveForeground);
             break;

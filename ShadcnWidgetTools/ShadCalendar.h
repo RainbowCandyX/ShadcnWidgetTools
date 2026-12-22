@@ -18,9 +18,9 @@ class QMouseEvent;
 class QPaintEvent;
 class QResizeEvent;
 
-// 日历，对应 shadcn Calendar（react-day-picker）：p-3，每格 32×32（--cell-size），圆角 rounded-md
-// 选择模式：单选（选中为 bg-primary）、多选（点击切换）、范围（起止为 bg-primary，中间为 bg-muted，每行连成一条）
-// 今天为 bg-muted；不属于当月的日期显示为 muted 色，点击后选中并切换到该月；超出最小 / 最大日期的日期为 opacity-50 且不可选择
+// 日历，对应 shadcn Calendar（react-day-picker）：每格 32×32
+// 选择模式：单选（选中为 primary 色）、多选（点击切换）、范围（起止为 primary 色，中间为 muted 色，每行连成一条）
+// 今天为 muted 底色；不属于当月的日期文字显示为 muted 色，点击后选中并切换到该月；超出最小 / 最大日期的日期半透明且不可选择
 // 标题为年月文字，左右两端为上一月 / 下一月按钮；Dropdown 标题用下拉框切换月份与年份（只在显示单个月时生效）
 // 月名、星期名与日期数字使用组件的 locale()，每周第一天默认跟随 locale
 // 键盘：方向键移动一天 / 一周，PageUp / PageDown 切换月份（加 Shift 切换年份），Home / End 移到本周第一天 / 最后一天，回车或空格选择

@@ -17,6 +17,7 @@
 #include <QtGlobal>
 
 #include "ShadLabel.h"
+#include "ShadMotion.h"
 #include "ShadPlacement.h"
 #include "ShadPopoverPrivate.h"
 #include "ShadPopupEffect.h"
@@ -25,11 +26,8 @@
 
 namespace
 {
-    // 对应 animate-in 的 150ms
     constexpr int kOpenDurationMs = 150;
-    // slide-in-from-*-2
     constexpr qreal kSlideDistance = 8.0;
-    // PopoverHeader 的 gap-1，标题区与内容之间 gap-4
     constexpr int kHeaderGap = 4;
     constexpr int kContentGap = 16;
 } // namespace
@@ -53,7 +51,7 @@ QRect ShadPopoverPrivate::cardRect() const
 {
     Q_Q(const ShadPopover);
     QRect card = q->rect().adjusted(kShadowMargin, kShadowMargin, -kShadowMargin, -kShadowMargin);
-    // 从锚点方向滑入：在下方时从上方滑入（slide-in-from-top-2），其余方向同理
+    // 从锚点方向滑入：在下方时从上方滑入，其余方向同理
     const int slide = qRound((1.0 - _openProgress) * kSlideDistance);
     switch (_actualSide)
     {
@@ -276,7 +274,7 @@ void ShadPopover::popup(QWidget* anchor, ShadPlacementType::Side side, ShadPlace
     show();
     raise();
     d->focusFirstChild();
-    d->_openAnimation->start();
+    ShadMotion::start(d->_openAnimation);
 }
 
 void ShadPopover::toggle(QWidget* anchor, ShadPlacementType::Side side, ShadPlacementType::Align align)
@@ -364,7 +362,6 @@ void ShadPopover::paintEvent(QPaintEvent* event)
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
-    // bg-popover border shadow-md
     drawShadowMd(&painter, card, radius);
     ShadPopupEffect::paintBackdrop(&painter, this, card, radius);
     fillRoundedRect(&painter, card, radius, shadTheme->getColor(ShadThemeType::Popover));

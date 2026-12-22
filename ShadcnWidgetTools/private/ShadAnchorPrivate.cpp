@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "ShadAnchor.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 
 ShadAnchorPrivate::ShadAnchorPrivate()
@@ -147,7 +148,7 @@ void ShadAnchorPrivate::setCurrent(int index)
         {
             _indicatorAnimation->setStartValue(_indicatorPosition);
             _indicatorAnimation->setEndValue(qreal(index));
-            _indicatorAnimation->start();
+            ShadMotion::start(_indicatorAnimation);
         }
     }
     q->update();
@@ -178,7 +179,7 @@ void ShadAnchorPrivate::scrollToLink(int index)
     _scrollAnimation->setStartValue(scrollBar->value());
     _scrollAnimation->setEndValue(value);
     _scrollAnimation->setDuration(_durationMs);
-    _scrollAnimation->start();
+    ShadMotion::start(_scrollAnimation);
 }
 
 void ShadAnchorPrivate::activate(int index)

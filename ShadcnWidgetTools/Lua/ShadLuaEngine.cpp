@@ -224,7 +224,7 @@ bool ShadLuaEnginePrivate::execute(const QByteArray& code, const QByteArray& chu
     return true;
 }
 
-bool ShadLuaEnginePrivate::callReference(int functionReference, const QVariantList& arguments)
+bool ShadLuaEnginePrivate::callReference(int functionReference, const QVariantList& arguments, QWidget** widget)
 {
     const int top = lua_gettop(_state);
     lua_pushcfunction(_state, traceback);
@@ -234,11 +234,20 @@ bool ShadLuaEnginePrivate::callReference(int functionReference, const QVariantLi
     {
         ShadLuaStack::pushVariant(_state, argument);
     }
-    const bool isOk = lua_pcall(_state, int(arguments.size()), 0, handlerIndex) == 0;
+    const bool isOk = lua_pcall(_state, int(arguments.size()), widget != nullptr ? 1 : 0, handlerIndex) == 0;
     QString message;
     if (!isOk)
     {
         ShadLuaStack::getString(_state, -1, message);
+    }
+    else if (widget != nullptr)
+    {
+        ShadLuaObject* handle = ShadLuaObject::handle(_state, -1);
+        *widget = handle != nullptr ? qobject_cast<QWidget*>(handle->object()) : nullptr;
+        if (*widget != nullptr)
+        {
+            handle->release();
+        }
     }
     lua_settop(_state, top);
     if (!isOk)
@@ -246,6 +255,29 @@ bool ShadLuaEnginePrivate::callReference(int functionReference, const QVariantLi
         reportError(message);
     }
     return isOk;
+}
+
+int ShadLuaEnginePrivate::referenceFactory(lua_State* L, int functionIndex)
+{
+    lua_pushvalue(L, functionIndex);
+    const int functionReference = luaL_ref(L, LUA_REGISTRYINDEX);
+    _scripts[_currentScript].factoryReferences.append(functionReference);
+    return functionReference;
+}
+
+QWidget* ShadLuaEnginePrivate::callFactory(int scriptId, int functionReference, const QVariantList& arguments)
+{
+    const auto script = _scripts.constFind(scriptId);
+    if (script == _scripts.cend() || !script->factoryReferences.contains(functionReference))
+    {
+        return nullptr;
+    }
+    QWidget* widget = nullptr;
+    const int previousScript = _currentScript;
+    _currentScript = scriptId;
+    callReference(functionReference, arguments, &widget);
+    _currentScript = previousScript;
+    return widget;
 }
 
 void ShadLuaEnginePrivate::reportError(const QString& message)
@@ -301,6 +333,10 @@ void ShadLuaEnginePrivate::releaseScript(int scriptId)
         _http->cancelScript(scriptId);
     }
     const Script script = _scripts.take(scriptId);
+    for (const int functionReference : script.factoryReferences)
+    {
+        luaL_unref(_state, LUA_REGISTRYINDEX, functionReference);
+    }
     if (!script.widget.isNull())
     {
         script.widget->hide();

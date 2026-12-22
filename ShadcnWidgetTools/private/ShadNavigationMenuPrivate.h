@@ -34,7 +34,6 @@ class ShadNavigationMenuPrivate
             QAction* action{nullptr};
         };
 
-        // gap-1
         static constexpr int kGap = 4;
         static constexpr int kOpenDelayMs = 200;
         // 关闭后这段时间内悬停直接打开

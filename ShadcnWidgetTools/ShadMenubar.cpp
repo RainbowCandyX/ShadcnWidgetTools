@@ -320,7 +320,6 @@ void ShadMenubar::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     using namespace ShadStyleHelper;
-    // rounded-md border shadow-xs
     const QRectF body = QRectF(rect()).adjusted(kFocusRingWidth, kFocusRingWidth, -kFocusRingWidth, -kFocusRingWidth);
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
     QPainter painter(this);

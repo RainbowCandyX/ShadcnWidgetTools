@@ -17,6 +17,7 @@
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTooltip.h"
+#include "ShadTouchScroller.h"
 #include "ShadTransition.h"
 
 namespace
@@ -41,6 +42,7 @@ ShadDockHeader::ShadDockHeader(QWidget* parent)
     setMouseTracking(true);
     setProperty(ShadStyleHelper::kCustomToolTipProperty, true);
     _activeTransition = new ShadTransition(this);
+    ShadTouchScroller::setDragConsumer(this, _isDragEnabled);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 
@@ -69,6 +71,7 @@ void ShadDockHeader::setCloseVisible(bool visible)
 void ShadDockHeader::setDragEnabled(bool enabled)
 {
     _isDragEnabled = enabled;
+    ShadTouchScroller::setDragConsumer(this, enabled);
 }
 
 void ShadDockHeader::setActive(bool active)

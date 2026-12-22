@@ -6,11 +6,13 @@
 #include <QModelIndex>
 #include <QObject>
 #include <QPointF>
+#include <QPointer>
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
+#include <QVariantList>
 #include <QWidget>
 #include <QtCore/qnamespace.h>
 #include <QtGlobal>
@@ -33,6 +35,8 @@
 #include "ShadLineChart.h"
 #include "ShadLuaBinder.h"
 #include "ShadLuaBindings.h"
+#include "ShadLuaEngine.h"
+#include "ShadLuaEnginePrivate.h"
 #include "ShadLuaInclude.h"
 #include "ShadLuaObject.h"
 #include "ShadLuaStack.h"
@@ -638,6 +642,57 @@ namespace
         dataTable.method("getRowTexts", &ShadDataTable::getRowTexts);
         dataTable.method("setFilterColumn", &ShadDataTable::setFilterColumn);
         dataTable.method("setFilterPlaceholderText", &ShadDataTable::setFilterPlaceholderText);
+        dataTable.method("getFilterText", &ShadDataTable::getFilterText);
+        dataTable.method("setColumnFilterType", &ShadDataTable::setColumnFilterType);
+        dataTable.method("getColumnFilterType", &ShadDataTable::getColumnFilterType);
+        dataTable.method("setColumnFilterText", &ShadDataTable::setColumnFilterText);
+        dataTable.method("getColumnFilterText", &ShadDataTable::getColumnFilterText);
+        dataTable.method("setColumnFilterValues", &ShadDataTable::setColumnFilterValues);
+        dataTable.method("getColumnFilterValues", &ShadDataTable::getColumnFilterValues);
+        dataTable.method("setColumnFilterRange", &ShadDataTable::setColumnFilterRange);
+        dataTable.method("getColumnFilterMinimum", &ShadDataTable::getColumnFilterMinimum);
+        dataTable.method("getColumnFilterMaximum", &ShadDataTable::getColumnFilterMaximum);
+        dataTable.method("setColumnFilterOptions", &ShadDataTable::setColumnFilterOptions);
+        dataTable.method("clearColumnFilters", &ShadDataTable::clearColumnFilters);
+        // toCsv([scope])
+        dataTable.rawMethod("toCsv", [](lua_State* L, ShadDataTable* self) -> int
+        {
+            ShadLuaStack::pushString(L, self->toCsv(static_cast<ShadTableType::ExportScope>(optionalInt(L, 2, ShadTableType::FilteredRows))));
+            return 1;
+        });
+        // setRowDetailFactory(function(row) -> widget)，传 nil 时移除
+        dataTable.rawMethod("setRowDetailFactory", [](lua_State* L, ShadDataTable* self) -> int
+        {
+            if (lua_isnoneornil(L, 2))
+            {
+                self->setRowDetailFactory(nullptr);
+                return 0;
+            }
+            const QPointer<ShadLuaEngine> engine = ShadLuaEngine::fromState(L);
+            if (lua_type(L, 2) != LUA_TFUNCTION || engine.isNull())
+            {
+                return ShadLuaStack::argumentError(L, 1);
+            }
+            ShadLuaEnginePrivate* enginePrivate = ShadLuaEnginePrivate::get(engine.data());
+            const int scriptId = enginePrivate->_currentScript;
+            const int functionReference = enginePrivate->referenceFactory(L, 2);
+            self->setRowDetailFactory([engine, scriptId, functionReference](int row) -> QWidget*
+            {
+                return engine.isNull() ? nullptr : ShadLuaEnginePrivate::get(engine.data())->callFactory(scriptId, functionReference, QVariantList{row});
+            });
+            return 0;
+        });
+        dataTable.method("setRowExpanded", &ShadDataTable::setRowExpanded);
+        dataTable.method("isRowExpanded", &ShadDataTable::isRowExpanded);
+        dataTable.method("collapseAllRows", &ShadDataTable::collapseAllRows);
+        dataTable.method("getSortColumn", &ShadDataTable::getSortColumn);
+        dataTable.method("getSortOrder", &ShadDataTable::getSortOrder);
+        dataTable.method("setColumnPinned", &ShadDataTable::setColumnPinned);
+        dataTable.method("getColumnPinned", &ShadDataTable::getColumnPinned);
+        dataTable.method("setManualPagination", &ShadDataTable::setManualPagination);
+        dataTable.method("isManualPagination", &ShadDataTable::isManualPagination);
+        dataTable.method("setTotalRowCount", &ShadDataTable::setTotalRowCount);
+        dataTable.method("getTotalRowCount", &ShadDataTable::getTotalRowCount);
         dataTable.method("setColumnSortable", &ShadDataTable::setColumnSortable);
         dataTable.method("setColumnHideable", &ShadDataTable::setColumnHideable);
         dataTable.method("setColumnVisible", &ShadDataTable::setColumnVisible);

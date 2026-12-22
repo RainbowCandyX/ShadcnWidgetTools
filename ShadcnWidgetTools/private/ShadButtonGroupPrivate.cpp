@@ -9,7 +9,7 @@
 
 namespace
 {
-    // 输入框对应 [&>input]:flex-1，分得多余的宽度
+    // 输入框分得多余的宽度
     bool isInput(const QWidget* widget)
     {
         return qobject_cast<const QLineEdit*>(widget) != nullptr;

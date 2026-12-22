@@ -10,7 +10,7 @@
 
 namespace
 {
-    // 清除按钮 size-6，距边框 6px，与 ShadInput 的尾部按钮一致
+    // 清除按钮 24px，距边框 6px，与 ShadInput 的尾部按钮一致
     constexpr int kClearButtonSize = 24;
     constexpr int kClearRightGap = 6;
 } // namespace

@@ -116,7 +116,7 @@ ShadColorPicker::ShadColorPicker(QWidget* parent)
     d->_screenPickButton->setVisible(isScreenPickingSupported());
     QHBoxLayout* hexLayout = new QHBoxLayout();
     hexLayout->setContentsMargins(0, 0, 0, 0);
-    // gap-2，扣除输入框与按钮相邻两侧的焦点环边距
+    // 扣除输入框与按钮相邻两侧的焦点环边距
     hexLayout->setSpacing(kSpinBoxLabelGap - 2 * ring);
     hexLayout->addWidget(d->_hexInput, 1);
     hexLayout->addWidget(d->_screenPickButton);

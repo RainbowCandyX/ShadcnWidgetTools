@@ -17,6 +17,7 @@
 
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 namespace
 {
@@ -37,6 +38,7 @@ ShadColorArea::ShadColorArea(QWidget* parent)
     setFocusPolicy(Qt::StrongFocus);
     setCursor(Qt::CrossCursor);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
+    ShadTouchScroller::setDragConsumer(this);
 }
 
 ShadColorArea::~ShadColorArea()

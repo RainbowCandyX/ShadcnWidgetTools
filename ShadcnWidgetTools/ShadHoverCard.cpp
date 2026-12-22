@@ -20,6 +20,7 @@
 #include <QtGlobal>
 
 #include "ShadHoverCardPrivate.h"
+#include "ShadMotion.h"
 #include "ShadPlacement.h"
 #include "ShadPopupEffect.h"
 #include "ShadStyleHelper.h"
@@ -28,7 +29,6 @@
 namespace
 {
     constexpr int kOpenDurationMs = 150;
-    // slide-in-from-*-2
     constexpr qreal kSlideDistance = 8.0;
     constexpr int kContentGap = 16;
 } // namespace
@@ -328,7 +328,7 @@ void ShadHoverCard::popup()
     Q_EMIT aboutToShow();
     show();
     raise();
-    d->_openAnimation->start();
+    ShadMotion::start(d->_openAnimation);
 }
 
 QSize ShadHoverCard::sizeHint() const
@@ -458,7 +458,6 @@ void ShadHoverCard::paintEvent(QPaintEvent* event)
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
-    // rounded-md border bg-popover shadow-md
     drawShadowMd(&painter, card, radius);
     ShadPopupEffect::paintBackdrop(&painter, this, card, radius);
     fillRoundedRect(&painter, card, radius, shadTheme->getColor(ShadThemeType::Popover));

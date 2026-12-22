@@ -2984,8 +2984,8 @@ Unlisted languages render as plain text.
         <translation>Basic</translation>
     </message>
     <message>
-        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行高亮</source>
-        <translation>setLanguage sets the highlighting language; text is colored as you type and the cursor line is highlighted</translation>
+        <source>setLanguage 设置高亮语言，编辑时实时着色，光标所在行与配对括号高亮，回车自动缩进</source>
+        <translation>setLanguage sets the highlighting language; text is colored as you type, the cursor line and matching brackets are highlighted, and Enter indents automatically</translation>
     </message>
     <message>
         <source>切换语言</source>
@@ -3018,6 +3018,42 @@ Unlisted languages render as plain text.
     <message>
         <source>setTabSize(2) 让 Tab 显示为 2 个空格宽</source>
         <translation>setTabSize(2) displays tabs as 2 spaces wide</translation>
+    </message>
+    <message>
+        <source>查找与替换</source>
+        <translation>Find and replace</translation>
+    </message>
+    <message>
+        <source>Ctrl+F / Cmd+F 查找，Ctrl+H / Cmd+Option+F 替换，也可调用 setFindBarVisible(true)；全部替换可一次撤销</source>
+        <translation>Ctrl+F / Cmd+F to find, Ctrl+H / Cmd+Option+F to replace, or call setFindBarVisible(true); Replace All is undone in one step</translation>
+    </message>
+    <message>
+        <source>打开查找栏</source>
+        <translation>Open find bar</translation>
+    </message>
+    <message>
+        <source>代码折叠</source>
+        <translation>Code folding</translation>
+    </message>
+    <message>
+        <source>setCodeFoldingEnabled(true) 在行号右侧显示折叠箭头，按括号折叠，Python 按缩进折叠</source>
+        <translation>setCodeFoldingEnabled(true) shows fold arrows next to the line numbers; code folds by brackets, Python by indentation</translation>
+    </message>
+    <message>
+        <source>全部折叠</source>
+        <translation>Fold all</translation>
+    </message>
+    <message>
+        <source>全部展开</source>
+        <translation>Unfold all</translation>
+    </message>
+    <message>
+        <source>代码补全</source>
+        <translation>Code completion</translation>
+    </message>
+    <message>
+        <source>setCompletionEnabled(true) 后键入两个字符弹出候选，Ctrl+Space 立即弹出；setCompletionWords 添加自定义单词</source>
+        <translation>With setCompletionEnabled(true), suggestions appear after two typed characters, or at once with Ctrl+Space; setCompletionWords adds custom words</translation>
     </message>
     <message>
         <source>错误态</source>
@@ -3678,6 +3714,54 @@ echo &quot;Build complete&quot;
         <source>筛选成员...</source>
         <translation>Filter members...</translation>
     </message>
+    <message>
+        <source>按列筛选与导出</source>
+        <translation>Column Filters and Export</translation>
+    </message>
+    <message>
+        <source>点击表头的漏斗按钮设置条件，各列条件同时生效；导出筛选后的全部页</source>
+        <translation>Click the funnel button in a header to set a condition. Conditions on all columns apply together, and the export covers every page after filtering</translation>
+    </message>
+    <message>
+        <source>已导出到 %1</source>
+        <translation>Exported to %1</translation>
+    </message>
+    <message>
+        <source>导出失败: 无法写入 %1</source>
+        <translation>Export failed: cannot write to %1</translation>
+    </message>
+    <message>
+        <source>导出 CSV</source>
+        <translation>Export CSV</translation>
+    </message>
+    <message>
+        <source>固定列</source>
+        <translation>Pinned Columns</translation>
+    </message>
+    <message>
+        <source>横向滚动时第一列与最后一列保持可见</source>
+        <translation>The first and last columns stay visible while scrolling horizontally</translation>
+    </message>
+    <message>
+        <source>服务端分页</source>
+        <translation>Server-side Pagination</translation>
+    </message>
+    <message>
+        <source>源模型只保存当前页，翻页、排序或筛选后由 queryChanged 重新查询，共 200 行</source>
+        <translation>The source model holds only the current page. Paging, sorting or filtering triggers a new query through queryChanged, over 200 rows</translation>
+    </message>
+    <message>
+        <source>行展开</source>
+        <translation>Expandable Rows</translation>
+    </message>
+    <message>
+        <source>点击左侧箭头显示订单说明</source>
+        <translation>Click the arrow on the left to show the order description</translation>
+    </message>
+    <message>
+        <source>订单 %1 由 %2 提交，金额 %3</source>
+        <translation>Order %1 was placed by %2 for %3</translation>
+    </message>
 </context>
 <context>
     <name>DatePickerPage</name>
@@ -3740,6 +3824,14 @@ echo &quot;Build complete&quot;
     <message>
         <source>选择起止日期，并排显示两个月</source>
         <translation>Pick a start and end date, with two months side by side</translation>
+    </message>
+    <message>
+        <source>预设</source>
+        <translation>Presets</translation>
+    </message>
+    <message>
+        <source>addPreset 在日历旁显示预设列表，日期在点击时计算；单日模式取预设的开始日期</source>
+        <translation>addPreset shows a preset list next to the calendar. Dates are computed on click; single date mode uses the start date of the preset</translation>
     </message>
     <message>
         <source>M月d日</source>
@@ -11435,6 +11527,18 @@ This content is loaded with **setMarkdown** and supports *italic*, ~~strikethrou
     <message>
         <source>主题切换时长</source>
         <translation>Theme transition duration</translation>
+    </message>
+    <message>
+        <source>减少动画</source>
+        <translation>Reduce motion</translation>
+    </message>
+    <message>
+        <source>开启</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>触摸滚动</source>
+        <translation>Touch scrolling</translation>
     </message>
     <message>
         <source>侧栏指示条</source>

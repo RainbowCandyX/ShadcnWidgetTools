@@ -275,7 +275,7 @@ QList<QRectF> ShadScatterChartPrivate::gridLines() const
     {
         return lines;
     }
-    // stroke-border/50，1px，对齐到像素中心
+    // 50% 不透明度的 border 色，1px，对齐到像素中心
     const qreal lineWidth = ShadChartHelper::kGridLineWidth;
     const qreal maxCenter = _plotRect.height() - lineWidth / 2.0;
     for (const qreal tick : std::as_const(_yTicks))

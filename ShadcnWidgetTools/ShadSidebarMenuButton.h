@@ -20,8 +20,8 @@ class QPaintEvent;
 class QResizeEvent;
 class ShadAvatar;
 
-// 侧栏菜单按钮，对应 SidebarMenuButton：rounded-md p-2 gap-2 text-sm，高度 28 / 32 / 48，悬停与选中为 bg-sidebar-accent，选中时 font-medium
-// Large 尺寸的图标显示在 32×32 的 bg-sidebar-primary 方块中，可用 setAvatar 换成头像、setDescription 显示第二行文字
+// 侧栏菜单按钮，对应 SidebarMenuButton：高度 28 / 32 / 48，悬停与选中为 sidebar-accent 底色，选中时为中等字重
+// Large 尺寸的图标显示在 32×32 的 sidebar-primary 色方块中，可用 setAvatar 换成头像、setDescription 显示第二行文字
 // 结束侧可显示徽章（SidebarMenuBadge）或操作按钮（SidebarMenuAction，默认悬停或选中时显示）；addSubItem 添加子菜单（SidebarMenuSub），
 // 有子菜单时点击按钮展开 / 折叠子菜单，结束侧显示旋转的箭头；没有子菜单时点击按钮在所属 ShadSidebar 中成为唯一的选中项，setSelectable(false) 除外
 // 侧栏收起为图标时缩为 32×32，只显示图标，悬停时以提示显示文字；子菜单、徽章与操作按钮隐藏
@@ -51,7 +51,7 @@ class SHADCN_EXPORT ShadSidebarMenuButton : public QAbstractButton
         void setShadIcon(ShadIconType::IconName icon);
         ShadIconType::IconName getShadIcon() const;
 
-        // 第二行文字（text-xs），主要用于 Large 尺寸
+        // 第二行文字，主要用于 Large 尺寸
         void setDescription(const QString& description);
         QString getDescription() const;
 
@@ -66,7 +66,7 @@ class SHADCN_EXPORT ShadSidebarMenuButton : public QAbstractButton
         // 点击后是否成为选中项，默认 true；false 时只发出 clicked，用于菜单触发按钮
         void setSelectable(bool selectable);
         bool isSelectable() const;
-        // 关联的菜单是否打开（data-state=open），打开时显示 bg-sidebar-accent，默认 false
+        // 关联的菜单是否打开（data-state=open），打开时显示 sidebar-accent 底色，默认 false
         void setOpen(bool open);
         bool isOpen() const;
 

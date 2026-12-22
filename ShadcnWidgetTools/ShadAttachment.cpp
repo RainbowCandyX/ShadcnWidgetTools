@@ -39,7 +39,6 @@
 
 namespace
 {
-    // 对应 focus-within:ring-1 ring-ring/50
     constexpr qreal kRingWidth = 1.0;
 } // namespace
 
@@ -76,6 +75,7 @@ ShadAttachment::ShadAttachment(QWidget* parent)
         update();
     });
 
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [this, d]() { d->updateAnimations(isVisible()); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
     // setFont 会同步发送 FontChange 并调用 updateContent，必须在动画创建之后设置
     ShadStyleHelper::applyFont(this, 14, QFont::Normal);
@@ -222,7 +222,7 @@ ShadButton* ShadAttachment::addAction(ShadIconType::IconName icon, const QString
     action->setShadIcon(icon);
     action->setToolTip(toolTip);
     action->setAccessibleName(toolTip);
-    // 监听焦点实现 focus-within，监听显示与隐藏重新排列
+    // 监听焦点变化，监听显示与隐藏以重新排列
     action->installEventFilter(this);
     action->show();
     d->_actions.append(action);
@@ -367,7 +367,7 @@ QSize ShadAttachment::minimumSizeHint() const
     {
         return card + QSize(margin, margin);
     }
-    // 横向最小宽度 min-w-40，文字可以省略
+    // 横向最小宽度，文字可以省略
     return QSize(qMin(card.width(), ShadAttachmentPrivate::kHorizontalMinWidth) + margin, card.height() + margin);
 }
 
@@ -516,7 +516,7 @@ void ShadAttachment::resizeEvent(QResizeEvent* event)
 void ShadAttachment::enterEvent(QEnterEvent* event)
 {
     Q_D(ShadAttachment);
-    // 鼠标移到操作按钮上时卡片仍处于悬停状态，与 CSS :hover 一致
+    // 鼠标移到操作按钮上时卡片仍处于悬停状态，与 CSS 的悬停行为一致
     if (d->isInteractive() && isEnabled())
     {
         d->_hoverTransition->animateTo(1.0);
@@ -621,10 +621,8 @@ void ShadAttachment::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // bg-card，可点击时 hover:bg-muted/50
     const QColor hoverBackground = withAlpha(shadTheme->getColor(ShadThemeType::Muted), 0.5);
     fillRoundedRect(&painter, card, radius, mix(shadTheme->getColor(ShadThemeType::Card), hoverBackground, d->_hoverTransition->value()));
-    // border；错误态 border-destructive/30，待上传 border-dashed
     const QColor borderColor = d->_state == ShadAttachmentType::Error ? withAlpha(shadTheme->getColor(ShadThemeType::Destructive), 0.3) : shadTheme->getColor(ShadThemeType::Border);
     if (d->_state == ShadAttachmentType::Idle)
     {
@@ -650,7 +648,6 @@ void ShadAttachment::paintEvent(QPaintEvent* event)
     }
     if (!d->_description.isEmpty())
     {
-        // text-xs text-muted-foreground；错误态 text-destructive/80
         const QRectF descriptionRect = visualRect(direction, card, layout.descriptionRect);
         const QFont font = d->descriptionFont();
         const QColor color = d->_state == ShadAttachmentType::Error ? withAlpha(shadTheme->getColor(ShadThemeType::Destructive), 0.8) : shadTheme->getColor(ShadThemeType::MutedForeground);

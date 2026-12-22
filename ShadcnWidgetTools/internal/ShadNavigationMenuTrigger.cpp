@@ -23,15 +23,14 @@
 #include "ShadDef.h"
 #include "ShadIcon.h"
 #include "ShadIconType.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 
 namespace
 {
-    // h-9 px-4 text-sm font-medium
     constexpr int kHeight = 36;
     constexpr int kPaddingX = 16;
-    // size-3 ml-1，top-[1px]
     constexpr int kChevronSize = 12;
     constexpr int kChevronMargin = 4;
     constexpr int kChevronOffsetY = 1;
@@ -82,7 +81,7 @@ void ShadNavigationMenuTrigger::setOpen(bool open)
     _chevronAnimation->stop();
     _chevronAnimation->setStartValue(_chevronProgress);
     _chevronAnimation->setEndValue(open ? 1.0 : 0.0);
-    _chevronAnimation->start();
+    ShadMotion::start(_chevronAnimation);
     update();
 }
 
@@ -183,7 +182,7 @@ void ShadNavigationMenuTrigger::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
-    // bg-background，hover / focus 为 bg-accent，打开时 bg-accent/50
+    // 默认为 background 色，悬停或聚焦为 accent 色，打开时为 50% accent 色
     QColor background = shadTheme->getColor(ShadThemeType::Background);
     if (isActive)
     {
@@ -225,6 +224,6 @@ void ShadNavigationMenuTrigger::paintEvent(QPaintEvent* event)
 
 int ShadNavigationMenuTrigger::chevronGap() const
 {
-    // 文字后的空格加 ml-1
+    // 文字后的空格加箭头间距
     return ShadStyleHelper::textWidth(font(), QStringLiteral(" ")) + kChevronMargin;
 }

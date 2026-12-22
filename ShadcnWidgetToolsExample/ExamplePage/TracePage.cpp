@@ -26,7 +26,6 @@ namespace
 {
     // 浮层中显示 diff 与搜索结果的宽度
     constexpr int kPopoverWidth = 420;
-    // 输出代码块 max-h-64
     constexpr int kOutputMaxHeight = 256;
     // 模拟运行时每行输出与每个思考步骤的间隔
     constexpr int kBuildIntervalMs = 700;
@@ -61,7 +60,7 @@ namespace
         ExampleI18n::bind(label, [label, text]() { label->setText(text()); });
     }
 
-    // 详情区中的命令输出：size="sm"、自动换行、max-h-64
+    // 详情区中的命令输出：size="sm"、自动换行
     ShadCodeBlock* createOutput(const QString& code, ShadCodeBlockType::Variant variant, QWidget* parent)
     {
         ShadCodeBlock* block = new ShadCodeBlock(code, parent);

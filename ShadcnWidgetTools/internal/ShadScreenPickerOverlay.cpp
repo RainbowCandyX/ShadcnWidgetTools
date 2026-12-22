@@ -46,13 +46,13 @@ namespace
     constexpr int kLabelHeight = 2 * kLabelPaddingY + 2 * kLabelRowHeight + kLabelRowGap;
     constexpr int kChipSize = 14;
     constexpr int kLabelTextPixelSize = 12;
-    // R / G / B 标签：bg-muted rounded-sm，字母为 muted-foreground，数值为 foreground，标签之间 gap-1
+    // R / G / B 标签：muted 背景，字母为 muted-foreground，数值为 foreground
     constexpr int kTagGap = 4;
     constexpr int kTagTextPixelSize = 11;
     constexpr int kTagLetterGap = 3;
-    // 重绘时向外扩出的范围，覆盖 shadow-md
+    // 重绘时向外扩出的范围，覆盖阴影
     constexpr int kShadowMargin = 12;
-    // 截图上的遮罩 bg-black/70
+    // 截图上的黑色遮罩
     constexpr qreal kMaskAlpha = 0.7;
     constexpr qreal kLoupeCrosshairWidth = 2.0;
     // 边框画在窗口内侧，贴着屏幕边缘的窗口也能完整显示

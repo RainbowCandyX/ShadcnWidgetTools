@@ -34,7 +34,7 @@ namespace
 {
     // 交互示例：2024 年 4 月 1 日到 6 月 30 日，共 91 天
     constexpr int kDayCount = 91;
-    // 时间范围下拉框的可视宽度（w-[160px]）
+    // 时间范围下拉框的可视宽度
     constexpr int kRangeComboWidth = 160;
 
     QStringList monthCategories()

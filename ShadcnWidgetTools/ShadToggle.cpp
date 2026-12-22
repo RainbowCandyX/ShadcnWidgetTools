@@ -20,7 +20,7 @@
 namespace
 {
     constexpr int kIconSize = 16;
-    // 图标与文字间距，对应 gap-2
+    // 图标与文字间距
     constexpr int kContentGap = 8;
 } // namespace
 
@@ -207,15 +207,15 @@ void ShadToggle::paintEvent(QPaintEvent* event)
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
     const bool showFocusRing = hasFocus() && d->_isFocusVisible;
 
-    // 悬停配色对应 default: hover:bg-muted hover:text-muted-foreground；outline: hover:bg-accent hover:text-accent-foreground
-    // 选中态 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground 优先于 hover
+    // 悬停配色：default 变体为 muted 底色与 muted-foreground 文字；outline 变体为 accent 底色与 accent-foreground 文字
+    // 选中态的 accent 配色优先于 hover
     const QColor transparent(0, 0, 0, 0);
     const QColor hoverBackground = shadTheme->getColor(isOutline ? ShadThemeType::Accent : ShadThemeType::Muted);
     const QColor hoverText = shadTheme->getColor(isOutline ? ShadThemeType::AccentForeground : ShadThemeType::MutedForeground);
     const QColor background = isChecked() ? selectionColor(ShadThemeType::Accent) : mix(transparent, hoverBackground, progress);
     const QColor textColor = isChecked() ? shadTheme->getColor(ShadThemeType::AccentForeground) : mix(shadTheme->getColor(ShadThemeType::Foreground), hoverText, progress);
 
-    // 在 ShadToggleGroup 中只有外侧两端圆角（first:rounded-l-md last:rounded-r-md），RTL 时第一个按钮在右侧
+    // 在 ShadToggleGroup 中只有外侧两端圆角，RTL 时第一个按钮在右侧
     using GroupPosition = ShadTogglePrivate::GroupPosition;
     const bool isGrouped = d->_groupPosition != GroupPosition::Standalone;
     const bool isRightToLeft = layoutDirection() == Qt::RightToLeft;
@@ -223,7 +223,7 @@ void ShadToggle::paintEvent(QPaintEvent* event)
     const bool roundEnd = d->_groupPosition == GroupPosition::Standalone || d->_groupPosition == GroupPosition::Last;
     const bool roundLeft = isRightToLeft ? roundEnd : roundStart;
     const bool roundRight = isRightToLeft ? roundStart : roundEnd;
-    // outline 变体在组内与前一个按钮重叠 1px 共用边框，自身起始侧边框不绘制（border-l-0，RTL 时为右边框）
+    // outline 变体在组内与前一个按钮重叠 1px 共用边框，自身起始侧边框不绘制（RTL 时为右边框）
     const bool skipStartBorder = isOutline && isGrouped && !roundStart;
 
     QPainter painter(this);

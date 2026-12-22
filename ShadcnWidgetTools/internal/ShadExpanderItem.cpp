@@ -13,7 +13,6 @@
 
 namespace
 {
-    // px-4 py-3
     constexpr int kPaddingX = 16;
     constexpr int kPaddingY = 12;
     constexpr int kSeparatorWidth = 1;

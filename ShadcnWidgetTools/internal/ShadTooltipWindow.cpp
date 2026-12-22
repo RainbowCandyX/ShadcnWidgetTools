@@ -20,13 +20,14 @@
 
 #include <utility>
 
+#include "ShadMotion.h"
 #include "ShadPlacement.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 
 namespace
 {
-    // px-3 py-1.5 text-xs，过长时在 320px 处换行
+    // 过长时在 320px 处换行
     constexpr int kPaddingX = 12;
     constexpr int kPaddingY = 6;
     constexpr int kFontPixelSize = 12;
@@ -34,13 +35,13 @@ namespace
     // 文字与快捷键之间、快捷键之间的间距
     constexpr int kKeysGap = 8;
     constexpr int kKeyGap = 4;
-    // 箭头 size-2.5 旋转 45 度，中心位于内容边缘内 2px，露出约 5px；内容与锚点之间留出箭头的长度
+    // 箭头旋转 45 度，中心位于内容边缘内 2px，露出约 5px；内容与锚点之间留出箭头的长度
     constexpr qreal kArrowSize = 10.0;
     constexpr qreal kArrowInset = 2.0;
     constexpr int kArrowLength = 5;
     // 窗口四周留给箭头与位移动画的透明边距
     constexpr int kWindowMargin = 16;
-    // slide-in-from-*-2 与 zoom-in-95，持续 150ms
+    // 位移与缩放动画，持续 150ms
     constexpr qreal kSlideDistance = 8.0;
     constexpr qreal kZoomFrom = 0.95;
     constexpr int kAnimationDurationMs = 150;
@@ -203,7 +204,7 @@ void ShadTooltipWindow::paintEvent(QPaintEvent* event)
     painter.translate(-origin);
 
     fillRoundedRect(&painter, content, radius, background);
-    // 箭头：旋转 45 度、rounded-[2px] 的方块，中心位于内容边缘内 2px
+    // 箭头：旋转 45 度的圆角方块，中心位于内容边缘内 2px
     QPointF arrowCenter = origin;
     switch (_side)
     {
@@ -327,5 +328,5 @@ void ShadTooltipWindow::startAnimation(qreal endValue)
     _animation->setStartValue(_progress);
     _animation->setEndValue(endValue);
     _animation->setDuration(qMax(1, qRound(kAnimationDurationMs * qAbs(endValue - _progress))));
-    _animation->start();
+    ShadMotion::start(_animation);
 }

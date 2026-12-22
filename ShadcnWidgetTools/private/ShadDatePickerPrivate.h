@@ -2,16 +2,24 @@
 #define SHADDATEPICKERPRIVATE_H
 
 #include <QDate>
+#include <QList>
 #include <QLocale>
 #include <QString>
+
+#include <functional>
+#include <utility>
 
 #include "ShadDef.h"
 #include "ShadProperty.h"
 
+class QVBoxLayout;
+class QWidget;
+class ShadButton;
 class ShadCalendar;
 class ShadDatePicker;
 class ShadPickerEditor;
 class ShadPopover;
+class ShadSeparator;
 class ShadTransition;
 
 class ShadDatePickerPrivate
@@ -21,6 +29,14 @@ class ShadDatePickerPrivate
     public:
         ShadDatePickerPrivate();
         ~ShadDatePickerPrivate();
+
+        struct Preset
+        {
+            // 自定义预设为 -1
+            int builtinType{-1};
+            std::function<std::pair<QDate, QDate>()> resolver;
+            ShadButton* button{nullptr};
+        };
 
         // 计算理想宽度时使用的示例日期，取月名与日期较长的一天
         static constexpr int kSampleYear = 2025;
@@ -42,8 +58,20 @@ class ShadDatePickerPrivate
         // 解析键入的文字，无法解析时恢复原值
         void commitText(const QString& text);
 
+        static QString presetText(ShadDatePickerType::Preset preset);
+        std::pair<QDate, QDate> builtinPresetRange(ShadDatePickerType::Preset preset) const;
+        void appendPreset(int builtinType, const QString& text, std::function<std::pair<QDate, QDate>()> resolver);
+        void applyPreset(int index);
+        void updatePresets();
+        void retranslatePresets();
+        int popupContentWidth() const;
+
         ShadPopover* _popover{nullptr};
         ShadCalendar* _calendar{nullptr};
+        QWidget* _presetPanel{nullptr};
+        QVBoxLayout* _presetLayout{nullptr};
+        ShadSeparator* _presetSeparator{nullptr};
+        QList<Preset> _presets;
         ShadTransition* _hoverTransition{nullptr};
         ShadDatePickerType::Mode _mode{ShadDatePickerType::SingleDate};
         QDate _date;

@@ -15,7 +15,6 @@
 
 namespace
 {
-    // 图标 size-4
     constexpr int kIconSize = 16;
 } // namespace
 

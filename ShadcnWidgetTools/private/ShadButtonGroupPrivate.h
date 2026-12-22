@@ -35,7 +35,7 @@ class ShadButtonGroupPrivate
         ShadButtonGroupPrivate();
         ~ShadButtonGroupPrivate();
 
-        // 嵌套模式下各项可视间距 gap-2
+        // 嵌套模式下各项可视间距
         static constexpr int kNestedGap = 8;
 
         // 一项：组件或分隔线（widget 为空）

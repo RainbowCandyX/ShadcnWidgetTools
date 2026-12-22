@@ -14,7 +14,7 @@
 
 namespace
 {
-    // withHandle 抓手：w-3 h-4 rounded-xs border bg-border，图标 size-2.5
+    // withHandle 抓手
     constexpr int kGripShortSide = 12;
     constexpr int kGripLongSide = 16;
     constexpr qreal kGripRadius = 2.0;
@@ -54,7 +54,7 @@ void ShadResizableHandle::paintEvent(QPaintEvent* event)
     {
         return;
     }
-    // 上下排列时抓手旋转 90 度（对应 data-[panel-group-direction=vertical]:rotate-90）
+    // 上下排列时抓手旋转 90 度
     const int gripWidth = isVerticalLine ? kGripShortSide : kGripLongSide;
     const int gripHeight = isVerticalLine ? kGripLongSide : kGripShortSide;
     const QRectF gripRect((width() - gripWidth) / 2, (height() - gripHeight) / 2, gripWidth, gripHeight);

@@ -49,7 +49,7 @@ class SHADCN_EXPORT ShadButton : public QPushButton
         void setShadIcon(ShadIconType::IconName icon);
         ShadIconType::IconName getShadIcon() const;
 
-        // 内容水平对齐方式，默认居中，对应 justify-start / justify-center / justify-end
+        // 内容水平对齐方式，默认居中
         void setContentAlignment(Qt::Alignment alignment);
         Qt::Alignment getContentAlignment() const;
 
@@ -57,7 +57,7 @@ class SHADCN_EXPORT ShadButton : public QPushButton
         void setLoading(bool loading);
         bool isLoading() const;
 
-        // 全圆角，对应 className="rounded-full"：圆角半径取按钮高度的一半，图标按钮为圆形；默认关闭（rounded-md）
+        // 全圆角：圆角半径取按钮高度的一半，图标按钮为圆形；默认关闭
         void setRoundedFull(bool roundedFull);
         bool isRoundedFull() const;
 

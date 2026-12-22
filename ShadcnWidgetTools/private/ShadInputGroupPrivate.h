@@ -27,17 +27,17 @@ class ShadInputGroupPrivate
             bool isStretch{false};
         };
 
-        // h-9 外框，减去上下 1px 边框后单行输入框的高度
+        // 36px 外框，减去上下 1px 边框后单行输入框的高度
         static constexpr int kInlineHeight = 34;
-        // 有上下附加区时输入框保持 h-9
+        // 有上下附加区时输入框保持 36px
         static constexpr int kBlockInputHeight = 36;
-        // 附加区内边距 px-3、项间距 gap-2；含按钮时向外收 0.45rem（约 7px）
+        // 附加区内边距与项间距；含按钮时向外收 0.45rem（约 7px）
         static constexpr int kAddonPadding = 12;
         static constexpr int kAddonGap = 8;
         static constexpr int kButtonPullIn = 7;
-        // 有行内附加区时输入框在该侧的内边距 pl-2 / pr-2，没有时为 px-3
+        // 有行内附加区时输入框在该侧的内边距，没有时为 12px
         static constexpr int kInputPaddingNearAddon = 8;
-        // 上下附加区与外框的距离：单行输入框 pt-2.5 / pb-2.5，多行 pt-3 / pb-3
+        // 上下附加区与外框的距离，单行与多行输入框不同
         static constexpr int kBlockPaddingLine = 10;
         static constexpr int kBlockPaddingText = 12;
 

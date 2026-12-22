@@ -18,11 +18,8 @@
 
 namespace
 {
-    // size-16
     constexpr int kMediaSize = 64;
-    // *:[svg]:size-8
     constexpr int kIconSize = 32;
-    // mb-2
     constexpr int kBottomMargin = 8;
 } // namespace
 
@@ -96,7 +93,7 @@ void ShadAlertDialogMedia::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     if (!_pixmap.isNull())
     {
-        // object-cover：按物理像素缩放到填满，再从中间裁剪
+        // 按物理像素缩放到填满，再从中间裁剪
         const QSize pixelSize = (mediaRect.size() * devicePixelRatioF()).toSize();
         QPixmap scaled = _pixmap.scaled(pixelSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         scaled.setDevicePixelRatio(1.0);

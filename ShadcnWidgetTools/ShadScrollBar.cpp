@@ -141,7 +141,7 @@ void ShadScrollBar::paintEvent(QPaintEvent* event)
         return;
     }
     using namespace ShadStyleHelper;
-    // 滑块 bg-border，悬停或拖动时加深
+    // 滑块为 border 色，悬停或拖动时加深
     const QColor normalColor = shadTheme->getColor(ShadThemeType::Border);
     const QColor activeColor = withAlpha(shadTheme->getColor(ShadThemeType::MutedForeground), 0.5);
     const qreal radius = qMin(thumb.width(), thumb.height()) / 2.0;

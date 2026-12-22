@@ -370,10 +370,17 @@ SettingsDialog::SettingsDialog(ShadSidebar* sidebar, ShadToaster* toaster, QWidg
     {
         sidebar->setSubMenuExclusive(checked);
     });
+    ShadSwitch* touchScrollSwitch = new ShadSwitch(this);
+    touchScrollSwitch->setChecked(shadTheme->isTouchScrollEnabled());
+    connect(touchScrollSwitch, &ShadSwitch::toggled, this, [](bool checked)
+    {
+        shadTheme->setTouchScrollEnabled(checked);
+    });
     QList<ShadField*> layoutFields{
         createField([] { return tr("从右到左布局"); }, rtlSwitch, this),
         createField([] { return tr("侧栏收起方式"); }, collapsibleGroup, this),
         createField([] { return tr("只展开一个分类"); }, exclusiveSwitch, this),
+        createField([] { return tr("触摸滚动"); }, touchScrollSwitch, this),
     };
 #ifdef Q_OS_MACOS
     if (ShadWindow* window = qobject_cast<ShadWindow*>(parent))
@@ -437,7 +444,18 @@ SettingsDialog::SettingsDialog(ShadSidebar* sidebar, ShadToaster* toaster, QWidg
     {
         sidebar->setIndicatorDuration(msecs);
     });
+    const int motionIndex = shadTheme->isFollowSystemMotion() ? 0 : (shadTheme->isReducedMotion() ? 1 : 2);
+    ShadToggleGroup* motionGroup = createChoiceGroup({[] { return tr("跟随系统"); }, [] { return tr("开启"); }, [] { return tr("关闭"); }}, motionIndex, this, [](int index)
+    {
+        if (index == 0)
+        {
+            shadTheme->setFollowSystemMotion(true);
+            return;
+        }
+        shadTheme->setReducedMotion(index == 1);
+    });
     const QList<ShadField*> animationFields{
+        createField([] { return tr("减少动画"); }, motionGroup, this),
         createField([] { return tr("页面切换"); }, transitionGroup, this),
         createField([] { return tr("切换时长"); }, durationSlider, this),
         createField([] { return tr("主题切换"); }, themeTransitionSwitch, this),

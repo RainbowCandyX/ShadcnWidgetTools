@@ -25,6 +25,9 @@ class SHADCN_EXPORT ShadTheme : public QObject
     Q_PROPERTY(ShadThemeType::PageTransitionStyle pageTransitionStyle READ getPageTransitionStyle WRITE setPageTransitionStyle NOTIFY pageTransitionChanged)
     Q_PROPERTY(bool themeTransitionEnabled READ isThemeTransitionEnabled WRITE setThemeTransitionEnabled NOTIFY themeTransitionChanged)
     Q_PROPERTY(int themeTransitionDuration READ getThemeTransitionDuration WRITE setThemeTransitionDuration NOTIFY themeTransitionChanged)
+    Q_PROPERTY(bool reducedMotion READ isReducedMotion WRITE setReducedMotion NOTIFY reducedMotionChanged)
+    Q_PROPERTY(bool followSystemMotion READ isFollowSystemMotion WRITE setFollowSystemMotion NOTIFY followSystemMotionChanged)
+    Q_PROPERTY(bool touchScrollEnabled READ isTouchScrollEnabled WRITE setTouchScrollEnabled NOTIFY touchScrollEnabledChanged)
     Q_PROPERTY(ShadWindowType::Effect windowEffect READ getWindowEffect WRITE setWindowEffect NOTIFY windowEffectChanged)
 
     public:
@@ -68,6 +71,17 @@ class SHADCN_EXPORT ShadTheme : public QObject
         void setThemeTransitionDuration(int msecs);
         int getThemeTransitionDuration() const;
 
+        // 过渡直接到达终点，装饰性循环动画与轮播自动播放停止；手动设置会关闭跟随系统
+        void setReducedMotion(bool reduced);
+        bool isReducedMotion() const;
+        // 默认开启，Qt 低于 6.12 时不生效
+        void setFollowSystemMotion(bool isFollow);
+        bool isFollowSystemMotion() const;
+
+        // 触摸屏单指拖动滚动，默认开启，macOS 上不生效
+        void setTouchScrollEnabled(bool enabled);
+        bool isTouchScrollEnabled() const;
+
         // 当前平台不支持的特效会被忽略
         void setWindowEffect(ShadWindowType::Effect effect);
         ShadWindowType::Effect getWindowEffect() const;
@@ -94,6 +108,9 @@ class SHADCN_EXPORT ShadTheme : public QObject
         void themeChanged();
         void pageTransitionChanged();
         void themeTransitionChanged();
+        void reducedMotionChanged(bool reduced);
+        void followSystemMotionChanged(bool isFollow);
+        void touchScrollEnabledChanged(bool enabled);
         void windowEffectChanged(ShadWindowType::Effect effect);
 
     private:

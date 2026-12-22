@@ -33,10 +33,9 @@
 
 namespace
 {
-    // max-w-md 与 max-w-sm
     constexpr int kWideFormWidth = 448;
     constexpr int kNarrowFormWidth = 384;
-    // 嵌套在分组中的表单项组 gap-4，复选框组 gap-3
+    // 嵌套在分组中的表单项组与复选框组的间距
     constexpr int kNestedGroupSpacing = 16;
     constexpr int kCheckboxGroupSpacing = 12;
     constexpr int kMinPasswordLength = 8;
@@ -88,7 +87,7 @@ namespace
         return field;
     }
 
-    // 多个表单项横向并排，对应 grid grid-cols-*
+    // 多个表单项横向并排
     QWidget* createRow(const QList<QWidget*>& widgets, QWidget* parent)
     {
         QWidget* row = new QWidget(parent);

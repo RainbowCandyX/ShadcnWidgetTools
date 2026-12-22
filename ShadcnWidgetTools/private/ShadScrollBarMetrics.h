@@ -1,7 +1,7 @@
 #ifndef SHADSCROLLBARMETRICS_H
 #define SHADSCROLLBARMETRICS_H
 
-// 滚动条尺寸常量：w-2.5 p-px，滑块 rounded-full
+// 滚动条尺寸常量，滑块为全圆角
 namespace ShadScrollBarMetrics
 {
     constexpr int kThickness = 10;

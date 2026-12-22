@@ -40,7 +40,6 @@ AlertPage::AlertPage(QWidget* parent)
 
     ShadCard* colorCard = addSection([] { return tr("自定义颜色"); }, [] { return tr("setCustomColors：按亮色与暗色主题分别设置颜色"); });
     ShadAlert* colorAlert = createAlert(ShadIconType::TriangleAlert, QStringLiteral("Your subscription will expire in 3 days."), QStringLiteral("Renew now to avoid service interruption or upgrade to a paid plan to continue using the service."), ShadAlertType::Default, this);
-    // border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50
     colorAlert->setCustomColors(ShadThemeType::Light, QColor(0xFF, 0xFB, 0xEB), QColor(0xFE, 0xE6, 0x85), QColor(0x7B, 0x33, 0x06));
     colorAlert->setCustomColors(ShadThemeType::Dark, QColor(0x46, 0x19, 0x01), QColor(0x7B, 0x33, 0x06), QColor(0xFF, 0xFB, 0xEB));
     addStretchItem(colorCard, colorAlert);

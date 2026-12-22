@@ -31,7 +31,6 @@ namespace
     constexpr int kSecondCount = 60;
     constexpr int kPeriodCount = 2;
     constexpr int kLastMillisecond = 999;
-    // 列区上下 p-1，页脚 p-2
     constexpr int kColumnsPaddingY = 4;
     constexpr int kFooterPadding = 8;
     // 列之间的分隔线宽度

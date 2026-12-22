@@ -15,8 +15,8 @@ class QVariantAnimation;
 
 // ShadTooltip 使用的提示窗口，不对外导出
 // 文字为富文本时按 HTML 排版
-// 对应 TooltipContent：bg-foreground text-background text-xs rounded-md px-3 py-1.5，带 size-2.5 的箭头
-// 打开与关闭时淡入淡出、缩放 95% 并向锚点方向位移 8px（slide-in-from-*-2）
+// 对应 TooltipContent：foreground 背景、background 色文字，带箭头
+// 打开与关闭时淡入淡出、缩放 95% 并向锚点方向位移 8px
 class ShadTooltipWindow : public QWidget
 {
     Q_OBJECT

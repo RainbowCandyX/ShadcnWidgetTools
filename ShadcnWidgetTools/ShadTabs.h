@@ -9,7 +9,7 @@
 #include "ShadProperty.h"
 
 // 标签页，对应 shadcn Tabs（TabsList / TabsTrigger / TabsContent）：一组分层的内容，每次显示其中一个
-// 标签栏与内容区之间 gap-2；横向时标签栏在上方并按内容宽度显示（w-fit），纵向时标签栏在起始侧
+// 标签栏与内容区之间 8px；横向时标签栏在上方并按内容宽度显示，纵向时标签栏在起始侧
 // 每个标签可以对应一个页面，只显示当前标签的页面，内容区高度随当前页面变化；没有页面时只作为切换控件使用
 // 键盘：Tab 聚焦到当前标签，横向用左右方向键（RTL 下对调）、纵向用上下方向键移动焦点，Home / End 跳到首尾，回车或空格切换
 class ShadTabsPrivate;
@@ -42,7 +42,7 @@ class SHADCN_EXPORT ShadTabs : public QWidget
 
         void setTabText(int index, const QString& text);
         QString tabText(int index) const;
-        // 标签文字前的图标，size-4，与文字之间 gap-1.5
+        // 标签文字前的图标，16px，与文字之间 6px
         void setTabIcon(int index, ShadIconType::IconName icon);
         ShadIconType::IconName tabIcon(int index) const;
         // 禁用的标签为 50% 不透明度，不能点击，键盘导航时跳过
@@ -53,7 +53,7 @@ class SHADCN_EXPORT ShadTabs : public QWidget
         void setCurrentIndex(int index);
         int currentIndex() const;
 
-        // Default 为 bg-muted 分段样式，Line 为透明背景加指示线
+        // Default 为 muted 色分段样式，Line 为透明背景加指示线
         void setVariant(ShadTabsType::Variant variant);
         ShadTabsType::Variant getVariant() const;
 

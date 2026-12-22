@@ -150,6 +150,7 @@ class ShadMapPrivate
         void animateTo(const QPointF& center, double zoom);
         void animateView(const QPointF& center, double zoom, double bearing);
         void animateZoomAround(const QPointF& screen, double zoom);
+        void startAnimation();
         void stopAnimation();
         void applyAnimation(qreal progress);
         void scheduleSnap(const QPointF& screen);

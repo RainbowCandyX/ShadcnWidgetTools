@@ -27,7 +27,7 @@ class ShadCarouselPrivate
         ShadCarouselPrivate();
         ~ShadCarouselPrivate();
 
-        // 翻页按钮主体到内容区的距离，对应 -left-12 / -right-12（纵向为 -top-12 / -bottom-12）
+        // 翻页按钮主体到内容区的距离
         static constexpr int kButtonOffset = 48;
         static constexpr int kInsideInset = 12;
         // 开始拖动前需要移动的距离，对应 Embla 的 dragThreshold
@@ -63,7 +63,7 @@ class ShadCarouselPrivate
         QRect viewportRect(const QRect& bounds) const;
         // 视口在主轴方向的长度
         qreal viewportExtent() const;
-        // 每张幻灯片占用的主轴长度（幻灯片加一个间距），对应 basis 包含 pl-4
+        // 每张幻灯片占用的主轴长度（幻灯片加一个间距）
         qreal slotExtent(qreal viewportLength) const;
         // 循环需要至少比一屏多一张幻灯片
         bool isLoopActive() const;

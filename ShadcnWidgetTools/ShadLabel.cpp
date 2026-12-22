@@ -19,7 +19,6 @@ ShadLabel::ShadLabel(QWidget* parent)
 {
     Q_D(ShadLabel);
     d->q_ptr = this;
-    // 对应 text-sm font-medium leading-none
     ShadStyleHelper::applyFont(this, 14, QFont::Medium);
     d->applyThemeColors();
     connect(shadTheme, &ShadTheme::themeChanged, this, [d]() { d->applyThemeColors(); });

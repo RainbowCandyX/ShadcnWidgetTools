@@ -28,7 +28,7 @@ int ShadItemGroupPrivate::gap(ShadItemType::Size size)
 
 ShadItemType::Size ShadItemGroupPrivate::smallestSize() const
 {
-    // has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2，同时存在时 xs 优先
+    // sm 与 xs 尺寸的列表项同时存在时 xs 优先
     ShadItemType::Size result = ShadItemType::Medium;
     for (QWidget* entry : _entries)
     {

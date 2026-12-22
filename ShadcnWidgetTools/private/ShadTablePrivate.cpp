@@ -8,10 +8,13 @@
 #include <QObject>
 #include <QPainter>
 #include <QRect>
+#include <QScrollBar>
 #include <QSet>
+#include <QSizePolicy>
 #include <QStandardItemModel>
 #include <QStyleOptionViewItem>
 #include <QVariant>
+#include <QtCore/qnamespace.h>
 #include <QtGlobal>
 
 #include <utility>
@@ -24,7 +27,6 @@
 
 namespace
 {
-    // 默认行高 p-2 + text-sm 行高；有行操作列时 h-8 按钮 + p-2
     constexpr int kDefaultRowHeight = 36;
     constexpr int kActionRowHeight = 48;
 } // namespace
@@ -39,6 +41,10 @@ ShadTablePrivate::~ShadTablePrivate()
 
 int ShadTablePrivate::rowHeight() const
 {
+    if (_mainTable != nullptr)
+    {
+        return _mainTable->rowHeight();
+    }
     if (_defaultRowHeight > 0)
     {
         return _defaultRowHeight;
@@ -52,7 +58,7 @@ void ShadTablePrivate::measureContentRowHeight()
     Q_Q(const ShadTable);
     _contentRowHeight = 0;
     const QAbstractItemModel* model = q->model();
-    if (model == nullptr)
+    if (model == nullptr || _mainTable != nullptr)
     {
         return;
     }
@@ -65,7 +71,7 @@ void ShadTablePrivate::measureContentRowHeight()
     {
         for (int column = 0; column < columns; ++column)
         {
-            if (!q->isColumnHidden(column))
+            if (!q->isColumnHidden(column) || !_pinnedTables.isEmpty())
             {
                 _contentRowHeight = qMax(_contentRowHeight, _delegate->sizeHint(option, model->index(row, column, q->rootIndex())).height());
             }
@@ -94,7 +100,7 @@ int ShadTablePrivate::contentHeight() const
 {
     const int rows = rowCount();
     const int emptyHeight = rows == 0 && !_emptyText.isEmpty() ? kEmptyHeight : 0;
-    return rows * rowHeight() + emptyHeight + footerHeight() + captionHeight();
+    return rows * rowHeight() + rowDetailHeight() + emptyHeight + footerHeight() + captionHeight();
 }
 
 int ShadTablePrivate::naturalColumnWidth(int column) const
@@ -172,6 +178,7 @@ void ShadTablePrivate::updateLayout()
         q->updateGeometry();
         return;
     }
+    updateRowDetailHeights();
     // 只测量需要自然宽度的列；固定宽度与拖动过的列不测量
     _naturalWidths.clear();
     const int columnCount = model->columnCount(q->rootIndex());
@@ -183,6 +190,8 @@ void ShadTablePrivate::updateLayout()
         }
     }
     applyColumnWidths();
+    positionRowDetails();
+    updatePinnedTables();
 }
 
 int ShadTablePrivate::baseColumnWidth(int column) const
@@ -228,8 +237,12 @@ void ShadTablePrivate::applyColumnWidths()
             lastFlexibleColumn = column;
         }
     }
+    if (_mainTable != nullptr)
+    {
+        q->setFixedWidth(total + 2 * q->frameWidth());
+    }
     // 宽度有剩余时按自然宽度的比例分给只有自然宽度的列，舍入误差归最后一列；没有这样的列时剩余宽度留在右侧
-    const int extraWidth = q->viewport()->width() - total;
+    const int extraWidth = _mainTable != nullptr ? 0 : q->viewport()->width() - total;
     if (extraWidth > 0 && flexibleTotal > 0)
     {
         int distributedWidth = 0;
@@ -260,31 +273,211 @@ void ShadTablePrivate::applyColumnWidths()
     QSet<int> nonResizableColumns(_fixedWidths.keyBegin(), _fixedWidths.keyEnd());
     nonResizableColumns.insert(_selectionColumn);
     nonResizableColumns.insert(_actionColumn);
+    nonResizableColumns.insert(_expandColumn);
     _header->setNonResizableColumns(nonResizableColumns);
-    _header->setNonMovableColumns(QSet<int>{_selectionColumn, _actionColumn});
+    _header->setNonMovableColumns(QSet<int>{_selectionColumn, _actionColumn, _expandColumn});
     q->updateGeometry();
     q->viewport()->update();
     _header->viewport()->update();
 }
 
+QModelIndex ShadTablePrivate::cellAt(const QPoint& pos) const
+{
+    Q_Q(const ShadTable);
+    const QModelIndex index = q->indexAt(pos);
+    return index.isValid() && _delegate->cellContentRect(q->visualRect(index)).contains(pos) ? index : QModelIndex();
+}
+
 void ShadTablePrivate::updateHover(const QPoint& pos)
 {
     Q_Q(ShadTable);
-    const QModelIndex index = q->indexAt(pos);
+    const QModelIndex index = cellAt(pos);
     const int row = index.isValid() ? index.row() : -1;
     int actionRow = -1;
     if (index.isValid() && index.column() == _actionColumn && _delegate->actionButtonRect(q->visualRect(index), index, q->layoutDirection()).contains(pos))
     {
         actionRow = row;
     }
-    if (row != _delegate->getHoveredRow() || actionRow != _delegate->getHoveredActionRow())
+    setHoveredRow(row, actionRow);
+    const bool isOverToggle = index.isValid() && (index.column() == _selectionColumn || index.column() == _expandColumn);
+    q->viewport()->setCursor(actionRow >= 0 || isOverToggle ? Qt::PointingHandCursor : Qt::ArrowCursor);
+}
+
+void ShadTablePrivate::setHoveredRow(int row, int actionRow)
+{
+    Q_Q(ShadTable);
+    if (row == _delegate->getHoveredRow() && actionRow == _delegate->getHoveredActionRow())
     {
-        _delegate->setHoveredRow(row);
-        _delegate->setHoveredActionRow(actionRow);
-        q->viewport()->update();
+        return;
     }
-    const bool isOverCheckbox = index.isValid() && index.column() == _selectionColumn;
-    q->viewport()->setCursor(actionRow >= 0 || isOverCheckbox ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    _delegate->setHoveredActionRow(actionRow);
+    q->viewport()->update();
+    for (ShadTablePrivate* table : tableGroup())
+    {
+        table->_delegate->setHoveredRow(row);
+        table->q_ptr->viewport()->update();
+    }
+}
+
+QList<ShadTablePrivate*> ShadTablePrivate::tableGroup()
+{
+    ShadTablePrivate* mainTable = _mainTable != nullptr ? _mainTable : this;
+    QList<ShadTablePrivate*> tables = {mainTable};
+    tables.append(mainTable->_pinnedTables);
+    return tables;
+}
+
+bool ShadTablePrivate::isGrouped() const
+{
+    return _mainTable != nullptr || !_pinnedTables.isEmpty();
+}
+
+void ShadTablePrivate::attachPinnedTable(ShadTablePrivate* table)
+{
+    Q_Q(ShadTable);
+    ShadTable* pinnedTable = table->q_ptr;
+    table->_mainTable = this;
+    _pinnedTables.append(table);
+    pinnedTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    pinnedTable->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Ignored);
+    QObject::connect(q->verticalScrollBar(), &QScrollBar::valueChanged, pinnedTable->verticalScrollBar(), &QScrollBar::setValue);
+    QObject::connect(pinnedTable->verticalScrollBar(), &QScrollBar::valueChanged, q->verticalScrollBar(), &QScrollBar::setValue);
+    QObject::connect(q->horizontalScrollBar(), &QScrollBar::rangeChanged, pinnedTable, [this]() { updatePinnedTables(); });
+    scheduleLayout();
+}
+
+void ShadTablePrivate::detachPinnedTables()
+{
+    if (_mainTable != nullptr)
+    {
+        _mainTable->_pinnedTables.removeOne(this);
+        _mainTable = nullptr;
+    }
+    Q_Q(ShadTable);
+    for (ShadTablePrivate* table : std::as_const(_pinnedTables))
+    {
+        table->_mainTable = nullptr;
+        QObject::disconnect(q->verticalScrollBar(), nullptr, table->q_ptr->verticalScrollBar(), nullptr);
+        QObject::disconnect(table->q_ptr->verticalScrollBar(), nullptr, q->verticalScrollBar(), nullptr);
+        QObject::disconnect(q->horizontalScrollBar(), nullptr, table->q_ptr, nullptr);
+    }
+    _pinnedTables.clear();
+}
+
+void ShadTablePrivate::updatePinnedTables()
+{
+    Q_Q(ShadTable);
+    // 侧边表格留出与主表格横向滚动条相同的高度
+    const bool hasScrollBar = q->horizontalScrollBar()->maximum() > q->horizontalScrollBar()->minimum();
+    const QList<ShadTablePrivate*> tables = _pinnedTables;
+    for (ShadTablePrivate* table : tables)
+    {
+        table->q_ptr->setHorizontalScrollBarPolicy(hasScrollBar ? Qt::ScrollBarAlwaysOn : Qt::ScrollBarAlwaysOff);
+        table->updateLayout();
+        table->q_ptr->verticalScrollBar()->setValue(q->verticalScrollBar()->value());
+    }
+}
+
+void ShadTablePrivate::setExpandColumn(int column)
+{
+    _expandColumn = column;
+    _delegate->setExpandColumn(column);
+    scheduleLayout();
+}
+
+void ShadTablePrivate::setRowDetails(const QHash<int, QWidget*>& details)
+{
+    Q_Q(ShadTable);
+    const QList<QWidget*> widgets = details.values();
+    for (const QPointer<QWidget>& widget : std::as_const(_rowDetails))
+    {
+        if (!widget.isNull() && !widgets.contains(widget.data()))
+        {
+            widget->hide();
+        }
+    }
+    _rowDetails.clear();
+    for (auto iterator = details.cbegin(); iterator != details.cend(); ++iterator)
+    {
+        if (iterator.value()->parentWidget() != q->viewport())
+        {
+            iterator.value()->setParent(q->viewport());
+        }
+        _rowDetails.insert(iterator.key(), iterator.value());
+    }
+    const QSet<int> rows(details.keyBegin(), details.keyEnd());
+    for (ShadTablePrivate* table : tableGroup())
+    {
+        table->_delegate->setExpandedRows(rows);
+        table->q_ptr->viewport()->update();
+    }
+    scheduleLayout();
+}
+
+void ShadTablePrivate::updateRowDetailHeights()
+{
+    Q_Q(ShadTable);
+    if (_mainTable == nullptr)
+    {
+        _rowDetailHeights.clear();
+        const int width = q->viewport()->width();
+        for (auto iterator = _rowDetails.cbegin(); iterator != _rowDetails.cend(); ++iterator)
+        {
+            const QWidget* widget = iterator.value().data();
+            if (widget == nullptr)
+            {
+                continue;
+            }
+            const int height = widget->hasHeightForWidth() ? widget->heightForWidth(width) : widget->sizeHint().height();
+            // 1px 为行底部的分隔线
+            _rowDetailHeights.insert(iterator.key(), qMax(height, widget->minimumHeight()) + 1);
+        }
+    }
+    const QHash<int, int>& heights = _mainTable != nullptr ? _mainTable->_rowDetailHeights : _rowDetailHeights;
+    QHeaderView* rowHeader = q->verticalHeader();
+    for (const int row : std::as_const(_resizedRows))
+    {
+        if (row < rowHeader->count() && !heights.contains(row))
+        {
+            rowHeader->resizeSection(row, rowHeight());
+        }
+    }
+    _resizedRows.clear();
+    for (auto iterator = heights.cbegin(); iterator != heights.cend(); ++iterator)
+    {
+        if (iterator.key() < rowHeader->count())
+        {
+            rowHeader->resizeSection(iterator.key(), rowHeight() + iterator.value());
+            _resizedRows.append(iterator.key());
+        }
+    }
+    _delegate->setCellHeight(_resizedRows.isEmpty() ? 0 : rowHeight());
+}
+
+void ShadTablePrivate::positionRowDetails()
+{
+    Q_Q(ShadTable);
+    for (auto iterator = _rowDetails.cbegin(); iterator != _rowDetails.cend(); ++iterator)
+    {
+        QWidget* widget = iterator.value().data();
+        const int height = _rowDetailHeights.value(iterator.key(), 0) - 1;
+        if (widget == nullptr || height <= 0 || iterator.key() >= rowCount())
+        {
+            continue;
+        }
+        widget->setGeometry(0, q->rowViewportPosition(iterator.key()) + rowHeight(), q->viewport()->width(), height);
+        widget->show();
+    }
+}
+
+int ShadTablePrivate::rowDetailHeight() const
+{
+    int total = 0;
+    for (const int height : _rowDetailHeights)
+    {
+        total += height;
+    }
+    return total;
 }
 
 void ShadTablePrivate::clearHover()
@@ -294,10 +487,8 @@ void ShadTablePrivate::clearHover()
     {
         return;
     }
-    _delegate->setHoveredRow(-1);
-    _delegate->setHoveredActionRow(-1);
+    setHoveredRow(-1, -1);
     q->viewport()->setCursor(Qt::ArrowCursor);
-    q->viewport()->update();
 }
 
 void ShadTablePrivate::toggleRowChecked(const QModelIndex& index)
@@ -379,7 +570,6 @@ void ShadTablePrivate::paintFooter(QPainter* painter, int top) const
     {
         return;
     }
-    // bg-muted/50 border-t font-medium
     const int width = q->viewport()->width();
     painter->fillRect(QRect(0, top, width, kFooterHeight), ShadStyleHelper::withAlpha(shadTheme->getColor(ShadThemeType::Muted), 0.5));
     painter->fillRect(QRect(0, top, width, 1), shadTheme->getColor(ShadThemeType::Border));

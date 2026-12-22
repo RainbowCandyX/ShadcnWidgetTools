@@ -23,7 +23,7 @@ class ShadWindowShadow;
 
 // 不使用系统标题栏的顶层窗口的边框逻辑，组件库内部使用，ShadWindow、ShadDialog 与 ShadWidget 共用
 // Windows 11 保留系统边框以获得阴影、圆角与 Aero Snap，系统标题栏在 WM_NCCALCSIZE 中去掉；
-// Windows 10 与 macOS / Linux 使用 FramelessWindowHint 与透明背景，自绘圆角（半径为 rounded-lg）与四周 1px 边框，最大化或全屏时为直角且去掉边框；窗口内侧 6px 拖动缩放
+// Windows 10 与 macOS / Linux 使用 FramelessWindowHint 与透明背景，自绘圆角（半径为主题的 Large 圆角）与四周 1px 边框，最大化或全屏时为直角且去掉边框；窗口内侧 6px 拖动缩放
 // Windows 10 另外补回系统窗口样式，贴靠、Win + 方向键、系统菜单与缩放仍由系统处理；系统不给透明窗口画阴影，改用 ShadWindowShadow 独立阴影窗口
 // 构造时在窗口上安装事件过滤器，处理显示、窗口状态与激活状态变化；窗口需要在 nativeEvent 与 paintEvent 中转发给本类
 class ShadWindowFrame : public QObject
@@ -37,7 +37,7 @@ class ShadWindowFrame : public QObject
 
         // 自绘边框宽度：Windows 11 由系统绘制边框，返回 0；其余平台非最大化、非全屏时为 1
         int borderWidth() const;
-        // 自绘圆角半径：Windows 11 由系统处理圆角，返回 0；其余平台非最大化、非全屏时为主题的 rounded-lg
+        // 自绘圆角半径：Windows 11 由系统处理圆角，返回 0；其余平台非最大化、非全屏时为主题的 Large 圆角
         int cornerRadius() const;
         // 根据窗口状态更新边框占用的 contentsMargins；标题栏浮动时上边距再加上标题栏高度，并重新放置标题栏
         void updateFrameLayout();

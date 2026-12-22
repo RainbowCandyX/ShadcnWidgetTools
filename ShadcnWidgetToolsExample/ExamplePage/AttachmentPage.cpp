@@ -38,7 +38,7 @@
 
 namespace
 {
-    // 分组示例中横向附件宽度 w-64
+    // 分组示例中横向附件宽度
     constexpr int kGroupItemWidth = 256 + 2 * ExampleLayout::kFocusRingWidth;
     // 示例图片边长
     constexpr int kPhotoSize = 360;

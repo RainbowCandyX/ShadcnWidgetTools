@@ -57,7 +57,7 @@ class ShadDropdownMenuPrivate
             bool isExternal{false};
         };
 
-        // 弹出层四周留给 shadow-md 与打开动画位移的透明边距
+        // 弹出层四周留给阴影与打开动画位移的透明边距
         static constexpr int kShadowMargin = 12;
         // 与锚点的间距 sideOffset=4，与屏幕边缘保持的最小距离
         static constexpr int kSideOffset = 4;

@@ -11,10 +11,8 @@
 
 namespace
 {
-    // p-4 gap-4
     constexpr int kPadding = 16;
     constexpr int kGap = 16;
-    // bg-muted/50
     constexpr qreal kBackgroundAlpha = 0.5;
 } // namespace
 

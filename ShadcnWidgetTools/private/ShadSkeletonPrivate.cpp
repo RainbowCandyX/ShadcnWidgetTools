@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "ShadSkeleton.h"
+#include "ShadTheme.h"
 
 namespace
 {
@@ -100,7 +101,7 @@ ShadSkeletonPrivate::~ShadSkeletonPrivate()
 void ShadSkeletonPrivate::updateAnimation()
 {
     Q_Q(ShadSkeleton);
-    const bool isPulsing = _isAnimated && q->isVisible();
+    const bool isPulsing = _isAnimated && q->isVisible() && !shadTheme->isReducedMotion();
     if (_isPulsing == isPulsing)
     {
         return;

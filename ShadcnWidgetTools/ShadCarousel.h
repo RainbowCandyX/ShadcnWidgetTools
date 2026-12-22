@@ -13,9 +13,9 @@ class QKeyEvent;
 class QResizeEvent;
 
 // 轮播，对应 shadcn Carousel（基于 Embla Carousel）：幻灯片沿横向或纵向排列，可拖动、点击两侧按钮或用方向键切换
-// 幻灯片的尺寸由组件决定：主轴方向按一屏张数与间距平分视口（对应 basis-* 与 -ml-4 / pl-4），交叉方向占满视口
+// 幻灯片的尺寸由组件决定：主轴方向按一屏张数与间距平分视口，交叉方向占满视口
 // 横向时高度取幻灯片中最高的一张（幻灯片设置了 heightForWidth 时按幻灯片宽度计算）；纵向时高度默认为一屏张数乘以最高的一张加间距，可用 setFixedHeight 覆盖
-// 上一张 / 下一张按钮为 outline、32px 的圆形按钮，放在内容区外侧 48px 处（-left-12 / -right-12，纵向为 -top-12 / -bottom-12）；
+// 上一张 / 下一张按钮为 outline、32px 的圆形按钮，放在内容区外侧 48px 处；
 // Qt 的子组件不能绘制到父组件之外，组件会在两侧为按钮预留空间，隐藏按钮后不再预留
 // 拖动：在幻灯片任意位置按下并移动超过 10px 后开始拖动，此时取消幻灯片内按钮等子组件的点击；松开后按拖动距离与速度停靠，最多移动一个停靠点
 // 键盘：焦点在轮播内部时，横向按左右方向键（RTL 下对调）、纵向按上下方向键切换；点击幻灯片区域后轮播自身获得焦点（Qt::ClickFocus，不参与 Tab 顺序）；
@@ -56,11 +56,11 @@ class SHADCN_EXPORT ShadCarousel : public QWidget
         void setOrientation(Qt::Orientation orientation);
         Qt::Orientation getOrientation() const;
 
-        // 一屏显示几张幻灯片，默认 1；对应 basis-full / basis-1/2 / basis-1/3
+        // 一屏显示几张幻灯片，默认 1
         void setItemsPerView(int itemsPerView);
         int getItemsPerView() const;
 
-        // 相邻幻灯片的间距，默认 16，对应 CarouselContent 的 -ml-4 与 CarouselItem 的 pl-4
+        // 相邻幻灯片的间距，默认 16
         void setSpacing(int spacing);
         int getSpacing() const;
 

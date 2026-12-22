@@ -19,7 +19,6 @@
 
 namespace
 {
-    // KbdGroup 的 gap-1
     constexpr int kGroupGap = 4;
 
     // 一段组合键拆成的按键文字：修饰键在前，主键在后
@@ -145,7 +144,7 @@ ShadKbd::ShadKbd(QWidget* parent)
 {
     Q_D(ShadKbd);
     d->q_ptr = this;
-    // pointer-events-none：鼠标事件交给下层组件（例如输入组聚焦输入框）
+    // 鼠标事件交给下层组件（例如输入组聚焦输入框）
     setAttribute(Qt::WA_TransparentForMouseEvents);
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
@@ -207,7 +206,7 @@ void ShadKbd::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : ShadStyleHelper::kDisabledOpacity);
-    // 尺寸由布局决定时按 sizeHint 居中绘制，保持 h-5
+    // 尺寸由布局决定时按 sizeHint 居中绘制，保持固定高度
     const QSize size = sizeHint();
     const QRectF keyRect((width() - size.width()) / 2.0, (height() - size.height()) / 2.0, size.width(), size.height());
     ShadStyleHelper::drawKbd(&painter, keyRect, font(), d->_text, false);

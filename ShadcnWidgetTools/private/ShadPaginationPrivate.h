@@ -21,7 +21,7 @@ class ShadPaginationPrivate
         ShadPaginationPrivate();
         ~ShadPaginationPrivate();
 
-        // 页码与省略号之间 gap-1；页码区与跳转区 gap-4；跳转区内 gap-2
+        // 页码与省略号之间、页码区与跳转区之间、跳转区内的间距
         static constexpr int kItemGap = 4;
         static constexpr int kJumpGap = 16;
         static constexpr int kJumpInnerGap = 8;

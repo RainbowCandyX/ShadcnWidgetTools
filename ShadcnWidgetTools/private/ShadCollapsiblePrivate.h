@@ -21,7 +21,6 @@ class ShadCollapsiblePrivate
         ShadCollapsiblePrivate();
         ~ShadCollapsiblePrivate();
 
-        // gap-2
         static constexpr int kGap = 8;
         static constexpr int kDefaultDuration = 200;
 

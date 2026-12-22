@@ -22,6 +22,7 @@
 #include "ShadSignaturePadPrivate.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
+#include "ShadTouchScroller.h"
 
 ShadSignaturePad::ShadSignaturePad(QWidget* parent)
     : QWidget(parent), d_ptr(new ShadSignaturePadPrivate())
@@ -37,6 +38,7 @@ ShadSignaturePad::ShadSignaturePad(QWidget* parent)
         d->invalidateCache();
         update();
     });
+    ShadTouchScroller::setDragConsumer(this);
 }
 
 ShadSignaturePad::~ShadSignaturePad()

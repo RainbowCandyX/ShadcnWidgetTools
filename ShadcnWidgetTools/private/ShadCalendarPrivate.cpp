@@ -366,7 +366,7 @@ void ShadCalendarPrivate::layoutChildren()
 {
     Q_Q(ShadCalendar);
     const int focusMargin = ShadStyleHelper::kFocusRingWidth;
-    // 导航按钮位于整个月份区域的两端（absolute inset-x-0 top-0），按可视边缘对齐
+    // 导航按钮位于整个月份区域的两端，按可视边缘对齐
     const QSize buttonSize = _previousButton->sizeHint();
     const QRect previousRect(kPadding - focusMargin, kPadding - focusMargin, buttonSize.width(), buttonSize.height());
     const QRect nextRect(q->width() - kPadding - kCellSize - focusMargin, kPadding - focusMargin, buttonSize.width(), buttonSize.height());
@@ -380,7 +380,7 @@ void ShadCalendarPrivate::layoutChildren()
     {
         return;
     }
-    // 月份与年份下拉框在标题行居中，扣除两者的焦点环边距后间距为 gap-1.5
+    // 月份与年份下拉框在标题行居中，扣除两者的焦点环边距后间距为 6px
     const QSize monthSize = _monthCombo->sizeHint();
     const QSize yearSize = _yearCombo->sizeHint();
     const int visualWidth = monthSize.width() + yearSize.width() - 4 * focusMargin + kDropdownGap;

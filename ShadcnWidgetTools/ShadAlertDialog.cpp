@@ -263,7 +263,7 @@ void ShadAlertDialog::rebuildHeader()
 
     const bool isSmall = d->_size == ShadAlertDialogType::Small;
     const bool hasMedia = d->_media->hasContent();
-    // Small 居中（text-center）；Medium 靠起始侧，QLabel 的 AlignLeft 在 RTL 下自动对调
+    // Small 居中；Medium 靠起始侧，QLabel 的 AlignLeft 在 RTL 下自动对调
     const Qt::Alignment textAlignment = (isSmall ? Qt::AlignHCenter : Qt::AlignLeft) | Qt::AlignTop;
     base->_titleLabel->setAlignment(textAlignment);
     base->_descriptionLabel->setAlignment(textAlignment);
@@ -271,7 +271,7 @@ void ShadAlertDialog::rebuildHeader()
 
     if (hasMedia && !isSmall)
     {
-        // Medium 有媒体区：媒体区占两行位于起始侧，标题与描述为一列；多出的高度给描述所在行（grid-rows-[auto_1fr]）
+        // Medium 有媒体区：媒体区占两行位于起始侧，标题与描述为一列；多出的高度给描述所在行
         QGridLayout* layout = new QGridLayout(header);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setHorizontalSpacing(ShadAlertDialogPrivate::kMediaColumnGap);
@@ -302,7 +302,7 @@ void ShadAlertDialog::updateFooter()
     ShadAlertDialogPrivate* d = _private.data();
     const bool isSmall = d->_size == ShadAlertDialogType::Small;
     QHBoxLayout* layout = footerLayout();
-    // Small：两个按钮等宽占满一行（grid-cols-2）；Medium：按钮按内容宽度靠结束侧排列（justify-end）
+    // Small：两个按钮等宽占满一行；Medium：按钮按内容宽度靠结束侧排列
     layout->setAlignment(isSmall ? Qt::Alignment(Qt::AlignBottom) : Qt::Alignment(Qt::AlignRight | Qt::AlignBottom));
     for (ShadButton* button : {d->_cancelButton, d->_actionButton})
     {

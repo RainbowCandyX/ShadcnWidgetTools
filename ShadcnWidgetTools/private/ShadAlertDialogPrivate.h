@@ -12,14 +12,11 @@ class ShadAlertDialogPrivate
         ShadAlertDialogPrivate();
         ~ShadAlertDialogPrivate();
 
-        // max-w-lg / max-w-xs
         static constexpr int kMediumWidth = 512;
         static constexpr int kSmallWidth = 320;
-        // text-lg font-medium
         static constexpr int kTitlePixelSize = 18;
-        // 标题区 gap-1.5
         static constexpr int kHeaderGap = 6;
-        // Medium 有媒体区时媒体区与文字列的间距，gap-x-6
+        // Medium 有媒体区时媒体区与文字列的间距
         static constexpr int kMediaColumnGap = 24;
 
         ShadAlertDialogType::Size _size{ShadAlertDialogType::Medium};

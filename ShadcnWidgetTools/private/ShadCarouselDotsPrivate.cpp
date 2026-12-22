@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "ShadCarouselDots.h"
+#include "ShadMotion.h"
 
 ShadCarouselDotsPrivate::ShadCarouselDotsPrivate()
 {
@@ -122,7 +123,7 @@ void ShadCarouselDotsPrivate::syncPosition(bool animated)
     }
     _animation->setStartValue(_position);
     _animation->setEndValue(target);
-    _animation->start();
+    ShadMotion::start(_animation);
 }
 
 void ShadCarouselDotsPrivate::setHoveredIndex(int index)

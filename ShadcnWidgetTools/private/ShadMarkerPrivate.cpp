@@ -192,7 +192,7 @@ void ShadMarkerPrivate::updateAnimations()
         _spinAnimation->stop();
         _spinAngle = 0.0;
     }
-    const bool shouldShimmer = isShown && _isShimmer && !_text.isEmpty();
+    const bool shouldShimmer = isShown && _isShimmer && !_text.isEmpty() && !shadTheme->isReducedMotion();
     if (shouldShimmer && _shimmerAnimation->state() != QAbstractAnimation::Running)
     {
         _shimmerAnimation->start();

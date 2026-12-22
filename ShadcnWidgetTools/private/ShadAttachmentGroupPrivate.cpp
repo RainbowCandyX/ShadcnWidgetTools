@@ -21,6 +21,7 @@
 
 #include "ShadAttachment.h"
 #include "ShadAttachmentGroup.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 
 namespace
@@ -78,7 +79,7 @@ void ShadAttachmentGroupPrivate::snapToNearest()
         return;
     }
     const int current = bar->value();
-    // 吸附点：每个附件卡片的起始边（扣除焦点环边距后再留出 scroll-px-1），以及两端
+    // 吸附点：每个附件卡片的起始边（扣除焦点环边距后再留出 4px），以及两端
     int target = 0;
     int bestDistance = std::abs(current);
     const auto consider = [&](int candidate)
@@ -111,7 +112,23 @@ void ShadAttachmentGroupPrivate::animateTo(int value)
     _snapAnimation->stop();
     _snapAnimation->setStartValue(bar->value());
     _snapAnimation->setEndValue(value);
-    _snapAnimation->start();
+    ShadMotion::start(_snapAnimation);
+}
+
+void ShadAttachmentGroupPrivate::setTouchScrolling(bool isScrolling)
+{
+    if (_isTouchScrolling == isScrolling)
+    {
+        return;
+    }
+    _isTouchScrolling = isScrolling;
+    if (isScrolling)
+    {
+        _snapTimer->stop();
+        _snapAnimation->stop();
+        return;
+    }
+    _snapTimer->start();
 }
 
 void ShadAttachmentGroupPrivate::updateFade()

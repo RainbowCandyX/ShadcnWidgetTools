@@ -34,12 +34,10 @@
 
 namespace
 {
-    // leading-relaxed
     constexpr qreal kLineHeightRatio = 1.625;
-    // 行号 before:min-w-6，与代码之间 gap-x-3
     constexpr int kLineNumberMinWidth = 24;
     constexpr int kLineNumberGap = 12;
-    // +/− 标记 after:start-1
+    // +/− 标记
     constexpr int kMarkerInset = 4;
     // 与浏览器默认的 tab-size 一致（Tailwind preflight 为 4）
     constexpr int kTabSize = 4;
@@ -47,7 +45,6 @@ namespace
     constexpr qreal kNoWrapLineWidth = 1.0e6;
     // ANSI dim
     constexpr qreal kDimAlpha = 0.5;
-    // bg-destructive/10
     constexpr qreal kRemovedLineAlpha = 0.1;
     // 拖动选择到视口边缘时保持的可见边距
     constexpr int kAutoScrollMargin = 4;
@@ -404,7 +401,7 @@ void ShadCodeBlockView::paintEvent(QPaintEvent* event)
         }
         if (_isLineNumbersVisible)
         {
-            // 行号右对齐（text-end），只显示在折行后的第一行
+            // 行号右对齐，只显示在折行后的第一行
             const QString number = QString::number(_startLine + index);
             painter.setPen(mutedColor);
             painter.drawText(QPointF(numberRight - metrics.horizontalAdvance(number), baseline), number);
@@ -648,7 +645,7 @@ std::unique_ptr<QTextLayout> ShadCodeBlockView::createLayout(int lineIndex) cons
     std::unique_ptr<QTextLayout> layout = std::make_unique<QTextLayout>(_lines.at(lineIndex), _codeFont);
     const qreal width = wrapWidth();
     QTextOption option;
-    // wrap-break-word：优先在单词边界换行，单词过长时在任意位置断开
+    // 优先在单词边界换行，单词过长时在任意位置断开
     option.setWrapMode(width > 0.0 ? QTextOption::WrapAtWordBoundaryOrAnywhere : QTextOption::NoWrap);
     // 段落方向固定为从左到右，行内的阿拉伯文等由双向文字算法排列
     option.setTextDirection(Qt::LeftToRight);
@@ -667,7 +664,7 @@ std::unique_ptr<QTextLayout> ShadCodeBlockView::createLayout(int lineIndex) cons
             break;
         }
         line.setLineWidth(width > 0.0 ? width : kNoWrapLineWidth);
-        // 每行占 leading-relaxed 的行高，文字在行内垂直居中（与 CSS 的半行距一致）
+        // 每行占一个行高，文字在行内垂直居中（与 CSS 的半行距一致）
         line.setPosition(QPointF(0.0, count * _lineHeight + _halfLeading));
         ++count;
     }
@@ -710,7 +707,7 @@ QColor ShadCodeBlockView::textColor() const
 void ShadCodeBlockView::updateFontMetrics()
 {
     QFont font = this->font();
-    // font-mono：ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
+    // 等宽字体：ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
     font.setFamilies(ShadStyleHelper::monospaceFontFamilies());
     font.setStyleHint(QFont::Monospace);
     font.setFixedPitch(true);
@@ -731,7 +728,7 @@ int ShadCodeBlockView::gutterWidth() const
     {
         return 0;
     }
-    // 行号列宽取最宽的行号，至少 min-w-6
+    // 行号列宽取最宽的行号，不小于最小宽度
     const int lastNumber = _startLine + qMax(1, int(_lines.size())) - 1;
     const int numberWidth = qMax(ShadStyleHelper::textWidth(_codeFont, QString::number(lastNumber)), ShadStyleHelper::textWidth(_codeFont, QString::number(_startLine)));
     return qMax(kLineNumberMinWidth, numberWidth) + kLineNumberGap;
@@ -756,7 +753,7 @@ void ShadCodeBlockView::updateContentSize()
 {
     const int contentHeightValue = contentHeight();
     const int natural = naturalWidth();
-    // 换行时内容宽度等于视口宽度；不换行时不小于视口宽度，行背景铺满整行（min-w-max）
+    // 换行时内容宽度等于视口宽度；不换行时不小于视口宽度，行背景铺满整行
     const int contentWidthValue = wrapWidth() > 0.0 ? _viewportWidth : qMax(_viewportWidth, natural);
     if (size() != QSize(contentWidthValue, contentHeightValue))
     {

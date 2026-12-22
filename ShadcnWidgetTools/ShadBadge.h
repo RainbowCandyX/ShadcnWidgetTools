@@ -35,7 +35,7 @@ class SHADCN_EXPORT ShadBadge : public QWidget
         void setVariant(ShadBadgeType::Variant variant);
         ShadBadgeType::Variant getVariant() const;
 
-        // 文字左侧的 Lucide 图标，尺寸 size-3；LoaderCircle 在徽章可见时自动旋转（对应 Spinner）
+        // 文字左侧的 Lucide 图标；LoaderCircle 在徽章可见时自动旋转（对应 Spinner）
         void setShadIcon(ShadIconType::IconName icon);
         ShadIconType::IconName getShadIcon() const;
 

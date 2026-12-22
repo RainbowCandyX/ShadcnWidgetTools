@@ -15,7 +15,6 @@
 
 namespace
 {
-    // 对应 px-2
     constexpr int kCellPaddingX = 8;
     constexpr int kMinimumWidth = 32;
 } // namespace

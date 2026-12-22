@@ -271,7 +271,6 @@ void ShadCommand::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     if (!d->_isDialogStyle)
     {
-        // rounded-lg border bg-popover shadow-md
         const QRectF card = insetRect(rect(), kFocusRingWidth);
         const qreal radius = shadTheme->getRadius(ShadThemeType::Large);
         drawShadowMd(&painter, card, radius);
@@ -281,7 +280,6 @@ void ShadCommand::paintEvent(QPaintEvent* event)
     const int margin = d->chromeMargin();
     const QRect inner = rect().adjusted(margin, margin, -margin, -margin);
     const int iconSize = d->searchIconSize();
-    // 搜索图标 opacity-50，搜索栏 border-b
     const QRectF iconRect(inner.left() + ShadCommandPrivate::kSearchPaddingX, inner.top() + (d->searchHeight() - iconSize) / 2.0, iconSize, iconSize);
     ShadIcon::paint(&painter, visualRect(layoutDirection(), QRectF(inner), iconRect), ShadIconType::Search, withAlpha(shadTheme->getColor(ShadThemeType::PopoverForeground), 0.5), iconSize);
     painter.fillRect(QRect(inner.left(), inner.top() + d->searchHeight(), inner.width(), 1), shadTheme->getColor(ShadThemeType::Border));

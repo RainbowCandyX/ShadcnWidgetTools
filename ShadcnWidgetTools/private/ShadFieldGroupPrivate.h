@@ -18,7 +18,7 @@ class ShadFieldGroupPrivate
         ShadFieldGroupPrivate();
         ~ShadFieldGroupPrivate();
 
-        // 分隔线上下收紧的距离，对应 -my-2
+        // 分隔线上下收紧的距离
         static constexpr int kSeparatorInset = 8;
 
         // 按当前组件顺序重建布局，组件之间插入间距；分隔线两侧的间距收紧

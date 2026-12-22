@@ -40,16 +40,14 @@ class ShadCommandPrivate
             QStringList keywords;
         };
 
-        // rounded-lg border
         static constexpr int kBorderWidth = 1;
-        // 搜索栏 h-9 px-3 gap-2，对话框中 h-12
+        // 对话框中使用 Large 尺寸的搜索栏
         static constexpr int kSearchHeight = 36;
         static constexpr int kLargeSearchHeight = 48;
         static constexpr int kSearchPaddingX = 12;
         static constexpr int kSearchIconSize = 16;
         static constexpr int kLargeSearchIconSize = 20;
         static constexpr int kSearchIconGap = 8;
-        // max-h-[300px]
         static constexpr int kListMaxHeight = 300;
 
         int chromeMargin() const;

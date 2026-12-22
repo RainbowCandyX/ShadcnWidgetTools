@@ -17,7 +17,7 @@ class QObject;
 class QPaintEvent;
 
 // 锚点导航，对应 Ant Design Anchor 与文档页的"本页目录"：纵向链接列表，起始侧细轨道上的高亮条指示当前链接，切换时滑动过去
-// 链接文字 text-sm muted-foreground，悬停与当前链接为 foreground；level 每级缩进 12px；文字超长时尾部省略
+// 链接文字为 muted-foreground，悬停与当前链接为 foreground；level 每级缩进 12px；文字超长时尾部省略
 // 点击链接或按回车、空格时平滑滚动到对应组件；手动滚动时按可视区顶部（加 offset）所在的位置自动切换当前链接，滚动到底部时切换到最后一个可见的链接
 // 目标组件必须位于滚动区域的可视区内（例如 QScrollArea 的内容组件中）；目标被删除后链接保留，但不再参与定位
 class ShadAnchorPrivate;

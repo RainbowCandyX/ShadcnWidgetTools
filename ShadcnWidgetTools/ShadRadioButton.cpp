@@ -17,7 +17,6 @@
 
 namespace
 {
-    // size-4 圆形，选中指示点 size-2
     constexpr int kCircleSize = 16;
     constexpr qreal kDotSize = 8.0;
     constexpr int kTextGap = 8;
@@ -111,7 +110,7 @@ void ShadRadioButton::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
 
-    // border-input dark:bg-input/30 shadow-xs，选中时中心为 fill-primary 圆点
+    // 选中时中心为 primary 色圆点
     drawShadowXs(&painter, circleRect, radius);
     if (shadTheme->isDark())
     {

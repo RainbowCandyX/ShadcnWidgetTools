@@ -38,7 +38,7 @@ class ShadAlertPrivate
         // 刷新文字颜色与可见性，并按图标与操作组件重新排版
         void updateContent();
         void updateActionGeometry();
-        // 文字区域相对卡片边缘的逻辑距离（left 为起始侧，RTL 时对应右侧）：起始侧含图标宽度，结束侧有操作组件时为 pr-18
+        // 文字区域相对卡片边缘的逻辑距离（left 为起始侧，RTL 时对应右侧）：起始侧含图标宽度，结束侧有操作组件时为 72px
         QMargins textMargins() const;
         // 文字区域宽度为 textWidth 时标题与描述的总高度
         int textHeightForWidth(int textWidth) const;

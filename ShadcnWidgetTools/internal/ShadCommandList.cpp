@@ -18,23 +18,20 @@
 
 namespace
 {
-    // 分组 p-1，对话框中 px-2
+    // 分组内边距，Large 用于对话框
     constexpr int kGroupPadding = 4;
     constexpr int kLargeGroupPaddingX = 8;
-    // 分组标题 px-2 py-1.5 text-xs
     constexpr int kHeadingHeight = 28;
     constexpr int kHeadingFontSize = 12;
-    // 菜单项 px-2 py-1.5，对话框中 py-3
+    // 菜单项，Large 用于对话框
     constexpr int kItemHeight = 32;
     constexpr int kLargeItemHeight = 44;
     constexpr int kItemPaddingX = 8;
     constexpr int kIconSize = 16;
     constexpr int kLargeIconSize = 20;
     constexpr int kGap = 8;
-    // 快捷键 text-xs tracking-widest
     constexpr int kShortcutFontSize = 12;
     constexpr qreal kShortcutLetterSpacing = 1.2;
-    // 空状态 py-6 text-sm
     constexpr int kEmptyHeight = 68;
 } // namespace
 
@@ -284,7 +281,6 @@ void ShadCommandList::paintEvent(QPaintEvent* event)
                 {
                     const bool isHighlighted = index == _highlightIndex;
                     painter.setOpacity(row.action != nullptr && row.action->isEnabled() ? 1.0 : kDisabledOpacity);
-                    // data-[selected=true]:bg-accent
                     if (isHighlighted)
                     {
                         fillRoundedRect(&painter, QRectF(bounds), radius, shadTheme->getColor(ShadThemeType::Accent));

@@ -134,7 +134,6 @@ AvatarPage::AvatarPage(QWidget* parent)
         }
         if (withImage)
         {
-            // 对应 bg-green-600 dark:bg-green-800
             ShadAvatar* onlineAvatar = createAvatar(2, true, ShadAvatarType::Medium, this);
             onlineAvatar->setBadgeVisible(true);
             const auto updateOnlineColor = [onlineAvatar]()
@@ -176,7 +175,7 @@ AvatarPage::AvatarPage(QWidget* parent)
         ShadAvatarGroup* countGroup = createGroup(size, false, this);
         countGroup->setCountText(QStringLiteral("+3"));
         countGroups.append(countGroup);
-        // 第三组的图片为灰度，对应 className="grayscale"
+        // 第三组的图片为灰度
         ShadAvatarGroup* iconGroup = createGroup(size, size == ShadAvatarType::Large, this);
         iconGroup->setCountIcon(ShadIconType::Plus);
         iconGroups.append(iconGroup);

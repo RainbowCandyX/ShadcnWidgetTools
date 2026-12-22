@@ -239,7 +239,7 @@ void ShadToaster::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     Q_D(ShadToaster);
-    // 卡片阴影统一画在所有 toast 下层（shadow-lg）
+    // 卡片阴影统一画在所有 toast 下层
     QPainter painter(this);
     const qreal radius = ShadToastItem::cardRadius();
     QList<ShadToastItem*> items = d->_exitingItems;

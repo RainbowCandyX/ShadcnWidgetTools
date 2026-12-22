@@ -18,7 +18,7 @@ class ShadAvatarGroupPrivate
         ShadAvatarGroupPrivate();
         ~ShadAvatarGroupPrivate();
 
-        // 相邻头像的重叠宽度，对应 -space-x-2
+        // 相邻头像的重叠宽度
         static constexpr int kOverlap = 8;
 
         // 设置头像在组内的外观：统一尺寸并显示 ring；移出头像组时恢复

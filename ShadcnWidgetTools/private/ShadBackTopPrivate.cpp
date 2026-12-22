@@ -16,6 +16,7 @@
 #include <utility>
 
 #include "ShadBackTop.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 
 ShadBackTopPrivate::ShadBackTopPrivate()
@@ -125,7 +126,7 @@ void ShadBackTopPrivate::setShown(bool shown)
     _fadeAnimation->setStartValue(startOpacity);
     _fadeAnimation->setEndValue(endOpacity);
     _fadeAnimation->setDuration(qMax(1, qRound(kFadeDurationMs * qAbs(endOpacity - startOpacity))));
-    _fadeAnimation->start();
+    ShadMotion::start(_fadeAnimation);
 }
 
 void ShadBackTopPrivate::retranslate()

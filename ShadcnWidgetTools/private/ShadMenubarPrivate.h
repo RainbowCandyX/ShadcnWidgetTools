@@ -31,7 +31,6 @@ class ShadMenubarPrivate
             ShadDropdownMenu* menu{nullptr};
         };
 
-        // h-9 gap-1 p-1 border
         static constexpr int kBarHeight = 36;
         static constexpr int kBorderWidth = 1;
         static constexpr int kPadding = 4;

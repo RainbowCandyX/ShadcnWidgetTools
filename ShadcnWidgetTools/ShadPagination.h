@@ -14,7 +14,7 @@ class QResizeEvent;
 // 分页，对应 shadcn Pagination：上一页、页码、省略号、下一页，按页数与当前页自动生成
 // 页码为 ghost 图标按钮（36x36），当前页为 outline；上一页 / 下一页为 ghost default 尺寸，带 ChevronLeft / ChevronRight；省略号不可点击
 // 页码列表：首尾各保留 boundaryCount 页，当前页两侧各保留 siblingCount 页，中间不连续处显示省略号
-// 第一页时上一页禁用，最后一页时下一页禁用；元素间距 gap-1，内容在组件宽度内按 alignment 排列（默认居中，对应 mx-auto justify-center）
+// 第一页时上一页禁用，最后一页时下一页禁用；内容在组件宽度内按 alignment 排列（默认居中）
 // 页码跳转（setJumpVisible）："跳至 [输入框] 页"，按 Enter 跳转；页码超出范围时输入框显示错误态，不跳转
 // 页码从 1 开始计数，与界面显示一致；RTL 下整体镜像，箭头方向翻转
 class ShadPaginationPrivate;
@@ -67,7 +67,7 @@ class SHADCN_EXPORT ShadPagination : public QWidget
         void setPageButtonsVisible(bool visible);
         bool isPageButtonsVisible() const;
 
-        // 页码跳转，默认关闭；位于下一页之后，间距 gap-4
+        // 页码跳转，默认关闭；位于下一页之后
         void setJumpVisible(bool visible);
         bool isJumpVisible() const;
         // 输入框前后的文字，默认"跳至" / "页"

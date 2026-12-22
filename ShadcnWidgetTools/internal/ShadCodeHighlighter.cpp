@@ -832,6 +832,29 @@ namespace ShadCodeHighlighter
         return Language::PlainText;
     }
 
+    QStringList keywords(Language language)
+    {
+        switch (language)
+        {
+            case Language::Bash:
+                return shellRules().keywords.values();
+            case Language::Cpp:
+                return cppRules().keywords.values();
+            case Language::JavaScript:
+                return javaScriptRules().keywords.values();
+            case Language::TypeScript:
+                return typeScriptRules().keywords.values();
+            case Language::Python:
+                return pythonRules().keywords.values();
+            case Language::PlainText:
+            case Language::Ansi:
+            case Language::Css:
+            case Language::Json:
+                break;
+        }
+        return QStringList();
+    }
+
     QList<Span> highlightLine(Language language, const QString& line, int& state)
     {
         switch (language)

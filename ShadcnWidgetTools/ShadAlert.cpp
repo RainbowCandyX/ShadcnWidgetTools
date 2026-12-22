@@ -20,7 +20,7 @@
 
 namespace
 {
-    // 1px 边框 + px-4 py-3，图标 size-4 向下偏移 translate-y-0.5
+    // 1px 边框，图标向下偏移
     constexpr int kBodyInsetX = 1 + 16;
     constexpr int kBodyInsetY = 1 + 12;
     constexpr int kIconSize = 16;
@@ -37,7 +37,7 @@ ShadAlert::ShadAlert(QWidget* parent)
     QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     sizePolicy.setHeightForWidth(true);
     setSizePolicy(sizePolicy);
-    // 标题 font-medium，描述 text-sm；颜色由 updateContent 按变体设置，位置由 layoutLabels 计算
+    // 标题与描述的颜色由 updateContent 按变体设置，位置由 layoutLabels 计算
     d->_titleLabel = new QLabel(this);
     d->_titleLabel->setWordWrap(true);
     ShadStyleHelper::applyFont(d->_titleLabel, 14, QFont::Medium);
@@ -249,7 +249,6 @@ void ShadAlert::paintEvent(QPaintEvent* event)
     Q_D(ShadAlert);
     using namespace ShadStyleHelper;
     const QRectF bodyRect(rect());
-    // rounded-lg border bg-card
     const qreal radius = shadTheme->getRadius(ShadThemeType::Large);
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
@@ -257,7 +256,7 @@ void ShadAlert::paintEvent(QPaintEvent* event)
     strokeRoundedRect(&painter, bodyRect, radius, d->borderColor());
     if (d->_icon != ShadIconType::None)
     {
-        // 图标与标题同色（*:[svg]:text-current），与第一行文字对齐，位于起始侧
+        // 图标与标题同色，与第一行文字对齐，位于起始侧
         const QRectF iconRect(kBodyInsetX, kBodyInsetY + kIconOffsetY, kIconSize, kIconSize);
         ShadIcon::paint(&painter, visualRect(layoutDirection(), bodyRect, iconRect), d->_icon, d->foregroundColor(), kIconSize);
     }

@@ -14,15 +14,14 @@ class ShadTextareaPrivate
         ShadTextareaPrivate();
         ~ShadTextareaPrivate();
 
-        // min-h-16 可视最小高度
+        // 可视最小高度
         static constexpr int kMinVisualHeight = 64;
         // 1px 边框 + 焦点环边距，作为 QFrame 线宽让滚动条和视口都位于边框内侧
         static constexpr int kFrameInset = 1 + ShadStyleHelper::kFocusRingWidth;
-        // px-3 py-2 内边距
         static constexpr int kPaddingX = 12;
         static constexpr int kPaddingY = 8;
 
-        // 嵌入 ShadInputGroup 时的上下内边距 py-3
+        // 嵌入 ShadInputGroup 时的上下内边距
         static constexpr int kEmbeddedPaddingY = 12;
 
         void applyThemeColors();

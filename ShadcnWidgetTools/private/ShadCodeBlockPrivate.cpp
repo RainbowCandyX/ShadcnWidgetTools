@@ -24,6 +24,7 @@
 #include "ShadButton.h"
 #include "ShadCodeBlock.h"
 #include "ShadCodeBlockView.h"
+#include "ShadMotion.h"
 #include "ShadScrollArea.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
@@ -31,11 +32,10 @@
 
 namespace
 {
-    // 渐隐宽度 min(12%, 40px)，滚动 96px 的距离内逐渐出现，与 ShadAttachmentGroup 的 scroll-fade 一致
+    // 渐隐宽度 min(12%, 40px)，滚动 96px 的距离内逐渐出现，与 ShadAttachmentGroup 的滚动渐隐一致
     constexpr qreal kFadeRatio = 0.12;
     constexpr int kFadeMaxSize = 40;
     constexpr int kFadeRevealDistance = 96;
-    // ring-1 ring-foreground/10
     constexpr qreal kFloatingRingWidth = 1.0;
     constexpr qreal kFloatingRingAlpha = 0.1;
 
@@ -182,7 +182,7 @@ void ShadCodeBlockPrivate::updateLayout()
     const bool isHeader = hasHeader();
     const bool isFooter = hasFooter();
 
-    // 代码区的内边距随内容滚动：有标题栏时顶部为 pt-2，有底栏时底部为 pb-2
+    // 代码区的内边距随内容滚动：有标题栏时顶部、有底栏时底部使用单独的间距
     _view->setPadding(values.paddingX, isHeader ? values.headerGap : values.paddingY, isFooter ? values.footerGap : values.paddingY);
     _view->setViewportWidth(innerWidth);
 
@@ -249,7 +249,7 @@ void ShadCodeBlockPrivate::layoutActions(const Metrics& values, const QRect& inn
         _actions->hide();
         return;
     }
-    // 按可视尺寸（扣除焦点环边距）排列，按钮之间 gap-1
+    // 按可视尺寸（扣除焦点环边距）排列
     int visualWidth = 0;
     int widgetHeight = 0;
     for (QWidget* widget : widgets)
@@ -357,7 +357,7 @@ void ShadCodeBlockPrivate::updateActionsOpacity(bool isAnimated)
     _actionsAnimation->stop();
     _actionsAnimation->setStartValue(_actionsEffect->opacity());
     _actionsAnimation->setEndValue(target);
-    _actionsAnimation->start();
+    ShadMotion::start(_actionsAnimation);
 }
 
 void ShadCodeBlockPrivate::copyAll()

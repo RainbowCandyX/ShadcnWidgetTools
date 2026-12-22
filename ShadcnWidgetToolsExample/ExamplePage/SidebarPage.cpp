@@ -32,7 +32,7 @@ namespace
 {
     // 迷你应用的高度
     constexpr int kDemoHeight = 560;
-    // 主内容区顶部 h-16，占位块高度
+    // 主内容区顶部占位块高度
     constexpr int kHeaderHeight = 64;
     constexpr int kPlaceholderHeight = 120;
     constexpr int kContentPadding = 16;

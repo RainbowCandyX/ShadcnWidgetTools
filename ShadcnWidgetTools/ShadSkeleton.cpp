@@ -27,6 +27,7 @@ ShadSkeleton::ShadSkeleton(QWidget* parent)
     d->q_ptr = this;
     setFocusPolicy(Qt::NoFocus);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [d]() { d->updateAnimation(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 

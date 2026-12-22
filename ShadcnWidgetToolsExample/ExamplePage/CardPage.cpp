@@ -24,7 +24,7 @@ CardPage::CardPage(QWidget* parent)
     loginCard->setHeaderAction(signUpButton);
 
     QVBoxLayout* contentLayout = loginCard->contentLayout();
-    // 字段之间 gap-6，标签与输入框之间 gap-2，均扣除输入框 3px 焦点环边距
+    // 字段之间、标签与输入框之间的间距均扣除输入框 3px 焦点环边距
     contentLayout->setSpacing(24 - 2 * ExampleLayout::kFocusRingWidth);
     ShadLabel* emailLabel = new ShadLabel(loginCard);
     emailLabel->setContentsMargins(ExampleLayout::kFocusRingWidth, 0, ExampleLayout::kFocusRingWidth, 0);

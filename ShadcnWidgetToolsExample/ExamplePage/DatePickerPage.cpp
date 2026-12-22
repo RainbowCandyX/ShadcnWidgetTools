@@ -13,6 +13,7 @@
 #include <QWidget>
 #include <QtCore/qnamespace.h>
 
+#include <initializer_list>
 #include <memory>
 
 #include "ExampleI18n.h"
@@ -31,14 +32,14 @@
 
 namespace
 {
-    // 字段宽度均为可视宽度，加上左右焦点环边距：w-44 / w-[212px] / w-60 / w-48 / w-32
+    // 字段宽度均为可视宽度，加上左右焦点环边距
     constexpr int kBasicWidth = 176 + 2 * ExampleLayout::kFocusRingWidth;
     constexpr int kDemoWidth = 212 + 2 * ExampleLayout::kFocusRingWidth;
     constexpr int kRangeWidth = 240 + 2 * ExampleLayout::kFocusRingWidth;
     constexpr int kInputWidth = 192 + 2 * ExampleLayout::kFocusRingWidth;
     constexpr int kTimeDateWidth = 160 + 2 * ExampleLayout::kFocusRingWidth;
     constexpr int kTimeWidth = 128 + 2 * ExampleLayout::kFocusRingWidth;
-    // Field gap-3，FieldGroup 横向排列时的间距 gap-4
+    // Field 内间距，FieldGroup 横向排列时的间距
     constexpr int kFieldGap = 12;
     constexpr int kFieldGroupGap = 16;
     // 范围示例：今年 1 月 20 日起 20 天
@@ -127,6 +128,22 @@ DatePickerPage::DatePickerPage(QWidget* parent)
     const QDate rangeStart(QDate::currentDate().year(), kRangeStartMonth, kRangeStartDay);
     rangePicker->setDateRange(rangeStart, rangeStart.addDays(kRangeLength));
     addItem(rangeCard, createField([] { return tr("日期范围"); }, rangePicker, this));
+
+    ShadCard* presetCard = addSection([] { return tr("预设"); }, [] { return tr("addPreset 在日历旁显示预设列表，日期在点击时计算；单日模式取预设的开始日期"); });
+    ShadDatePicker* presetRangePicker = new ShadDatePicker(ShadDatePickerType::DateRange, this);
+    presetRangePicker->setFixedWidth(kRangeWidth);
+    presetRangePicker->setCalendarIconVisible(true);
+    presetRangePicker->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+    for (const ShadDatePickerType::Preset preset : {ShadDatePickerType::Today, ShadDatePickerType::Last7Days, ShadDatePickerType::Last30Days, ShadDatePickerType::ThisWeek, ShadDatePickerType::ThisMonth, ShadDatePickerType::LastMonth, ShadDatePickerType::ThisYear})
+    {
+        presetRangePicker->addPreset(preset);
+    }
+    ShadDatePicker* presetDatePicker = new ShadDatePicker(this);
+    presetDatePicker->setFixedWidth(kBasicWidth);
+    presetDatePicker->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+    presetDatePicker->addPreset(ShadDatePickerType::Today);
+    presetDatePicker->addPreset(ShadDatePickerType::Yesterday);
+    addRow(presetCard, {presetRangePicker, presetDatePicker});
 
     // date-picker-input：输入组中放日历按钮，输入框可直接输入日期
     ShadCard* inputCard = addSection([] { return tr("输入框"); }, [] { return tr("直接输入日期，或点击日历按钮选择"); });

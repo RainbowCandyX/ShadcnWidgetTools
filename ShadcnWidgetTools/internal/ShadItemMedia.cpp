@@ -19,10 +19,10 @@
 
 namespace
 {
-    // variant="icon"：size-4
+    // variant="icon"
     constexpr int kIconSize = 16;
 
-    // variant="image"：size-10 / size-8 / size-6
+    // variant="image"
     int imageSide(ShadItemType::Size size)
     {
         switch (size)
@@ -169,7 +169,7 @@ void ShadItemMedia::paintEvent(QPaintEvent* event)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     if (!_pixmap.isNull())
     {
-        // object-cover：按物理像素缩放到填满，再从中间裁剪
+        // 按物理像素缩放到填满，再从中间裁剪
         const QSize pixelSize = (mediaRect.size() * devicePixelRatioF()).toSize();
         QPixmap scaled = _pixmap.scaled(pixelSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         scaled.setDevicePixelRatio(1.0);

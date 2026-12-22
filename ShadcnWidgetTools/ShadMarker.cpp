@@ -74,6 +74,7 @@ ShadMarker::ShadMarker(QWidget* parent)
         d->_shimmerProgress = value.toReal();
         update();
     });
+    connect(shadTheme, &ShadTheme::reducedMotionChanged, this, [d]() { d->updateAnimations(); });
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 

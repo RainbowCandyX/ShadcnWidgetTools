@@ -1,7 +1,7 @@
 #ifndef SHADSLIDERMETRICS_H
 #define SHADSLIDERMETRICS_H
 
-// 滑块尺寸常量：轨道 h-1.5，滑块 size-4，hover / focus-visible 时外圈 ring-4
+// 滑块尺寸常量，悬停或键盘焦点时显示外圈
 namespace ShadSliderMetrics
 {
     constexpr int kThumbSize = 16;

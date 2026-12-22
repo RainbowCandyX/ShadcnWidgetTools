@@ -19,17 +19,21 @@
 #include <utility>
 
 #include "ShadIcon.h"
+#include "ShadIconType.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 
 namespace
 {
-    // 可排序列的 ghost 按钮：h-9 has-[>svg]:px-3，排序图标 ml-2 h-4 w-4
+    // 可排序列的 ghost 按钮
     constexpr int kButtonHeight = 36;
     constexpr int kButtonPaddingX = 12;
     constexpr int kIconGap = 8;
     constexpr int kIconSize = 16;
     constexpr int kCheckboxSize = 16;
+    constexpr int kFilterButtonSize = 24;
+    constexpr int kFilterButtonGap = 4;
+    constexpr int kFilterIconSize = 14;
     // 拖动把手：列结束边缘左右各 4px；悬停与拖动时显示的竖条宽 2px
     constexpr int kResizeHandleHalfWidth = 4;
     constexpr int kResizeBarWidth = 2;
@@ -87,19 +91,27 @@ void ShadTableHeader::setSelectionColumn(int column)
     viewport()->update();
 }
 
+void ShadTableHeader::setFilterColumns(const QSet<int>& filterable, const QSet<int>& filtered)
+{
+    _filterableColumns = filterable;
+    _filteredColumns = filtered;
+    viewport()->update();
+}
+
 int ShadTableHeader::contentWidth(int column) const
 {
     if (column == _selectionColumn)
     {
-        // 复选框单元格 pr-0
+        // 复选框单元格没有结束侧内边距
         return kCellPaddingX + kCheckboxSize;
     }
     const int textWidth = ShadStyleHelper::textWidth(font(), headerText(column));
+    const int filterWidth = _filterableColumns.contains(column) ? kFilterButtonGap + kFilterButtonSize : 0;
     if (isColumnSortable(column))
     {
-        return 2 * kCellPaddingX + 2 * kButtonPaddingX + textWidth + kIconGap + kIconSize;
+        return 2 * kCellPaddingX + 2 * kButtonPaddingX + textWidth + kIconGap + kIconSize + filterWidth;
     }
-    return 2 * kCellPaddingX + textWidth;
+    return 2 * kCellPaddingX + textWidth + filterWidth;
 }
 
 Qt::CheckState ShadTableHeader::selectionState() const
@@ -199,7 +211,7 @@ void ShadTableHeader::paintEvent(QPaintEvent* event)
             paintSection(&painter, sectionRect(column), column);
         }
     }
-    // 对应 TableHeader 的 [&_tr]:border-b
+    // 对应 TableHeader 的下边框
     painter.fillRect(QRect(0, viewport()->height() - 1, viewport()->width(), 1), shadTheme->getColor(ShadThemeType::Border));
     // 拖动把手的竖条：悬停为 border 色，拖动中为 primary 色
     const int barColumn = _resizingColumn >= 0 ? _resizingColumn : _hoveredResizeColumn;
@@ -223,16 +235,34 @@ void ShadTableHeader::paintSection(QPainter* painter, const QRect& rect, int log
         drawCheckbox(painter, QRectF(checkboxRect()), selectionState());
         return;
     }
+    const bool isFilterable = _filterableColumns.contains(logicalIndex);
+    if (isFilterable)
+    {
+        const QRect filterRect = filterButtonRect(logicalIndex);
+        const bool isFiltered = _filteredColumns.contains(logicalIndex);
+        if (logicalIndex == _hoveredFilterColumn || isFiltered)
+        {
+            fillRoundedRect(painter, QRectF(filterRect), shadTheme->getRadius(ShadThemeType::Small), shadTheme->getColor(ShadThemeType::Accent));
+        }
+        ShadIcon::paint(painter, QRectF(filterRect), ShadIconType::Funnel, shadTheme->getColor(isFiltered ? ShadThemeType::Primary : ShadThemeType::MutedForeground), kFilterIconSize);
+    }
     const QString text = headerText(logicalIndex);
     painter->setFont(font());
     if (!isColumnSortable(logicalIndex))
     {
-        const QRect textRect = rect.adjusted(kCellPaddingX, 0, -kCellPaddingX, 0);
+        QRect logicalTextRect = rect.adjusted(kCellPaddingX, 0, -kCellPaddingX, 0);
+        if (isFilterable)
+        {
+            const bool isEnd = logicalAlignment(layoutDirection(), headerAlignment(logicalIndex)).testFlag(Qt::AlignRight);
+            const int filterWidth = kFilterButtonGap + kFilterButtonSize;
+            logicalTextRect.adjust(isEnd ? filterWidth : 0, 0, isEnd ? 0 : -filterWidth, 0);
+        }
+        const QRect textRect = ShadStyleHelper::visualRect(layoutDirection(), rect, logicalTextRect);
         painter->setPen(shadTheme->getColor(ShadThemeType::Foreground));
         painter->drawText(textRect, visualAlignment(layoutDirection(), headerAlignment(logicalIndex)), elideText(font(), text, textRect.width()));
         return;
     }
-    // ghost 按钮：hover:bg-accent hover:text-accent-foreground（暗色 hover:bg-accent/50）
+    // ghost 按钮
     const QRect buttonRect = sortButtonRect(logicalIndex);
     const bool isHovered = logicalIndex == _hoveredSortColumn;
     if (isHovered)
@@ -281,7 +311,9 @@ void ShadTableHeader::mouseMoveEvent(QMouseEvent* event)
         _movingColumn = _movePressColumn;
         _moveSlot = moveSlotAt(pos);
         _pressedSortColumn = -1;
+        _pressedFilterColumn = -1;
         setHoveredSortColumn(-1);
+        setHoveredFilterColumn(-1);
         setHoveredResizeColumn(-1);
         viewport()->setCursor(Qt::ClosedHandCursor);
         viewport()->update();
@@ -293,7 +325,16 @@ void ShadTableHeader::mouseMoveEvent(QMouseEvent* event)
     if (resizeColumn >= 0)
     {
         setHoveredSortColumn(-1);
+        setHoveredFilterColumn(-1);
         viewport()->setCursor(Qt::SplitHCursor);
+        event->accept();
+        return;
+    }
+    setHoveredFilterColumn(filterColumnAt(pos));
+    if (_hoveredFilterColumn >= 0)
+    {
+        setHoveredSortColumn(-1);
+        viewport()->setCursor(Qt::PointingHandCursor);
         event->accept();
         return;
     }
@@ -321,6 +362,7 @@ void ShadTableHeader::mousePressEvent(QMouseEvent* event)
         _resizeStartX = event->position().toPoint().x();
         _resizeStartWidth = sectionSize(_resizingColumn);
         _pressedSortColumn = -1;
+        _pressedFilterColumn = -1;
         _isCheckboxPressed = false;
         viewport()->update();
         event->accept();
@@ -330,6 +372,7 @@ void ShadTableHeader::mousePressEvent(QMouseEvent* event)
     {
         const QPoint pos = event->position().toPoint();
         _pressedSortColumn = _hoveredSortColumn;
+        _pressedFilterColumn = filterColumnAt(pos);
         _isCheckboxPressed = _selectionColumn >= 0 && checkboxRect().contains(pos);
         const int column = logicalIndexAt(pos);
         const bool isMovable = _isMoveEnabled && !_isCheckboxPressed && column >= 0 && !_nonMovableColumns.contains(column);
@@ -363,7 +406,14 @@ void ShadTableHeader::mouseReleaseEvent(QMouseEvent* event)
     _movePressColumn = -1;
     if (event->button() == Qt::LeftButton)
     {
-        if (_pressedSortColumn >= 0 && sortButtonRect(_pressedSortColumn).contains(pos))
+        const int filterColumn = _pressedFilterColumn;
+        if (filterColumn >= 0 && filterColumnAt(pos) == filterColumn)
+        {
+            _pressedSortColumn = -1;
+            _pressedFilterColumn = -1;
+            Q_EMIT filterClicked(filterColumn, filterButtonRect(filterColumn));
+        }
+        else if (_pressedSortColumn >= 0 && sortButtonRect(_pressedSortColumn).contains(pos))
         {
             Q_EMIT sortClicked(_pressedSortColumn);
         }
@@ -373,6 +423,7 @@ void ShadTableHeader::mouseReleaseEvent(QMouseEvent* event)
         }
     }
     _pressedSortColumn = -1;
+    _pressedFilterColumn = -1;
     _isCheckboxPressed = false;
     event->accept();
 }
@@ -395,6 +446,7 @@ void ShadTableHeader::mouseDoubleClickEvent(QMouseEvent* event)
 void ShadTableHeader::leaveEvent(QEvent* event)
 {
     setHoveredSortColumn(-1);
+    setHoveredFilterColumn(-1);
     // 拖动中光标可能移出表头，保持竖条直到松开
     if (_resizingColumn < 0)
     {
@@ -523,6 +575,43 @@ QRect ShadTableHeader::sortButtonRect(int column) const
     return ShadStyleHelper::visualRect(direction, section, QRect(left, top, buttonWidth, kButtonHeight));
 }
 
+QRect ShadTableHeader::filterButtonRect(int column) const
+{
+    const QRect section = sectionRect(column);
+    const Qt::LayoutDirection direction = layoutDirection();
+    const Qt::Alignment alignment = ShadStyleHelper::logicalAlignment(direction, headerAlignment(column));
+    const int textWidth = ShadStyleHelper::textWidth(font(), headerText(column));
+    int extent = isColumnSortable(column) ? 2 * kButtonPaddingX + textWidth + kIconGap + kIconSize : textWidth;
+    const int maxExtent = qMax(0, section.width() - 2 * kCellPaddingX - kFilterButtonGap - kFilterButtonSize);
+    // 居中的文字占满剩余宽度，按钮贴结束侧
+    extent = alignment.testFlag(Qt::AlignHCenter) ? maxExtent : qMin(extent, maxExtent);
+    const int offset = kCellPaddingX + extent + kFilterButtonGap;
+    const int left = alignment.testFlag(Qt::AlignRight) ? section.right() + 1 - offset - kFilterButtonSize : section.left() + offset;
+    return ShadStyleHelper::visualRect(direction, section, QRect(left, (height() - kFilterButtonSize) / 2, kFilterButtonSize, kFilterButtonSize));
+}
+
+int ShadTableHeader::filterColumnAt(const QPoint& pos) const
+{
+    for (const int column : _filterableColumns)
+    {
+        if (column < count() && !isSectionHidden(column) && filterButtonRect(column).contains(pos))
+        {
+            return column;
+        }
+    }
+    return -1;
+}
+
+void ShadTableHeader::setHoveredFilterColumn(int column)
+{
+    if (_hoveredFilterColumn == column)
+    {
+        return;
+    }
+    _hoveredFilterColumn = column;
+    viewport()->update();
+}
+
 QRect ShadTableHeader::checkboxRect() const
 {
     if (_selectionColumn < 0 || _selectionColumn >= count() || isSectionHidden(_selectionColumn))
@@ -546,7 +635,7 @@ QString ShadTableHeader::headerText(int column) const
 
 Qt::Alignment ShadTableHeader::headerAlignment(int column) const
 {
-    // 默认 text-left align-middle；模型可通过 TextAlignmentRole 指定（例如金额列 text-right）
+    // 默认左对齐并垂直居中；模型可通过 TextAlignmentRole 指定（例如金额列右对齐）
     const QAbstractItemModel* headerModel = model();
     const QVariant value = headerModel != nullptr ? headerModel->headerData(column, Qt::Horizontal, Qt::TextAlignmentRole) : QVariant();
     Qt::Alignment alignment = value.isValid() ? Qt::Alignment(value.toInt()) : Qt::Alignment(Qt::AlignLeft);

@@ -14,7 +14,7 @@
 
 namespace
 {
-    // text-sm，三种尺寸相同
+    // 三种尺寸相同
     constexpr int kTextPixelSize = 14;
 } // namespace
 

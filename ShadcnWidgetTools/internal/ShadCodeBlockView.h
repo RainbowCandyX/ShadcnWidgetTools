@@ -26,7 +26,7 @@ class QPaintEvent;
 class ShadDropdownMenu;
 
 // ShadCodeBlock 的代码区（对应 CodeBlockContent 的 pre），作为 ShadScrollArea 的内容组件，尺寸等于全部代码的排版尺寸
-// 每行用 QTextLayout 排版：leading-relaxed 行高、行号栏、行背景与 +/− 标记都在这里绘制，内边距随内容一起滚动
+// 每行用 QTextLayout 排版：行高、行号栏、行背景与 +/− 标记都在这里绘制，内边距随内容一起滚动
 // 内容始终从左到右排列（dir="ltr"），不随父组件的布局方向镜像；支持拖动选择、双击选词、全选与复制
 class ShadCodeBlockView : public QWidget
 {
@@ -59,11 +59,10 @@ class ShadCodeBlockView : public QWidget
         void setWordWrap(bool wrap);
         bool isWordWrap() const;
 
-        // 代码字号：text-sm 为 14px，text-xs 为 12px
         void setFontPixelSize(int pixelSize);
         // Destructive 变体：普通文字为 destructive 色
         void setDestructive(bool destructive);
-        // 内边距：horizontal 为 px，top / bottom 为 pt / pb；行背景横跨左右内边距（-mx-4 px-4）
+        // 内边距：行背景横跨左右内边距
         void setPadding(int horizontal, int top, int bottom);
         // 滚动视口宽度：换行模式下决定换行宽度，内容宽度不小于它
         void setViewportWidth(int width);

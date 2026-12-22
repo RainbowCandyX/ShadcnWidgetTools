@@ -24,7 +24,7 @@ namespace
 {
     // 页码按钮上记录的页码
     constexpr const char* kPageProperty = "_shadPaginationPage";
-    // 页码文字左右各留 8px 仍放不下时改用 default 尺寸（px-4），例如三位数页码
+    // 页码文字左右各留 8px 仍放不下时改用 default 尺寸，例如三位数页码
     constexpr int kPageTextPadding = 8;
 
     // 排列时的一项：组件、是否带焦点环边距、与前一项的可视间距

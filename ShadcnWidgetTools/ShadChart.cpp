@@ -33,7 +33,7 @@ ShadChart::ShadChart(ShadChartPrivate& dd, QWidget* parent)
     d->_overlay = new ShadChartOverlay(d, this);
     d->_overlay->raise();
     connect(shadTheme, &ShadTheme::themeChanged, this, [d]() { d->requestUpdate(); });
-    // 字体变化会触发 changeEvent 重新布局，必须在子组件创建之后设置；图表容器为 text-xs
+    // 字体变化会触发 changeEvent 重新布局，必须在子组件创建之后设置
     ShadStyleHelper::applyFont(this, 12, QFont::Normal);
     d->updateChart();
 }

@@ -31,9 +31,11 @@
 #include <cmath>
 
 #include "ShadDef.h"
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTooltip.h"
+#include "ShadTouchScroller.h"
 #include "ShadTransition.h"
 
 namespace
@@ -360,6 +362,7 @@ bool ShadTabViewBar::isBlankAt(const QPoint& pos) const
 void ShadTabViewBar::setDetachEnabled(bool enabled)
 {
     _isDetachEnabled = enabled;
+    ShadTouchScroller::setDragConsumer(this, enabled);
 }
 
 void ShadTabViewBar::setHiddenIndex(int index)
@@ -1182,7 +1185,7 @@ void ShadTabViewBar::startLayoutAnimation()
     _layoutProgress = isVisible() ? 0.0 : 1.0;
     if (isVisible())
     {
-        _layoutAnimation->start();
+        ShadMotion::start(_layoutAnimation);
     }
     update();
 }

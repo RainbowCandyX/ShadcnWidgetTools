@@ -22,35 +22,31 @@
 
 #include <initializer_list>
 
+#include "ShadMotion.h"
 #include "ShadStyleHelper.h"
 #include "ShadTheme.h"
 #include "ShadTransition.h"
 
 namespace
 {
-    // p-[3px]，横向 h-9
     constexpr int kListPadding = 3;
     constexpr int kListHeight = 36;
-    // 横向标签 h-[calc(100%-1px)]；纵向标签为 py-1 + text-sm 行高 20 + 上下 1px 边框
+    // 纵向标签高度含上下内边距、行高 20 与上下 1px 边框
     constexpr int kHorizontalTabHeight = kListHeight - 2 * kListPadding - 1;
     constexpr int kVerticalTabHeight = 30;
-    // px-2 与 1px 边框
     constexpr int kTabPaddingX = 8;
     constexpr int kBorderWidth = 1;
-    // 图标 size-4，与文字之间 gap-1.5
     constexpr int kIconSize = 16;
     constexpr int kIconGap = 6;
-    // Line 变体标签之间 gap-1
+    // Line 变体标签之间的间距
     constexpr int kLineSpacing = 4;
     constexpr int kFontPixelSize = 14;
-    // 指示线 h-0.5 / w-0.5：横向位于标签下方 bottom-[-5px]，纵向位于结束侧 -right-1
+    // 指示线：横向位于标签下方，纵向位于结束侧
     constexpr int kIndicatorThickness = 2;
     constexpr int kHorizontalIndicatorOffset = 5;
     constexpr int kVerticalIndicatorOffset = 4;
-    // 未选中文字 text-foreground/60（暗色 text-muted-foreground），暗色选中项 bg-input/30
     constexpr qreal kInactiveTextAlpha = 0.6;
     constexpr qreal kDarkActiveAlpha = 0.3;
-    // focus-visible:outline-1
     constexpr qreal kOutlineWidth = 1.0;
     constexpr int kFadeWidth = 24;
     constexpr int kWheelStep = 60;
@@ -467,7 +463,7 @@ void ShadTabsList::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.setOpacity(isEnabled() ? 1.0 : kDisabledOpacity);
-    // Default：bg-muted rounded-lg；Line：背景透明
+    // Default：muted 背景；Line：背景透明
     if (_variant == ShadTabsType::Default)
     {
         QRect background = listRect();
@@ -540,7 +536,6 @@ void ShadTabsList::paintTabs(QPainter* painter) const
         const qreal opacity = baseOpacity * (tab.isEnabled ? 1.0 : kDisabledOpacity);
         if (active > 0.0 && _variant == ShadTabsType::Default)
         {
-            // data-active:bg-background shadow-sm，暗色 border-input bg-input/30
             painter->setOpacity(opacity * active);
             drawShadowSm(painter, tabArea, radius);
             fillRoundedRect(painter, tabArea, radius, activeBackground);
@@ -551,7 +546,7 @@ void ShadTabsList::paintTabs(QPainter* painter) const
         }
         else if (active > 0.0)
         {
-            // Line：选中项的指示线，透明度过渡（after:transition-opacity）
+            // Line：选中项的指示线，透明度过渡
             QRect indicator(logicalRect.left(), logicalRect.bottom() + 1 + kHorizontalIndicatorOffset - kIndicatorThickness, logicalRect.width(), kIndicatorThickness);
             if (!isHorizontal)
             {
@@ -566,7 +561,7 @@ void ShadTabsList::paintTabs(QPainter* painter) const
         const QRectF contentRect = tabArea.adjusted(kTabPaddingX + kBorderWidth, 0, -(kTabPaddingX + kBorderWidth), 0);
         const Qt::Alignment alignment = (isHorizontal ? Qt::AlignHCenter : Qt::AlignLeft) | Qt::AlignVCenter;
         drawIconText(painter, contentRect, tab.icon, QIcon(), tab.text, font, textColor, kIconGap, alignment, kIconSize, 0.0, direction);
-        // focus-visible：border-ring、outline-1 outline-ring 与 ring-[3px] ring-ring/50
+        // 键盘焦点：ring 色边框、1px ring 色轮廓与焦点环
         if (index == _focusIndex && hasFocus() && _isFocusVisible)
         {
             painter->setOpacity(baseOpacity);
@@ -587,7 +582,7 @@ QFont ShadTabsList::tabFont() const
 
 int ShadTabsList::tabWidth() const
 {
-    // flex-1：横向时各标签等宽；纵向时 w-full，宽度都取最宽的标签
+    // 各标签等宽，宽度取最宽的标签
     const QFont font = tabFont();
     int width = 0;
     for (const Tab& tab : _tabs)
@@ -618,7 +613,7 @@ QRect ShadTabsList::listRect() const
         const int contentWidth = tabCount > 0 ? tabCount * width + (tabCount - 1) * spacing : 0;
         return QRect(0, 0, 2 * kListPadding + contentWidth, kListHeight);
     }
-    // 纵向时高度按内容（h-fit）
+    // 纵向时高度按内容
     const int contentHeight = tabCount > 0 ? tabCount * kVerticalTabHeight + (tabCount - 1) * spacing : 0;
     return QRect(0, 0, 2 * kListPadding + width, 2 * kListPadding + contentHeight);
 }
@@ -759,7 +754,7 @@ void ShadTabsList::scrollTo(int offset, bool animated)
     {
         _scrollAnimation->setStartValue(current);
         _scrollAnimation->setEndValue(target);
-        _scrollAnimation->start();
+        ShadMotion::start(_scrollAnimation);
         return;
     }
     _scrollOffset = target;

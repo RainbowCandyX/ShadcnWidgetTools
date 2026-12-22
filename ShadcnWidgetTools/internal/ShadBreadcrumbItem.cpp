@@ -21,12 +21,11 @@
 
 namespace
 {
-    // text-sm 行高 20px
     constexpr int kLineHeight = 20;
-    // 下拉项文字与 ChevronDown（size-3.5）间距 gap-1；分隔符 size-3.5
+    // 下拉项文字与 ChevronDown 的间距；ChevronDown 与分隔符的图标尺寸
     constexpr int kChevronGap = 4;
     constexpr int kSmallIconSize = 14;
-    // BreadcrumbEllipsis size-9，图标 size-4；按钮 icon-sm 为 32px
+    // BreadcrumbEllipsis 的尺寸；按钮 icon-sm 为 32px
     constexpr int kEllipsisBoxSize = 36;
     constexpr int kEllipsisButtonSize = 32;
     constexpr int kIconSize = 16;
@@ -266,7 +265,7 @@ void ShadBreadcrumbItem::paintEvent(QPaintEvent* event)
     {
         case Kind::Separator:
             {
-                // 方向性图标（例如 ChevronRight）在 RTL 下水平翻转，对应 rtl:rotate-180
+                // 方向性图标（例如 ChevronRight）在 RTL 下水平翻转
                 const QRectF iconRect(body.center().x() - kSmallIconSize / 2.0, body.center().y() - kSmallIconSize / 2.0, kSmallIconSize, kSmallIconSize);
                 painter.save();
                 if (direction == Qt::RightToLeft)
@@ -287,7 +286,7 @@ void ShadBreadcrumbItem::paintEvent(QPaintEvent* event)
                 QColor iconColor = muted;
                 if (_kind == Kind::EllipsisButton)
                 {
-                    // ghost 按钮：hover:bg-accent hover:text-accent-foreground（暗色 hover:bg-accent/50）
+                    // ghost 按钮
                     const QColor accent = shadTheme->getColor(ShadThemeType::Accent);
                     fillRoundedRect(&painter, body, radius, withAlpha(shadTheme->isDark() ? withAlpha(accent, 0.5) : accent, progress));
                     iconColor = mix(muted, shadTheme->getColor(ShadThemeType::AccentForeground), progress);
@@ -308,7 +307,7 @@ void ShadBreadcrumbItem::paintEvent(QPaintEvent* event)
             }
     }
 
-    // 链接与下拉项 transition-colors hover:text-foreground；当前页 text-foreground
+    // 链接与下拉项悬停时过渡到 foreground 色；当前页为 foreground 色
     const QColor color = _kind == Kind::Page ? foreground : mix(muted, foreground, progress);
     if (showFocusRing)
     {

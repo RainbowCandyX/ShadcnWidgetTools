@@ -1,18 +1,25 @@
 #include "ShadDataTable.h"
 
 #include <QAbstractItemModel>
+#include <QDate>
 #include <QEvent>
 #include <QHBoxLayout>
+#include <QIODevice>
 #include <QLineEdit>
 #include <QPaintEvent>
 #include <QPainter>
 #include <QRectF>
-#include <QSortFilterProxyModel>
+#include <QSaveFile>
 #include <QString>
+#include <QStringConverter>
 #include <QStringList>
+#include <QTextStream>
+#include <QTimer>
 #include <QVBoxLayout>
+#include <QVariant>
 
 #include "ShadButton.h"
+#include "ShadDataTableFilterModel.h"
 #include "ShadDataTableModel.h"
 #include "ShadDataTablePrivate.h"
 #include "ShadDropdownMenu.h"
@@ -26,15 +33,15 @@
 
 namespace
 {
-    // 工具栏与分页栏 py-4，扣除组件四周的焦点环边距
+    // 工具栏与分页栏扣除组件四周的焦点环边距
     constexpr int kBarPaddingY = 16 - ShadStyleHelper::kFocusRingWidth;
-    // 筛选输入框 max-w-sm（含左右焦点环边距）
+    // 筛选输入框最大宽度（含左右焦点环边距）
     constexpr int kFilterMaxWidth = 384 + 2 * ShadStyleHelper::kFocusRingWidth;
     // 已选择行数与分页之间的间距，扣除分页的焦点环边距
     constexpr int kPaginationSpacing = 16 - ShadStyleHelper::kFocusRingWidth;
     constexpr int kBorderWidth = 1;
 
-    // 包裹表格的圆角边框，对应 overflow-hidden rounded-md border
+    // 包裹表格的圆角边框
     class TableFrame : public QWidget
     {
         public:
@@ -61,42 +68,48 @@ ShadDataTable::ShadDataTable(QWidget* parent)
     d->q_ptr = this;
 
     // 数据流：源模型 -> 排序筛选代理 -> 分页与附加列 -> ShadTable
-    d->_proxyModel = new QSortFilterProxyModel(this);
+    d->_proxyModel = new ShadDataTableFilterModel(this);
     d->_proxyModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
     d->_proxyModel->setSortCaseSensitivity(Qt::CaseInsensitive);
     d->_tableModel = new ShadDataTableModel(this);
     d->_tableModel->setProxyModel(d->_proxyModel);
     d->_tableModel->setPage(0, d->_pageSize);
+    d->_queryTimer = new QTimer(this);
+    d->_queryTimer->setSingleShot(true);
+    connect(d->_queryTimer, &QTimer::timeout, this, [d]() { d->emitQuery(); });
 
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
 
-    // 工具栏：flex items-center py-4
+    // 工具栏
     d->_toolbar = new QWidget(this);
     QHBoxLayout* toolbarLayout = new QHBoxLayout(d->_toolbar);
     toolbarLayout->setContentsMargins(0, kBarPaddingY, 0, kBarPaddingY);
     toolbarLayout->setSpacing(0);
     d->_filterInput = new ShadInput(d->_toolbar);
     d->_filterInput->setMaximumWidth(kFilterMaxWidth);
+    d->_clearFiltersButton = new ShadButton(QString(), ShadButtonType::Ghost, d->_toolbar);
+    d->_clearFiltersButton->setShadIcon(ShadIconType::X);
     d->_columnsButton = new ShadButton(QString(), ShadButtonType::Outline, d->_toolbar);
     d->_columnsButton->setShadIcon(ShadIconType::Columns3);
     d->_columnsMenu = new ShadDropdownMenu(this);
     toolbarLayout->addWidget(d->_filterInput, 1);
+    toolbarLayout->addWidget(d->_clearFiltersButton);
     toolbarLayout->addStretch(0);
     toolbarLayout->addWidget(d->_columnsButton);
     mainLayout->addWidget(d->_toolbar);
 
     TableFrame* tableFrame = new TableFrame(this);
-    QVBoxLayout* frameLayout = new QVBoxLayout(tableFrame);
-    frameLayout->setContentsMargins(kBorderWidth, kBorderWidth, kBorderWidth, kBorderWidth);
-    frameLayout->setSpacing(0);
+    d->_tableLayout = new QHBoxLayout(tableFrame);
+    d->_tableLayout->setContentsMargins(kBorderWidth, kBorderWidth, kBorderWidth, kBorderWidth);
+    d->_tableLayout->setSpacing(0);
     d->_table = new ShadTable(tableFrame);
     d->_table->setModel(d->_tableModel);
-    frameLayout->addWidget(d->_table);
+    d->_tableLayout->addWidget(d->_table);
     mainLayout->addWidget(tableFrame);
 
-    // 分页栏：flex items-center justify-end space-x-2 py-4，左侧 flex-1 text-sm text-muted-foreground
+    // 分页栏
     QWidget* paginationBar = new QWidget(this);
     QHBoxLayout* paginationLayout = new QHBoxLayout(paginationBar);
     paginationLayout->setContentsMargins(0, kBarPaddingY, 0, kBarPaddingY);
@@ -114,33 +127,18 @@ ShadDataTable::ShadDataTable(QWidget* parent)
     connect(d->_filterInput, &QLineEdit::textChanged, this, [d](const QString& text)
     {
         d->_proxyModel->setFilterFixedString(text);
-        // 筛选后回到第一页
-        d->_tableModel->setPage(0, d->_pageSize);
+        d->handleFilterChanged();
     });
+    connect(d->_clearFiltersButton, &ShadButton::clicked, this, &ShadDataTable::clearColumnFilters);
     connect(d->_columnsButton, &ShadButton::clicked, this, [d]() { d->showColumnsMenu(); });
     // 分页的页码从 1 开始，表格模型的页序号从 0 开始
-    connect(d->_pagination, &ShadPagination::currentPageChanged, this, [d](int page) { d->_tableModel->setPage(page - 1, d->_pageSize); });
-    connect(d->_table, &ShadTable::sortRequested, this, [d](int tableColumn) { d->handleSortRequested(tableColumn); });
-    connect(d->_table, &ShadTable::actionRequested, this, [d](int tableRow, const QRect& buttonRect) { d->handleActionRequested(tableRow, buttonRect); });
-    // 拖动调整的列宽按源模型列号保存（代理模型不改变列号）
-    connect(d->_table, &ShadTable::columnResized, this, [this, d](int tableColumn, int width)
+    connect(d->_pagination, &ShadPagination::currentPageChanged, this, [d](int page) { d->changePage(page - 1); });
+    d->connectTable(d->_table);
+    connect(d->_tableModel, &ShadDataTableModel::pageStateChanged, this, [d]()
     {
-        const int column = d->_tableModel->proxyColumn(tableColumn);
-        if (column < 0)
-        {
-            return;
-        }
-        if (width < 0)
-        {
-            d->_userWidths.remove(column);
-        }
-        else
-        {
-            d->_userWidths.insert(column, width);
-        }
-        Q_EMIT columnResized(column, width);
+        d->updatePagination();
+        d->syncRowDetails();
     });
-    connect(d->_tableModel, &ShadDataTableModel::pageStateChanged, this, [d]() { d->updatePagination(); });
     connect(d->_tableModel, &ShadDataTableModel::selectionChanged, this, [this, d]()
     {
         d->updatePagination();
@@ -170,7 +168,9 @@ void ShadDataTable::retranslate()
     Q_D(ShadDataTable);
     ShadInput* filterInput = d->_filterInput;
     ShadButton* columnsButton = d->_columnsButton;
+    ShadButton* clearFiltersButton = d->_clearFiltersButton;
     ShadTable* table = d->_table;
+    ShadStyleHelper::applyDefaultText(clearFiltersButton, "text", clearFiltersButton->text(), tr("清除筛选"), [clearFiltersButton](const QString& text) { clearFiltersButton->setText(text); });
     ShadStyleHelper::applyDefaultText(filterInput, "placeholderText", filterInput->placeholderText(), tr("筛选..."), [filterInput](const QString& text) { filterInput->setPlaceholderText(text); });
     ShadStyleHelper::applyDefaultText(columnsButton, "text", columnsButton->text(), tr("列"), [columnsButton](const QString& text) { columnsButton->setText(text); });
     ShadStyleHelper::applyDefaultText(table, "emptyText", table->getEmptyText(), tr("没有结果"), [table](const QString& text) { table->setEmptyText(text); });
@@ -180,6 +180,8 @@ void ShadDataTable::retranslate()
 void ShadDataTable::setSourceModel(QAbstractItemModel* model)
 {
     Q_D(ShadDataTable);
+    d->collapseAllRows();
+    clearColumnFilters();
     d->_sourceModel = model;
     d->_hiddenColumns.clear();
     d->_sortColumn = -1;
@@ -295,6 +297,172 @@ void ShadDataTable::setFilterPlaceholderText(const QString& text)
     d->_filterInput->setPlaceholderText(text);
 }
 
+QString ShadDataTable::getFilterText() const
+{
+    Q_D(const ShadDataTable);
+    return d->_filterInput->text();
+}
+
+void ShadDataTable::setColumnFilterType(int column, ShadTableType::FilterType type)
+{
+    Q_D(ShadDataTable);
+    if (column < 0 || getColumnFilterType(column) == type)
+    {
+        return;
+    }
+    const bool wasActive = d->_columnFilters.take(column).isActive();
+    if (type != ShadTableType::NoFilter)
+    {
+        ShadDataTableFilter filter;
+        filter.type = type;
+        d->_columnFilters.insert(column, filter);
+    }
+    if (wasActive)
+    {
+        d->applyColumnFilters();
+    }
+    d->updateTableColumns();
+}
+
+ShadTableType::FilterType ShadDataTable::getColumnFilterType(int column) const
+{
+    Q_D(const ShadDataTable);
+    return d->_columnFilters.value(column).type;
+}
+
+void ShadDataTable::setColumnFilterText(int column, const QString& text)
+{
+    Q_D(ShadDataTable);
+    if (getColumnFilterType(column) != ShadTableType::TextFilter || getColumnFilterText(column) == text)
+    {
+        return;
+    }
+    d->_columnFilters[column].text = text;
+    d->applyColumnFilters();
+}
+
+QString ShadDataTable::getColumnFilterText(int column) const
+{
+    Q_D(const ShadDataTable);
+    return d->_columnFilters.value(column).text;
+}
+
+void ShadDataTable::setColumnFilterValues(int column, const QStringList& values)
+{
+    Q_D(ShadDataTable);
+    if (getColumnFilterType(column) != ShadTableType::SelectFilter || getColumnFilterValues(column) == values)
+    {
+        return;
+    }
+    d->_columnFilters[column].values = values;
+    d->applyColumnFilters();
+}
+
+QStringList ShadDataTable::getColumnFilterValues(int column) const
+{
+    Q_D(const ShadDataTable);
+    return d->_columnFilters.value(column).values;
+}
+
+void ShadDataTable::setColumnFilterRange(int column, const QVariant& minimum, const QVariant& maximum)
+{
+    Q_D(ShadDataTable);
+    const ShadTableType::FilterType type = getColumnFilterType(column);
+    if (type != ShadTableType::NumberFilter && type != ShadTableType::DateFilter)
+    {
+        return;
+    }
+    // 无法转换的值视为不限制
+    const auto toBound = [type](const QVariant& value) -> QVariant
+    {
+        if (type == ShadTableType::DateFilter)
+        {
+            const QDate date = ShadDataTableFilterModel::toDate(value);
+            return date.isValid() ? QVariant(date) : QVariant();
+        }
+        bool isNumber = false;
+        const double number = value.toDouble(&isNumber);
+        return isNumber ? QVariant(number) : QVariant();
+    };
+    ShadDataTableFilter& filter = d->_columnFilters[column];
+    const QVariant newMinimum = toBound(minimum);
+    const QVariant newMaximum = toBound(maximum);
+    if (filter.minimum == newMinimum && filter.maximum == newMaximum)
+    {
+        return;
+    }
+    filter.minimum = newMinimum;
+    filter.maximum = newMaximum;
+    d->applyColumnFilters();
+}
+
+QVariant ShadDataTable::getColumnFilterMinimum(int column) const
+{
+    Q_D(const ShadDataTable);
+    return d->_columnFilters.value(column).minimum;
+}
+
+QVariant ShadDataTable::getColumnFilterMaximum(int column) const
+{
+    Q_D(const ShadDataTable);
+    return d->_columnFilters.value(column).maximum;
+}
+
+void ShadDataTable::setColumnFilterOptions(int column, const QStringList& options)
+{
+    Q_D(ShadDataTable);
+    if (options.isEmpty())
+    {
+        d->_filterOptions.remove(column);
+    }
+    else
+    {
+        d->_filterOptions.insert(column, options);
+    }
+}
+
+void ShadDataTable::clearColumnFilters()
+{
+    Q_D(ShadDataTable);
+    if (!d->hasActiveColumnFilter())
+    {
+        return;
+    }
+    for (ShadDataTableFilter& filter : d->_columnFilters)
+    {
+        const ShadTableType::FilterType type = filter.type;
+        filter = ShadDataTableFilter();
+        filter.type = type;
+    }
+    d->applyColumnFilters();
+}
+
+QString ShadDataTable::toCsv(ShadTableType::ExportScope scope) const
+{
+    Q_D(const ShadDataTable);
+    QString text;
+    QTextStream stream(&text, QIODevice::WriteOnly);
+    d->writeCsv(stream, scope);
+    stream.flush();
+    return text;
+}
+
+bool ShadDataTable::exportCsv(const QString& filePath, ShadTableType::ExportScope scope) const
+{
+    Q_D(const ShadDataTable);
+    QSaveFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly))
+    {
+        return false;
+    }
+    QTextStream stream(&file);
+    stream.setEncoding(QStringConverter::Utf8);
+    stream.setGenerateByteOrderMark(true);
+    d->writeCsv(stream, scope);
+    stream.flush();
+    return stream.status() == QTextStream::Ok && file.commit();
+}
+
 void ShadDataTable::setColumnSortable(int column, bool sortable)
 {
     Q_D(ShadDataTable);
@@ -313,6 +481,42 @@ void ShadDataTable::setSortRole(int role)
 {
     Q_D(ShadDataTable);
     d->_proxyModel->setSortRole(role);
+}
+
+int ShadDataTable::getSortColumn() const
+{
+    Q_D(const ShadDataTable);
+    return d->_sortColumn;
+}
+
+Qt::SortOrder ShadDataTable::getSortOrder() const
+{
+    Q_D(const ShadDataTable);
+    return d->_sortOrder;
+}
+
+void ShadDataTable::setColumnPinned(int column, ShadTableType::PinSide side)
+{
+    Q_D(ShadDataTable);
+    if (column < 0 || getColumnPinned(column) == side)
+    {
+        return;
+    }
+    if (side == ShadTableType::NotPinned)
+    {
+        d->_pinnedColumns.remove(column);
+    }
+    else
+    {
+        d->_pinnedColumns.insert(column, side);
+    }
+    d->updateVisibleColumns();
+}
+
+ShadTableType::PinSide ShadDataTable::getColumnPinned(int column) const
+{
+    Q_D(const ShadDataTable);
+    return d->_pinnedColumns.value(column, ShadTableType::NotPinned);
 }
 
 void ShadDataTable::setColumnHideable(int column, bool hideable)
@@ -394,7 +598,11 @@ void ShadDataTable::clearColumnImage(int column)
 void ShadDataTable::setColumnsResizable(bool resizable)
 {
     Q_D(ShadDataTable);
-    d->_table->setColumnsResizable(resizable);
+    const QList<ShadTable*> tables = d->tables();
+    for (ShadTable* table : tables)
+    {
+        table->setColumnsResizable(resizable);
+    }
 }
 
 bool ShadDataTable::isColumnsResizable() const
@@ -406,7 +614,11 @@ bool ShadDataTable::isColumnsResizable() const
 void ShadDataTable::setTextSelectable(bool selectable)
 {
     Q_D(ShadDataTable);
-    d->_table->setTextSelectable(selectable);
+    const QList<ShadTable*> tables = d->tables();
+    for (ShadTable* table : tables)
+    {
+        table->setTextSelectable(selectable);
+    }
 }
 
 bool ShadDataTable::isTextSelectable() const
@@ -455,7 +667,11 @@ void ShadDataTable::resetColumnWidths()
 {
     Q_D(ShadDataTable);
     d->_userWidths.clear();
-    d->_table->resetColumnWidths();
+    const QList<ShadTable*> tables = d->tables();
+    for (ShadTable* table : tables)
+    {
+        table->resetColumnWidths();
+    }
 }
 
 void ShadDataTable::setSelectionEnabled(bool enabled)
@@ -498,11 +714,80 @@ int ShadDataTable::getActionRow() const
     return d->_actionRow;
 }
 
+void ShadDataTable::setRowDetailFactory(const std::function<QWidget*(int row)>& factory)
+{
+    Q_D(ShadDataTable);
+    d->collapseAllRows();
+    d->_rowDetailFactory = factory;
+    d->_tableModel->setExpandEnabled(static_cast<bool>(factory));
+    d->updateTableColumns();
+}
+
+void ShadDataTable::setRowExpanded(int row, bool expanded)
+{
+    Q_D(ShadDataTable);
+    d->setRowExpanded(row, expanded);
+}
+
+bool ShadDataTable::isRowExpanded(int row) const
+{
+    Q_D(const ShadDataTable);
+    return d->isRowExpanded(row);
+}
+
+void ShadDataTable::collapseAllRows()
+{
+    Q_D(ShadDataTable);
+    d->collapseAllRows();
+}
+
+void ShadDataTable::setManualPagination(bool manual)
+{
+    Q_D(ShadDataTable);
+    if (isManualPagination() == manual)
+    {
+        return;
+    }
+    d->_queryTimer->stop();
+    d->_tableModel->setManualPagination(manual);
+    d->_proxyModel->setFilteringEnabled(!manual);
+    d->_proxyModel->sort(manual ? -1 : d->_sortColumn, d->_sortOrder);
+}
+
+bool ShadDataTable::isManualPagination() const
+{
+    Q_D(const ShadDataTable);
+    return d->_tableModel->isManualPagination();
+}
+
+void ShadDataTable::setTotalRowCount(int count)
+{
+    Q_D(ShadDataTable);
+    const int previousIndex = getPageIndex();
+    d->_tableModel->setTotalRowCount(count);
+    if (getPageIndex() != previousIndex)
+    {
+        d->_queryTimer->start(0);
+    }
+}
+
+int ShadDataTable::getTotalRowCount() const
+{
+    Q_D(const ShadDataTable);
+    return d->_tableModel->getTotalRowCount();
+}
+
 void ShadDataTable::setPageSize(int pageSize)
 {
     Q_D(ShadDataTable);
+    const int previousSize = d->_pageSize;
+    const int previousIndex = getPageIndex();
     d->_pageSize = qMax(1, pageSize);
     d->_tableModel->setPage(0, d->_pageSize);
+    if (d->_pageSize != previousSize || previousIndex != 0)
+    {
+        d->emitQuery();
+    }
 }
 
 int ShadDataTable::getPageSize() const
@@ -514,7 +799,7 @@ int ShadDataTable::getPageSize() const
 void ShadDataTable::setPageIndex(int pageIndex)
 {
     Q_D(ShadDataTable);
-    d->_tableModel->setPage(pageIndex, d->_pageSize);
+    d->changePage(pageIndex);
 }
 
 int ShadDataTable::getPageIndex() const

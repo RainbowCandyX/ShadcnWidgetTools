@@ -51,7 +51,7 @@ void ShadSidebarInsetArea::paintEvent(QPaintEvent* event)
         painter.fillRect(rect(), windowSurfaceColor(this, ShadThemeType::Background, 0.0));
         return;
     }
-    // bg-background rounded-xl shadow-sm，绘制在布局边距以内
+    // background 底色的圆角阴影卡片，绘制在布局边距以内
     const QRectF cardRect(contentsRect());
     const qreal radius = shadTheme->getRadius(ShadThemeType::ExtraLarge);
     drawShadowSm(&painter, cardRect, radius);

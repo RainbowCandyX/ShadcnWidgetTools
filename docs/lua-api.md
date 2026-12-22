@@ -76,6 +76,8 @@ shad.RadioGroup.new()
 ```
 shad.theme                         主题管理器，属性见 ShadTheme，例如 shad.theme.themeMode = shad.ThemeType.Dark
 shad.theme:isDark() -> boolean
+shad.theme.reducedMotion = true    减少动画，赋值后不再跟随系统；shad.theme.followSystemMotion = true 恢复跟随系统
+shad.theme.touchScrollEnabled      触摸屏拖动滚动，默认 true
 shad.runtime                       运行时名称，例如 "LuaJIT 2.1"
 print(...)                         输出交给宿主程序
 ```
@@ -320,7 +322,16 @@ shad.CommandDialog.getDefaultShortcut() -> string
 | AreaChart | `shad.AreaChart.new([parent])` |
 | BarChart | `shad.BarChart.new([parent])` |
 
-`Calendar` 的周数列用 `weekNumbersVisible` 属性设置。`DatePicker` 的可键入模式和日期范围用 `editable`、`minimumDate`、`maximumDate` 属性设置。`Calendar` 另有下面几个方法：
+`Calendar` 的周数列用 `weekNumbersVisible` 属性设置。`DatePicker` 的可键入模式和日期范围用 `editable`、`minimumDate`、`maximumDate` 属性设置，另有下面几个方法，点击预设时发出 `presetSelected(index)`：
+
+```
+addPreset(preset)                     内置预设，例如 shad.DatePickerType.Last7Days
+addPreset(text, start, [end])         固定日期的预设，日期为 "2026-01-31" 形式的字符串
+clearPresets()
+getPresetCount() -> integer
+```
+
+`Calendar` 另有下面几个方法：
 
 ```
 setDisabledDates(dates)               dates 为日期字符串的数组，例如 {"2026-01-31"}
@@ -343,6 +354,17 @@ addItem(text)
 addItems(texts)
 itemText(index) -> string
 removeItem(index)
+```
+
+`CodeEditor` 的编辑行为用 `autoIndent`、`indentWithSpaces`、`bracketMatching`、`codeFoldingEnabled`、`completionEnabled`、`completionWords` 属性设置，查找栏用 `findBarVisible`、`replaceVisible`、`findText`、`replaceText`、`findOptions` 属性设置，`findOptions` 取 `shad.CodeEditorType` 的标志位。选中候选时发出 `completionActivated(word)`。另有下面几个方法：
+
+```
+findNext() -> boolean                 findPrevious() -> boolean
+replaceCurrent() -> boolean           replaceAll() -> integer
+getMatchCount() -> integer
+setFolded(line, folded)               isFolded(line) -> boolean       line 从 0 开始
+foldAll()                             unfoldAll()
+showCompletion()
 ```
 
 ## 按钮与反馈
@@ -1031,8 +1053,23 @@ DataTable       shad.DataTable.new([parent])
   setSourceModel(model)
   getSelectedRows() -> 数组
   setFilterColumn(column)
-  setFilterPlaceholderText(text)
+  setFilterPlaceholderText(text)       getFilterText() -> string
+  setColumnFilterType(column, type)    getColumnFilterType(column) -> number      shad.TableType 的 TextFilter、SelectFilter、NumberFilter、DateFilter，NoFilter 取消；更换类型清空条件
+  setColumnFilterText(column, text)    getColumnFilterText(column) -> string      TextFilter
+  setColumnFilterValues(column, values)          getColumnFilterValues(column) -> 数组             SelectFilter
+  setColumnFilterRange(column, minimum, maximum) NumberFilter 用数字，DateFilter 用 "yyyy-MM-dd"，nil 表示不限制
+  getColumnFilterMinimum(column)       getColumnFilterMaximum(column)
+  setColumnFilterOptions(column, options)        SelectFilter 的候选值，默认取该列的不重复文字
+  clearColumnFilters()
+  toCsv([scope]) -> string                       shad.TableType 的 FilteredRows（默认）、SelectedRows、AllRows
   setColumnSortable(column, sortable)
+  getSortColumn() -> number            getSortOrder() -> number
+  setColumnPinned(column, side)        getColumnPinned(column) -> number          shad.TableType 的 PinnedStart、PinnedEnd、NotPinned
+  setRowDetailFactory(function(row) -> widget)   行展开，展开时调用函数创建组件，收起时删除；传 nil 移除
+  setRowExpanded(row, expanded)        isRowExpanded(row) -> boolean
+  collapseAllRows()
+  setManualPagination(manual)          isManualPagination() -> boolean            服务端分页，翻页、排序或筛选后发出 queryChanged
+  setTotalRowCount(count)              getTotalRowCount() -> number
   setColumnHideable(column, hideable)
   setColumnVisible(column, visible)    isColumnVisible(column) -> boolean
   setColumnFixedWidth(column, width)

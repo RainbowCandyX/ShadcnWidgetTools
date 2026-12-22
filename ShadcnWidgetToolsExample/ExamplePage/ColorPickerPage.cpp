@@ -29,7 +29,7 @@ namespace
     // 颜色块边长
     constexpr int kChipSize = 24;
 
-    // 显示颜色的小方块：rounded-md，1px border
+    // 显示颜色的小方块：圆角，1px 边框
     class ColorChip : public QWidget
     {
         public:

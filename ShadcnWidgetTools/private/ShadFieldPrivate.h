@@ -22,14 +22,13 @@ class ShadFieldPrivate
         ShadFieldPrivate();
         ~ShadFieldPrivate();
 
-        // gap-3
         static constexpr int kGap = 12;
-        // FieldContent 的 gap-1
+        // FieldContent 的间距
         static constexpr int kContentGap = 4;
-        // 选择卡片的 p-3 与 1px 边框
+        // 选择卡片的内边距与 1px 边框
         static constexpr int kCardPadding = 12;
         static constexpr int kCardBorder = 1;
-        // Responsive 横排的宽度阈值，对应 @md 容器断点（28rem）
+        // Responsive 横排的宽度阈值（28rem）
         static constexpr int kResponsiveBreakpoint = 448;
 
         // 当前是否横排（Responsive 按宽度决定）
@@ -60,7 +59,7 @@ class ShadFieldPrivate
         bool _isInvalid{false};
         bool _isChoiceCard{false};
         bool _isHovered{false};
-        // 控件通过键盘获得焦点（focus-visible）
+        // 控件通过键盘获得焦点
         bool _isControlFocusVisible{false};
         // 上次布局时是否横排，Responsive 宽度变化跨过阈值时重建
         bool _isLaidOutHorizontal{false};

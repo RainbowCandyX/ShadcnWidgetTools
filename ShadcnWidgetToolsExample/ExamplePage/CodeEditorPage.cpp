@@ -6,10 +6,13 @@
 #include <QStringList>
 #include <QWidget>
 
+#include "ExampleI18n.h"
 #include "ExampleLayout.h"
+#include "ShadButton.h"
 #include "ShadCard.h"
 #include "ShadCodeEditor.h"
 #include "ShadComboBox.h"
+#include "ShadDef.h"
 
 namespace
 {
@@ -94,7 +97,7 @@ CodeEditorPage::CodeEditorPage(QWidget* parent)
 
     ShadCard* basicCard = addSection([] { return tr("基础用法"); }, []
     {
-        return tr("setLanguage 设置高亮语言，编辑时实时着色，光标所在行高亮");
+        return tr("setLanguage 设置高亮语言，编辑时实时着色，光标所在行与配对括号高亮，回车自动缩进");
     });
     addStretchItem(basicCard, createEditor(samples.first().code, samples.first().language, kEditorHeight, this));
 
@@ -151,6 +154,49 @@ CodeEditorPage::CodeEditorPage(QWidget* parent)
     ShadCodeEditor* tabEditor = createEditor(tabCode, QStringLiteral("js"), kSmallEditorHeight, this);
     tabEditor->setTabSize(2);
     addStretchItem(tabCard, tabEditor);
+
+    ShadCard* findCard = addSection([] { return tr("查找与替换"); }, []
+    {
+        return tr("Ctrl+F / Cmd+F 查找，Ctrl+H / Cmd+Option+F 替换，也可调用 setFindBarVisible(true)；全部替换可一次撤销");
+    });
+    ShadCodeEditor* findEditor = createEditor(samples.first().code, samples.first().language, kEditorHeight, this);
+    findEditor->setFindText(QStringLiteral("window"));
+    findEditor->setReplaceText(QStringLiteral("mainWindow"));
+    findEditor->setReplaceVisible(true);
+    ShadButton* findButton = new ShadButton(this);
+    findButton->setVariant(ShadButtonType::Outline);
+    ExampleI18n::bind(findButton, [findButton] { findButton->setText(tr("打开查找栏")); });
+    connect(findButton, &ShadButton::clicked, findEditor, [findEditor]() { findEditor->setFindBarVisible(true); });
+    addItem(findCard, findButton);
+    addStretchItem(findCard, findEditor);
+
+    ShadCard* foldingCard = addSection([] { return tr("代码折叠"); }, []
+    {
+        return tr("setCodeFoldingEnabled(true) 在行号右侧显示折叠箭头，按括号折叠，Python 按缩进折叠");
+    });
+    ShadCodeEditor* foldingEditor = createEditor(samples.at(2).code, samples.at(2).language, kEditorHeight, this);
+    foldingEditor->setCodeFoldingEnabled(true);
+    foldingEditor->setFolded(5, true);
+    ShadButton* foldButton = new ShadButton(this);
+    foldButton->setVariant(ShadButtonType::Outline);
+    ExampleI18n::bind(foldButton, [foldButton] { foldButton->setText(tr("全部折叠")); });
+    connect(foldButton, &ShadButton::clicked, foldingEditor, &ShadCodeEditor::foldAll);
+    ShadButton* unfoldButton = new ShadButton(this);
+    unfoldButton->setVariant(ShadButtonType::Outline);
+    ExampleI18n::bind(unfoldButton, [unfoldButton] { unfoldButton->setText(tr("全部展开")); });
+    connect(unfoldButton, &ShadButton::clicked, foldingEditor, &ShadCodeEditor::unfoldAll);
+    addRow(foldingCard, {foldButton, unfoldButton});
+    addStretchItem(foldingCard, foldingEditor);
+
+    ShadCard* completionCard = addSection([] { return tr("代码补全"); }, []
+    {
+        return tr("setCompletionEnabled(true) 后键入两个字符弹出候选，Ctrl+Space 立即弹出；setCompletionWords 添加自定义单词");
+    });
+    ShadCodeEditor* completionEditor = createEditor(samples.at(1).code, samples.at(1).language, kEditorHeight, this);
+    completionEditor->setCompletionEnabled(true);
+    completionEditor->setCompletionWords({QStringLiteral("print"), QStringLiteral("range"), QStringLiteral("enumerate"), QStringLiteral("isinstance")});
+    completionEditor->setIndentWithSpaces(true);
+    addStretchItem(completionCard, completionEditor);
 
     ShadCard* invalidCard = addSection([] { return tr("错误态"); }, []
     {

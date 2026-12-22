@@ -22,12 +22,11 @@ class ShadSidebarGroupPrivate
         ShadSidebarGroupPrivate();
         ~ShadSidebarGroupPrivate();
 
-        // p-2，标题 h-8 px-2，菜单 gap-1
         static constexpr int kPadding = 8;
         static constexpr int kLabelHeight = 32;
         static constexpr int kLabelPaddingX = 8;
         static constexpr int kMenuGap = 4;
-        // 操作按钮 w-5，位于 top-3.5 right-3
+        // 操作按钮的尺寸与位置
         static constexpr int kActionSize = 20;
         static constexpr int kActionTop = 14;
         static constexpr int kActionEnd = 12;

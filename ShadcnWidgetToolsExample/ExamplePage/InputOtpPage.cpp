@@ -20,9 +20,8 @@
 
 namespace
 {
-    // 表单卡片 max-w-md
     constexpr int kFormCardWidth = 448;
-    // 表单中的大号格子：h-16 w-12 text-xl
+    // 表单中的大号格子
     constexpr int kLargeSlotWidth = 48;
     constexpr int kLargeSlotHeight = 64;
     constexpr int kLargeSlotTextSize = 20;
@@ -168,7 +167,7 @@ QWidget* InputOtpPage::createField(const ExampleI18n::TextFunction& labelText, Q
     QWidget* container = new QWidget(this);
     QVBoxLayout* layout = new QVBoxLayout(container);
     layout->setContentsMargins(0, 0, 0, 0);
-    // gap-3 扣除验证码输入上下 3px 焦点环边距
+    // 间距扣除验证码输入上下 3px 焦点环边距
     layout->setSpacing(12 - ExampleLayout::kFocusRingWidth);
     ShadLabel* label = new ShadLabel(container);
     label->setBuddy(field);

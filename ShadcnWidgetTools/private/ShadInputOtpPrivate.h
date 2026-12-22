@@ -24,10 +24,9 @@ class ShadInputOtpPrivate
         ShadInputOtpPrivate();
         ~ShadInputOtpPrivate();
 
-        // 组之间的间距 gap-2 与分隔符图标 size-4
         static constexpr int kGap = 8;
         static constexpr int kSeparatorSize = 16;
-        // 假光标 h-4 w-px，闪烁周期 1s
+        // 假光标闪烁周期 1s
         static constexpr int kCaretHeight = 16;
         static constexpr int kCaretPeriodMs = 1000;
         static constexpr int kCaretTickMs = 33;
@@ -61,7 +60,7 @@ class ShadInputOtpPrivate
         void commit(const QString& value, int cursor, bool canComplete);
         void setCursor(int cursor);
 
-        // 假光标的不透明度，对应 animate-caret-blink：0%、70%、100% 为 1，20% 到 50% 为 0，之间线性过渡
+        // 假光标的不透明度：0%、70%、100% 为 1，20% 到 50% 为 0，之间线性过渡
         qreal caretOpacity() const;
         // 当前格为空且有焦点时运行闪烁计时器
         void updateCaretTimer();

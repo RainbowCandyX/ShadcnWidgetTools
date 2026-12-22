@@ -16,7 +16,7 @@ class QWidget;
 class ShadButton;
 
 // 警告对话框，对应 shadcn AlertDialog：打断用户并要求回应的模态对话框
-// 继承 ShadDialog，标题与描述使用 setTitle / setDescription，遮罩、动画、RTL 与 exec 返回值和 ShadDialog 相同；标题为 text-lg font-medium
+// 继承 ShadDialog，标题与描述使用 setTitle / setDescription，遮罩、动画、RTL 与 exec 返回值和 ShadDialog 相同
 // 页脚内置取消（outline，调用 reject）与确认（default，调用 accept）两个按钮，通过 cancelButton() / actionButton() 修改文字、变体或隐藏
 // 打开时焦点在取消按钮上，按 Enter 触发取消，避免误操作；Esc 与系统关闭按取消处理
 // 标题栏与 ShadDialog 相同，默认只显示关闭按钮，点击按取消处理
@@ -42,7 +42,7 @@ class SHADCN_EXPORT ShadAlertDialog : public ShadDialog
         // 媒体区图标，传入 None 移除；与图片同时设置时显示图片
         void setMediaIcon(ShadIconType::IconName icon);
         ShadIconType::IconName getMediaIcon() const;
-        // 媒体区图片，按 object-cover 缩放裁剪；传入空图移除
+        // 媒体区图片，缩放裁剪铺满；传入空图移除
         void setMediaPixmap(const QPixmap& pixmap);
         QPixmap getMediaPixmap() const;
         // 媒体区配色，默认 Default

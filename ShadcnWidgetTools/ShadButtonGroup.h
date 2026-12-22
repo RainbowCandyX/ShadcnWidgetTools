@@ -13,7 +13,7 @@ class QObject;
 class QPaintEvent;
 class QResizeEvent;
 
-// 按钮组中的文字块，对应 ButtonGroupText：bg-muted border rounded-md px-4 text-sm font-medium shadow-xs，可带 size-4 图标
+// 按钮组中的文字块，对应 ButtonGroupText，可带图标
 // 四周预留焦点环边距，与按钮对齐
 class ShadButtonGroupTextPrivate;
 
@@ -45,7 +45,7 @@ class SHADCN_EXPORT ShadButtonGroupText : public QWidget
 
 // 按钮组，对应 shadcn ButtonGroup：子组件紧贴排列，相邻处为直角且只保留一条边框（ShadButton、ShadInput、ShadComboBox、ShadButtonGroupText 支持拼接外观）
 // 子组件等高（纵向时等宽），输入框（QLineEdit）平分多余的宽度；获得焦点的子组件提到最上层，焦点环不被相邻组件遮挡
-// 直接子组件中有 ShadButtonGroup 时为嵌套模式：各项之间留 8px（gap-2），不做拼接
+// 直接子组件中有 ShadButtonGroup 时为嵌套模式：各项之间留 8px，不做拼接
 // 子组件按本库约定四周预留焦点环边距；RTL 下横向排列从右向左
 class ShadButtonGroupPrivate;
 
@@ -70,7 +70,7 @@ class SHADCN_EXPORT ShadButtonGroup : public QWidget
         void insertWidget(int index, QWidget* widget);
         // 从分组中移除但不删除，恢复独立外观，父组件置空，由调用方负责释放
         void removeWidget(QWidget* widget);
-        // 对应 ButtonGroupSeparator：1px 的 bg-input 分隔线，用于没有边框的按钮（例如 secondary）之间
+        // 对应 ButtonGroupSeparator：1px 的 input 色分隔线，用于没有边框的按钮（例如 secondary）之间
         void addSeparator();
         // 对应 ButtonGroupText，返回的文字块由分组持有
         ShadButtonGroupText* addText(const QString& text, ShadIconType::IconName icon = ShadIconType::None);

@@ -36,7 +36,6 @@
 
 namespace
 {
-    // 对应 duration-100
     constexpr int kOpenDurationMs = 100;
 } // namespace
 
@@ -653,7 +652,6 @@ void ShadDropdownMenu::paintEvent(QPaintEvent* event)
     const qreal radius = shadTheme->getRadius(ShadThemeType::Medium);
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
-    // 子菜单为 shadow-lg
     if (d->_parentMenu.isNull())
     {
         drawShadowMd(&painter, card, radius);

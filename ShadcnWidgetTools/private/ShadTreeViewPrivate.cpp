@@ -11,6 +11,7 @@
 
 #include <utility>
 
+#include "ShadMotion.h"
 #include "ShadTreeView.h"
 
 ShadTreeViewPrivate::ShadTreeViewPrivate()
@@ -113,7 +114,7 @@ void ShadTreeViewPrivate::animateChevron(const QModelIndex& index, bool expanded
     animation->setDuration(qMax(1, qRound(kChevronDurationMs * qAbs(endValue - startValue))));
     animation->setStartValue(startValue);
     animation->setEndValue(endValue);
-    animation->start();
+    ShadMotion::start(animation);
 }
 
 void ShadTreeViewPrivate::clearChevronAnimations()

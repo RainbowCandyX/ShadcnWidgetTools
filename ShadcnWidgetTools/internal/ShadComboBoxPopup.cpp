@@ -30,6 +30,7 @@
 #include "ShadComboBox.h"
 #include "ShadComboBoxSearch.h"
 #include "ShadIcon.h"
+#include "ShadMotion.h"
 #include "ShadPopupEffect.h"
 #include "ShadScrollArea.h"
 #include "ShadScrollBar.h"
@@ -39,7 +40,7 @@
 
 namespace
 {
-    // 列表项：pl-2 pr-8，对勾位于 right-2 的 size-3.5 区域内，图标 size-4 与文字间距 gap-2
+    // 列表项：内边距、对勾区域、图标与文字间距
     constexpr int kItemPaddingLeft = 8;
     constexpr int kItemPaddingRight = 32;
     constexpr int kIndicatorRight = 8;
@@ -47,29 +48,28 @@ namespace
     constexpr int kCheckIconSize = 16;
     constexpr int kItemIconSize = 16;
     constexpr int kItemIconGap = 8;
-    // 多选复选框 size-4，与文字间距 gap-2；多选时右侧不显示对勾，右内边距与左侧相同
+    // 多选复选框；多选时右侧不显示对勾，右内边距与左侧相同
     constexpr int kCheckboxSize = 16;
     constexpr int kCheckboxGap = 8;
-    // 分隔线 h-px + my-1
+    // 分隔线高度含上下边距
     constexpr int kSeparatorHeight = 9;
-    // 空状态 py-6 + text-sm 行高
+    // 空状态高度含上下内边距与一行文字
     constexpr int kEmptyHeight = 68;
 
-    // 弹出层四周留给 shadow-md 与打开动画位移的透明边距
+    // 弹出层四周留给阴影与打开动画位移的透明边距
     constexpr int kShadowMargin = 12;
     // 与触发框的间距，对应 sideOffset=4
     constexpr int kSideOffset = 4;
-    // 最小宽度，对应 min-w-[8rem]
     constexpr int kMinWidth = 128;
     // 与屏幕边缘保持的最小距离
     constexpr int kScreenMargin = 8;
     constexpr int kBorderWidth = 1;
-    // 搜索栏 h-9 px-3，搜索图标 size-4 与输入框间距 gap-2，下方 1px 分隔线
+    // 搜索栏：下方 1px 分隔线
     constexpr int kSearchBarHeight = 36;
     constexpr int kSearchPaddingX = 12;
     constexpr int kSearchIconSize = 16;
     constexpr int kSearchIconGap = 8;
-    // 打开动画：150ms 淡入，并从触发框方向滑入 8px（slide-in-from-top-2）
+    // 打开动画：150ms 淡入，并从触发框方向滑入 8px
     constexpr int kOpenDurationMs = 150;
     constexpr int kSlideDistance = 8;
 } // namespace
@@ -290,7 +290,7 @@ void ShadComboBoxList::paintEvent(QPaintEvent* event)
         }
         if (item.isSeparator)
         {
-            // -mx-1 抵消列表内边距，分隔线横跨整个列表
+            // 抵消列表内边距，分隔线横跨整个列表
             painter.fillRect(QRect(0, rowRect.top() + (kSeparatorHeight - 1) / 2, width(), 1), shadTheme->getColor(ShadThemeType::Border));
             continue;
         }
@@ -479,7 +479,7 @@ void ShadComboBoxPopup::open()
     }
     // 显示后滚动区域才会按实际尺寸布局，此时再滚动到高亮项
     scrollToHighlight();
-    _openAnimation->start();
+    ShadMotion::start(_openAnimation);
 }
 
 bool ShadComboBoxPopup::eventFilter(QObject* watched, QEvent* event)
@@ -547,7 +547,7 @@ void ShadComboBoxPopup::paintEvent(QPaintEvent* event)
     strokeRoundedRect(&painter, card, radius, shadTheme->getColor(ShadThemeType::Border));
     if (_isSearchEnabled)
     {
-        // 搜索图标 opacity-50，位于起始侧（RTL 时在右侧）；搜索栏下方 border-b
+        // 搜索图标半透明，位于起始侧（RTL 时在右侧）；搜索栏下方有分隔线
         const QRectF iconRect(card.left() + kBorderWidth + kSearchPaddingX, card.top() + kBorderWidth + (kSearchBarHeight - kSearchIconSize) / 2.0, kSearchIconSize, kSearchIconSize);
         ShadIcon::paint(&painter, visualRect(layoutDirection(), card, iconRect), ShadIconType::Search, withAlpha(shadTheme->getColor(ShadThemeType::PopoverForeground), 0.5), kSearchIconSize);
         painter.fillRect(QRectF(card.left() + kBorderWidth, card.top() + kBorderWidth + kSearchBarHeight, card.width() - 2 * kBorderWidth, 1), shadTheme->getColor(ShadThemeType::Border));

@@ -14,7 +14,7 @@ class QVariantAnimation;
 class ShadTimeColumnContent;
 
 // ShadTimePicker 面板中的一列（时 / 分 / 秒 / 上午下午），组件库内部使用
-// 每格 h-8，悬停为 bg-accent，选中为 bg-primary；可见 7 格，底部留出空白使最后一格也能滚动到列顶
+// 悬停为 accent 背景，选中为 primary 背景；可见 7 格，底部留出空白使最后一格也能滚动到列顶
 // 选择后选中格平滑滚动到列顶；上下方向键与 Home / End 改变选中值，左右方向键与回车交给面板处理
 class ShadTimeColumn : public ShadScrollArea
 {

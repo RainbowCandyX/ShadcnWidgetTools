@@ -20,7 +20,7 @@ namespace
 {
     // 每页行数示例的总行数
     constexpr int kTotalRows = 237;
-    // 每页行数下拉框的可视宽度（w-20）
+    // 每页行数下拉框的可视宽度
     constexpr int kRowsComboWidth = 80;
 
     ShadLabel* createMutedText(const QString& text, QWidget* parent)
