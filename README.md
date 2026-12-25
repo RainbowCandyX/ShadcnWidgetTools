@@ -237,6 +237,7 @@ cmake --build --preset msvc-release
 | `SHADCN_EXAMPLE_AI_CHAT` | `ON` | 示例程序编译 AI 对话页面，需要 Qt Network |
 | `SHADCN_BUILD_LUA` | `OFF` | 编译 Lua 绑定库 `ShadcnWidgetToolsLua`（静态库，链接进使用它的程序），示例程序增加 Lua 脚本页面 |
 | `SHADCN_BUILD_MAP` | `OFF` | 编译地图库 `ShadcnWidgetToolsMap`（静态库，链接进使用它的程序，需要 Qt Network），示例程序增加地图页面 |
+| `SHADCN_BUILD_SINGLE_INSTANCE` | `OFF` | 编译重复运行检测库 `ShadcnWidgetToolsSingleInstance`（静态库，链接进使用它的程序，需要 Qt Network），示例程序只允许运行一个 |
 | `SHADCN_LUA_ENGINE` | `LuaJIT`，WebAssembly 为 `Lua` | Lua 运行时，随工程编译，不需要预装：`LuaJIT` 为 LuaJIT 2.1（源码在 `ThirdParty/LuaJIT`），`Lua` 为 PUC-Lua 5.4.8（配置时下载） |
 
 编译后不复制 Qt 运行库：Windows 上需要把 Qt 的 `bin` 目录加入 `PATH` 再运行示例；执行 `cmake --install build/<preset>` 时会自动部署 Qt 运行库。
@@ -249,7 +250,7 @@ cmake --build --preset msvc-release
 include(FetchContent)
 FetchContent_Declare(ShadcnWidgetTools
     GIT_REPOSITORY https://github.com/RainbowCandyX/ShadcnWidgetTools.git
-    GIT_TAG v1.8.5
+    GIT_TAG v1.8.6
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(ShadcnWidgetTools)
@@ -340,6 +341,39 @@ marker->setPopupText("点击标记时显示的文字");
 - 缓存与请求：瓦片缓存在内存与磁盘（上限 100 MB），请求的 User-Agent 为 `ShadcnWidgetTools/组件库版本`。
 - 示例：完整用法见示例程序的地图页面。矢量瓦片来自 OpenFreeMap，栅格瓦片默认使用 OpenStreetMap；设置环境变量 `SHADCN_EXAMPLE_CARTO_KEY` 为 CARTO 底图密钥后，栅格瓦片改用 CARTO。
 - Lua：同时开启 `SHADCN_BUILD_LUA` 时提供 `shad.Map`，接口见 [docs/lua-api.md](docs/lua-api.md#地图)。
+
+## 重复运行检测
+
+`ShadcnWidgetToolsSingleInstance` 为静态库，加 `-DSHADCN_BUILD_SINGLE_INSTANCE=ON` 开启，需要 Qt Network，支持 Windows、macOS 与 Linux。
+
+```cmake
+set(SHADCN_BUILD_SINGLE_INSTANCE ON)
+FetchContent_MakeAvailable(ShadcnWidgetTools)
+target_link_libraries(MyApp PRIVATE ShadcnWidgetTools::ShadcnWidgetToolsSingleInstance)
+```
+
+```cpp
+#include "ShadSingleInstance.h"
+
+QApplication app(argc, argv);
+ShadSingleInstance instance("com.example.myapp");
+if (!instance.isPrimary())
+{
+    instance.sendMessage(app.arguments().join('\n').toUtf8());
+    return 0;
+}
+
+MainWindow window;
+instance.setActivationWindow(&window);
+QObject::connect(&instance, &ShadSingleInstance::messageReceived, &window, [&window](const QByteArray& message) { window.openFiles(message); });
+window.show();
+return app.exec();
+```
+
+- 名称相同的程序在同一用户的同一登录会话中只有一个首个实例，名称需要在应用之间唯一。
+- `sendMessage` 会阻塞到首个实例确认收到，默认最多 5000 毫秒，超时返回 `false`；单条消息上限 16 MB。
+- 设置 `setActivationWindow` 后，首个实例收到消息时还原并激活该窗口；Linux Wayland 下能否置前由合成器决定。
+- 无法创建锁文件时输出警告并按首个实例继续运行。
 
 ## WebAssembly 构建
 

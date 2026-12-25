@@ -10,9 +10,22 @@
 #include "ShadI18n.h"
 #include "ShadTooltip.h"
 
+#ifdef SHADCN_EXAMPLE_SINGLE_INSTANCE
+#include <QByteArray>
+
+#include "ShadSingleInstance.h"
+#endif
+
 int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
+#ifdef SHADCN_EXAMPLE_SINGLE_INSTANCE
+    ShadSingleInstance instance(QStringLiteral("ShadcnWidgetToolsExample"));
+    if (!instance.isPrimary())
+    {
+        return instance.sendMessage(QByteArray()) ? 0 : 1;
+    }
+#endif
 #ifdef Q_OS_WIN
     // 西文使用 Segoe UI，中文回退到微软雅黑
     QFont appFont = app.font();
@@ -39,6 +52,9 @@ int main(int argc, char* argv[])
     // 所有组件的 toolTip 以 shadcn 样式显示
     shadTooltip->install();
     MainWindow window;
+#ifdef SHADCN_EXAMPLE_SINGLE_INSTANCE
+    instance.setActivationWindow(&window);
+#endif
     window.show();
     return app.exec();
 }
