@@ -206,6 +206,7 @@ void ShadTitleBar::setStayOnTop(bool stayOnTop)
         // setWindowFlags 会隐藏并重建原生窗口，这里只更新原生窗口的标志
         _window->overrideWindowFlags(flags);
         handle->setFlags(flags);
+        _window->repaint();
     }
     updateStayOnTopButton();
     Q_EMIT stayOnTopChanged(stayOnTop);
