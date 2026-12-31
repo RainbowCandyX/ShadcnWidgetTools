@@ -27,6 +27,7 @@ ShadScrollBar::ShadScrollBar(Qt::Orientation orientation, QWidget* parent)
     d->q_ptr = this;
     d->_hoverTransition = new ShadTransition(this);
     setMouseTracking(true);
+    setAttribute(Qt::WA_OpaquePaintEvent, false);
     connect(shadTheme, &ShadTheme::themeChanged, this, [this]() { update(); });
 }
 
